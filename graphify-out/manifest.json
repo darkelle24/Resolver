@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "docs/node_catalog.json": {
-    "mtime": 1795200703.1646492,
-    "seen": 1795714722.4432125,
-    "ast_hash": "66efd34d794660584220fc05bcde78fe",
+    "mtime": 1795872297.856565,
+    "seen": 1795872702.0670452,
+    "ast_hash": "013f2a5c829869756cabe9d85d3f79ad",
     "semantic_hash": ""
   },
   "examples/sword.json": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/central/compiler/VmJsonCompiler.cs": {
-    "mtime": 1795826628.7192464,
-    "seen": 1795826706.6606858,
-    "ast_hash": "9b9611e0ba417375b2c58d4f06c2839a",
+    "mtime": 1795872132.2766812,
+    "seen": 1795872702.0670452,
+    "ast_hash": "3abfe8829dfe1cd763d016fc91069fb0",
     "semantic_hash": ""
   },
   "src/central/diagnostics/VmErrors.cs": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "src/central/nodes/VmBuiltinNodes.cs": {
-    "mtime": 1795200703.174764,
-    "seen": 1795714722.4432125,
-    "ast_hash": "b7447456e68a4cea09c1e4a552779ff9",
+    "mtime": 1795872223.9593225,
+    "seen": 1795872702.0670452,
+    "ast_hash": "b170e1c93ae1855dfff4a3ce2d795d37",
     "semantic_hash": ""
   },
   "src/central/nodes/VmNodeArguments.cs": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/central/nodes/VmNodeRegistry.cs": {
-    "mtime": 1795200703.1767635,
-    "seen": 1795714722.4432125,
-    "ast_hash": "23365bce0aa0ba297bf25a36257eac2a",
+    "mtime": 1795872131.579262,
+    "seen": 1795872702.0670452,
+    "ast_hash": "8885d0f5e82f6bfc6c1da74a2127bbeb",
     "semantic_hash": ""
   },
   "src/central/opcode/Assembler.cs": {
@@ -234,15 +234,15 @@
     "semantic_hash": ""
   },
   "src/central/opcode/OpcodesEnum.cs": {
-    "mtime": 1795200703.177764,
-    "seen": 1795714722.4432125,
-    "ast_hash": "dfc0fe91773adb29eeba15dd64e4190b",
+    "mtime": 1795872131.2404838,
+    "seen": 1795872702.0670452,
+    "ast_hash": "2f34504d0fb8b2d8c4cd825f420a52e1",
     "semantic_hash": ""
   },
   "src/central/opcode/list_opcodes/ExecutionOpcodes.cs": {
-    "mtime": 1795200703.177764,
-    "seen": 1795714722.4432125,
-    "ast_hash": "6aa6f4fab5164a3619a2529052a09fed",
+    "mtime": 1795872143.3706393,
+    "seen": 1795872702.0670452,
+    "ast_hash": "e53b4cb0e820037fe5c0c96da4e5d4f5",
     "semantic_hash": ""
   },
   "src/central/opcode/list_opcodes/array/ArrayConcatOpcode.cs": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/central/runtime/Program.cs": {
-    "mtime": 1795828484.9996953,
-    "seen": 1795828514.2932005,
-    "ast_hash": "7c1d94601ffb42743d082b4f3ba63cc8",
+    "mtime": 1795872653.4390593,
+    "seen": 1795872702.0670452,
+    "ast_hash": "d30b7b6fac258745044e69399871a291",
     "semantic_hash": ""
   },
   "src/central/runtime/Stack.cs": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "src/central/runtime/VM.cs": {
-    "mtime": 1795200703.1905696,
-    "seen": 1795714722.4432125,
-    "ast_hash": "602c32a7e418e5f7fe1f99a6ead00820",
+    "mtime": 1795872132.968531,
+    "seen": 1795872702.0670452,
+    "ast_hash": "401bf4e101aa8afc003a9e1f17293136",
     "semantic_hash": ""
   },
   "src/central/runtime/VmContracts.cs": {
@@ -858,15 +858,15 @@
     "semantic_hash": ""
   },
   "tests/Program.cs": {
-    "mtime": 1795827874.4886706,
-    "seen": 1795828117.765295,
-    "ast_hash": "f09897c3ff7295a8b586c6de3785d851",
+    "mtime": 1795872289.7833755,
+    "seen": 1795872702.0670452,
+    "ast_hash": "f31667442e1f1bf316749b6b2f00c346",
     "semantic_hash": ""
   },
   "tests/Resolver.Tests.csproj": {
-    "mtime": 1795827874.1467252,
-    "seen": 1795828117.765295,
-    "ast_hash": "93663951518a12b946e24de3fcff2669",
+    "mtime": 1795872224.640366,
+    "seen": 1795872702.0670452,
+    "ast_hash": "5dbe850dc61c79559fb3b0c3eb47049b",
     "semantic_hash": ""
   },
   "tests/godot-project/PackageProbe.cs": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795851156.1679218,
-    "seen": 1795851212.564569,
-    "ast_hash": "4e0fb2aab3b9b1a18b6d13e624e83b66",
+    "mtime": 1795872290.1591632,
+    "seen": 1795872702.0670452,
+    "ast_hash": "7914815bffc4e75a443a7e41643784a9",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "src/central/compiler/VmFragmentValidator.cs": {
-    "mtime": 1795826628.379356,
-    "seen": 1795826706.6606858,
-    "ast_hash": "e38df6974950044b5e449bbea1bd2852",
+    "mtime": 1795872132.6210399,
+    "seen": 1795872702.0670452,
+    "ast_hash": "e8f7c8c93d120a776be7cab06cf99160",
     "semantic_hash": ""
   },
   "src/central/compiler/VmJsonSyntax.cs": {
@@ -1146,9 +1146,21 @@
     "semantic_hash": ""
   },
   "EGM_DIAGNOSTIC_REVIEW.md": {
-    "mtime": 1795871289.903025,
-    "seen": 1795871304.640196,
-    "ast_hash": "ad73cd6e6bc72b82e0670a9a7144c45e",
+    "mtime": 1795871341.7449932,
+    "seen": 1795872702.0670452,
+    "ast_hash": "385fa19a9ee8918507f203de786e0ff0",
+    "semantic_hash": ""
+  },
+  "tests/LocalVariableTests.cs": {
+    "mtime": 1795872677.252237,
+    "seen": 1795872702.0670452,
+    "ast_hash": "d236d658303f5d7ffd6b0bdc07b62ba3",
+    "semantic_hash": ""
+  },
+  "EGM_LOCAL_VARIABLE_REVIEW.md": {
+    "mtime": 1795872910.8311071,
+    "seen": 1795872913.6314526,
+    "ast_hash": "3bbfd14574dd0e06299724acd1cbbdd9",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {
