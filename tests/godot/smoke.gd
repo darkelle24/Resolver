@@ -68,7 +68,7 @@ func _run() -> void:
     _check(attack_loader.save_inspection("user://resolver-boundary.inspection.json"), "Boundary failure remains exportable")
     attack_loader.close()
     var builtin_catalog = engine.GetNodeCatalog()
-    _check(builtin_catalog.Nodes.size() == 41 and builtin_catalog.LiteralTypes.size() == 5, "Typed built-in catalog")
+    _check(builtin_catalog.Nodes.size() == 43 and builtin_catalog.LiteralTypes.size() == 5, "Typed built-in catalog")
     _check(JSON.parse_string(engine.GetNodeCatalogJson())["format_version"] == 1, "Portable catalog format")
     var compilation = engine.CompileJson(
         '{"operation":"multiply","left":{"variable":"population"},"right":{"variable":"tax_rate"}}',
@@ -245,7 +245,7 @@ func _run() -> void:
         print(registration.ToJson())
     else:
         var catalog = engine.GetNodeCatalog()
-        _check(catalog.Nodes.size() == 42 and catalog.RegistryVersion > builtin_catalog.RegistryVersion, "Project node appears in actual catalog")
+        _check(catalog.Nodes.size() == builtin_catalog.Nodes.size() + 1 and catalog.RegistryVersion > builtin_catalog.RegistryVersion, "Project node appears in actual catalog")
         var found = false
         for node in catalog.Nodes:
             if node.Operation == "add_percent":
