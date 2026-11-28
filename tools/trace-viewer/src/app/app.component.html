@@ -25,6 +25,39 @@
     <article><span class="metric-label">Diagnostics</span><div class="metric-value">{{ model()?.diagnostics?.length || 0 }}</div><span class="metric-foot">{{ model()?.validation?.truncated ? 'Partial validation list' : model()?.diagnostics?.length ? 'Select a diagnostic' : 'No errors reported' }}</span></article>
     <article><span class="metric-label">Provenance</span><div class="metric-value">{{ sourceCount() }}</div><span class="metric-foot">identified sources</span></article>
   </section>
+  <section class="comparison-panel" aria-labelledby="comparison-heading">
+    <div class="comparison-heading">
+      <div><h2 id="comparison-heading">Before / After</h2><p class="help">Keep the current execution as Before, then open another inspection as After.</p></div>
+      <div class="comparison-actions">
+        <button class="button" id="pin-before-button" [disabled]="!model()?.explanation" (click)="pinBefore()">Use current as Before</button>
+        @if (before()) { <button class="button subtle" (click)="clearComparison()">Clear comparison</button> }
+      </div>
+    </div>
+    @if (before(); as baseline) {
+      <div class="comparison-files"><p><strong>Before</strong><span>{{ beforeName() }}</span><code>{{ snapshot(baseline.output) }}</code></p><p><strong>After</strong><span>{{ documentName() }}</span><code>{{ snapshot(model()?.output) }}</code></p></div>
+      @if (comparison(); as diff) {
+        @if (diff.error) { <p class="notice">{{ diff.error }}</p> }
+        @else {
+          <div class="comparison-tools"><span>{{ diff.changed }} changed · {{ diff.uncertain }} unknown · {{ diff.rows.length }} expression pairs</span><label class="check"><input id="changes-only" type="checkbox" [ngModel]="changesOnly()" (ngModelChange)="changesOnly.set($event); comparisonLimit.set(200)"> Show only differences</label></div>
+          <p class="comparison-note">Expressions match by logical path and recorded occurrence order. Occurrences can shift when loop behavior changes.</p>
+          @for (warning of diff.warnings; track $index) { <p class="notice">{{ warning }}</p> }
+          <div class="comparison-table-scroll">
+            <table class="comparison-table"><thead><tr><th scope="col">Expression</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Difference</th></tr></thead><tbody>
+              @for (row of comparisonRows().slice(0, comparisonLimit()); track row.id) {
+                <tr [class.comparison-changed]="row.status === 'changed'" [class.comparison-unknown]="row.status === 'unknown'">
+                  <th scope="row"><code>{{ row.path || '/' }}</code><small>Occurrence {{ row.occurrence }}</small></th>
+                  <td>@if (row.before; as item) { <button class="comparison-value" [class.selected]="detailSide() === 'before' && selected() === item" [attr.aria-pressed]="detailSide() === 'before' && selected() === item" [attr.aria-label]="'Inspect Before: ' + row.path + ', occurrence ' + row.occurrence" (click)="chooseComparison(row, 'before')"><strong>{{ rowValue(item) }}</strong><small>{{ item.operation }} · {{ item.node.output?.type || status(item.status) }}</small></button> } @else { <span class="help">Not recorded</span> }</td>
+                  <td>@if (row.after; as item) { <button class="comparison-value" [class.selected]="detailSide() === 'after' && selected() === item" [attr.aria-pressed]="detailSide() === 'after' && selected() === item" [attr.aria-label]="'Inspect After: ' + row.path + ', occurrence ' + row.occurrence" (click)="chooseComparison(row, 'after')"><strong>{{ rowValue(item) }}</strong><small>{{ item.operation }} · {{ item.node.output?.type || status(item.status) }}</small></button> } @else { <span class="help">Not recorded</span> }</td>
+                  <td><span class="badge" [class.warning]="row.status === 'unknown'">{{ comparisonStatus(row.status) }}</span><small>{{ row.changes.join(', ') }}</small></td>
+                </tr>
+              } @empty { <tr><td colspan="4" class="help">{{ changesOnly() ? 'No differences in the recorded expressions.' : 'No expressions were recorded in these traces.' }}</td></tr> }
+            </tbody></table>
+          </div>
+          @if (comparisonRows().length > comparisonLimit()) { <button class="button more-button" (click)="comparisonLimit.update(moreComparisonRows)">Show more comparisons</button> }
+        }
+      }
+    }
+  </section>
   <section class="workspace" aria-label="Script explorer">
     <aside class="panel tree-panel">
       <div class="panel-heading"><h2>Script journey</h2><span class="tiny-tag">JSON</span></div>
@@ -36,7 +69,7 @@
         <div class="tree-tools"><input id="search-input" type="search" placeholder="Find an expression or path…" aria-label="Search expressions" [ngModel]="search()" (ngModelChange)="search.set($event); filterChanged()"><label class="check"><input type="checkbox" [ngModel]="errorsOnly()" (ngModelChange)="errorsOnly.set($event); filterChanged()"> Errors only</label></div>
         <div id="tree" class="tree-list">
           @for (row of visibleRows(); track row.id) {
-            <button class="tree-row" [class.selected]="selected()?.id === row.id" [class.failed]="rowFailed(row)" [style.padding-left.px]="8 + ((row.depth || 0) > 8 ? 8 : row.depth || 0) * 12" [attr.aria-pressed]="selected()?.id === row.id" [title]="(row.path || '/') + ' · ' + status(row.status)" (click)="choose(row)">
+            <button class="tree-row" [class.selected]="detailSide() === 'after' && selected()?.id === row.id" [class.failed]="rowFailed(row)" [style.padding-left.px]="8 + ((row.depth || 0) > 8 ? 8 : row.depth || 0) * 12" [attr.aria-pressed]="detailSide() === 'after' && selected()?.id === row.id" [title]="(row.path || '/') + ' · ' + status(row.status)" (click)="choose(row)">
               <span class="node-icon">{{ rowIcon(row) }}</span><span class="row-label"><span class="row-title">{{ row.operation }}</span><span class="row-edge">{{ row.edge }}</span></span><span class="row-value">{{ rowValue(row) }}</span>
             </button>
           } @empty {
@@ -47,7 +80,7 @@
         @if (absentRows().length) {
           <div class="absent-list"><p class="section-label">{{ model()?.explanation?.truncated || model()?.displayTruncated ? 'OTHER EXPRESSIONS · VISIT UNKNOWN' : model()?.explanation ? 'UNVISITED EXPRESSIONS' : 'UNEXECUTED PROGRAM' }}</p>
             @for (row of absentRows().slice(0, 200); track row.id) {
-              <button class="tree-row absent" [class.selected]="selected()?.id === row.id" [attr.aria-pressed]="selected()?.id === row.id" (click)="choose(row)"><span class="node-icon">{{ rowIcon(row) }}</span><span class="row-label"><span class="row-title">{{ row.operation }}</span><span class="row-edge">{{ status(row.status) }}</span></span><span class="row-value">—</span></button>
+              <button class="tree-row absent" [class.selected]="detailSide() === 'after' && selected()?.id === row.id" [attr.aria-pressed]="detailSide() === 'after' && selected()?.id === row.id" (click)="choose(row)"><span class="node-icon">{{ rowIcon(row) }}</span><span class="row-label"><span class="row-title">{{ row.operation }}</span><span class="row-edge">{{ status(row.status) }}</span></span><span class="row-value">—</span></button>
             }
             @if (absentRows().length > 200) { <p class="help">{{ absentRows().length - 200 }} more expressions. Narrow the search to find them.</p> }
           </div>
@@ -55,13 +88,13 @@
       </div>
       <div id="diagnostics-view" role="tabpanel" aria-labelledby="diagnostics-tab" [hidden]="activeTab() !== 'diagnostics'"><div class="diagnostics-list">
         @for (item of model()?.diagnostics || []; track item.id) {
-          <button class="error-card" [class.selected]="selected()?.id === item.id" (click)="chooseDiagnostic(item)"><strong>{{ item.stage }} / {{ item.error?.code }}</strong><p>{{ item.error?.message }}</p><small>{{ item.source.file }}{{ item.source.path }}</small></button>
+          <button class="error-card" [class.selected]="detailSide() === 'after' && selected()?.id === item.id" (click)="chooseDiagnostic(item)"><strong>{{ item.stage }} / {{ item.error?.code }}</strong><p>{{ item.error?.message }}</p><small>{{ item.source.file }}{{ item.source.path }}</small></button>
         } @empty { <p class="empty">No diagnostics in this export. Value-dependent checks still run in the game.</p> }
       </div></div>
       <div class="panel-foot">Select an expression to follow its origin.</div>
     </aside>
     <section class="panel detail-panel" aria-labelledby="detail-heading">
-      <div class="panel-heading"><h2 id="detail-heading">Selected expression</h2><span class="badge" [class.error]="selected()?.error || rowFailed(selected() || {id:'', path:null, source:{file:'',path:''}})" [class.quiet]="selected()?.absent">{{ selected()?.error ? selected()?.stage : status(selected()?.status) }}</span></div>
+      <div class="panel-heading"><h2 id="detail-heading">Selected expression{{ before() ? detailSide() === 'before' ? ' · Before' : ' · After' : '' }}</h2><span class="badge" [class.error]="selected()?.error || rowFailed(selected() || {id:'', path:null, source:{file:'',path:''}})" [class.quiet]="selected()?.absent">{{ selected()?.error ? selected()?.stage : status(selected()?.status) }}</span></div>
       <div class="node-details">
         @if (selected(); as item) {
           <h3 class="node-operation">{{ item.error?.code || item.operation }}</h3><code class="path">{{ selectionPath() || '/' }}</code>
@@ -69,7 +102,11 @@
             <div class="error-message">{{ item.error.message }}</div>
           } @else {
             <p class="detail-label">Output value</p>
-            @if (!item.absent && item.node.output) { <div class="output-box"><strong>{{ snapshot(item.node.output) }}</strong><span>{{ item.node.output.type }}{{ item.node.output.truncated ? ' · partial snapshot' : '' }}</span></div> }
+            @if (!item.absent && item.node.output) {
+              <div class="output-box"><strong>{{ snapshot(item.node.output) }}</strong><span>{{ item.node.output.type }}{{ item.node.output.truncated ? ' · partial snapshot' : '' }}</span></div>
+              <button class="button subtle recorded-value-button" [attr.aria-expanded]="expandedOutput()" aria-controls="recorded-output" (click)="expandedOutput.set(!expandedOutput())">{{ expandedOutput() ? 'Hide recorded value' : 'View recorded value' }}</button>
+              @if (expandedOutput()) { <pre id="recorded-output" class="recorded-value" tabindex="0">{{ recordedOutput() }}</pre><p class="help">Recorded snapshot · bounded to 128 entries per collection, depth 8, 4,096 values and 65,536 characters. A trailing … marks omitted text.</p> }
+            }
             @else { <p class="help">{{ item.status === 'not_recorded' ? 'This expression is missing from the trace. A partial trace does not prove it was not executed.' : 'No value was produced for this expression.' }}</p> }
             @if (!item.absent && item.node.selected_branch) { <p class="help">Selected branch: {{ item.node.selected_branch }}</p> }
             @if (!item.absent && item.node.error) { <div class="error-message">{{ item.node.error.code }}: {{ item.node.error.message }}</div> }
@@ -87,7 +124,7 @@
       </div>
     </section>
     <section class="panel source-panel" aria-labelledby="source-heading">
-      <div class="panel-heading"><h2 id="source-heading">At the source</h2><label class="check compact"><input type="checkbox" [ngModel]="formatSource()" (ngModelChange)="formatSource.set($event)"> Format</label></div>
+      <div class="panel-heading"><h2 id="source-heading">At the source{{ before() ? detailSide() === 'before' ? ' · Before' : ' · After' : '' }}</h2><label class="check compact"><input type="checkbox" [ngModel]="formatSource()" (ngModelChange)="formatSource.set($event)"> Format</label></div>
       <div class="tabs" role="tablist" aria-label="Source type">
         <button role="tab" [class.active]="sourceTab() === 'fragment'" [attr.aria-selected]="sourceTab() === 'fragment'" aria-controls="source-code" (click)="sourceTab.set('fragment')">Merged fragment</button>
         <button role="tab" [class.active]="sourceTab() === 'origin'" [attr.aria-selected]="sourceTab() === 'origin'" aria-controls="source-code" (click)="sourceTab.set('origin')">Original mod</button>

@@ -200,6 +200,13 @@
       throw new Error("The export with these sources exceeds 32 MiB. The last usable document is retained.");
     return json;
   }
+  function snapshotInspection(model) {
+    const snapshot = normalize(structuredClone(model.input));
+    // Standalone exports do not serialize attached texts, but an in-memory
+    // baseline must retain them in an independent map. Source strings are immutable.
+    snapshot.sources = new Map(model.sources);
+    return snapshot;
+  }
   function attachSource(model, name, content) {
     if (typeof content !== "string" || content.length > 16 * 1024 * 1024 || new TextEncoder().encode(content).length > 16 * 1024 * 1024)
       throw new Error("The source file exceeds 16 MiB.");
@@ -295,16 +302,33 @@
     }
     return parts.join("");
   }
-  function preview(value, max = 240) {
+  function preview(value, max = 240, maxItems = 8, maxDepth = 4) {
+    let abbreviated = false, remaining = 4096;
     function bounded(item, depth) {
-      if (depth > 4) return "…";
-      if (typeof item === "string") return item.length > max ? item.slice(0, max) + "…" : item;
-      if (Array.isArray(item)) return item.slice(0, 8).map(child => bounded(child, depth + 1));
-      if (object(item)) return Object.fromEntries(Object.entries(item).slice(0, 8).map(([key, child]) => [key, bounded(child, depth + 1)]));
+      if (--remaining < 0 || depth > maxDepth) { abbreviated = true; return "…"; }
+      if (typeof item === "string") {
+        if (item.length > max) { abbreviated = true; return item.slice(0, max); }
+        return item;
+      }
+      if (Array.isArray(item)) {
+        const items = [];
+        for (let i = 0; i < Math.min(item.length, maxItems) && remaining > 0; i++) items.push(bounded(item[i], depth + 1));
+        if (items.length < item.length) abbreviated = true;
+        return items;
+      }
+      if (object(item)) {
+        const keys = Object.keys(item), entries = [];
+        for (const key of keys.slice(0, maxItems)) {
+          if (remaining <= 0) break;
+          entries.push([key, bounded(item[key], depth + 1)]);
+        }
+        if (entries.length < keys.length) abbreviated = true;
+        return Object.fromEntries(entries);
+      }
       return item;
     }
     const formatted = JSON.stringify(bounded(value, 0));
-    return (formatted === undefined ? "—" : formatted).slice(0, max) + (formatted?.length > max ? "…" : "");
+    return (formatted === undefined ? "—" : formatted).slice(0, max) + (abbreviated || formatted?.length > max ? "…" : "");
   }
   function filterRows(rows, query, failedOnly) {
     const ids = new Set(), byId = new Map(rows.map(row => [row.id, row]));
@@ -317,5 +341,5 @@
     }
     return rows.filter(row => ids.has(row.id));
   }
-  return { MAX_BYTES, normalize, pointerTokens, fragmentPointer, logicalPath, serializeDocument, attachSource, locatedSource, nearestLocation, formatSource, preview, filterRows, traceChildren };
+  return { MAX_BYTES, normalize, pointerTokens, fragmentPointer, logicalPath, serializeDocument, snapshotInspection, attachSource, locatedSource, nearestLocation, formatSource, preview, filterRows, traceChildren };
 });

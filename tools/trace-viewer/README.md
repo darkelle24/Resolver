@@ -21,6 +21,40 @@ it never executes game scripts or invokes host callbacks. The renderer has no
 Node access, preload bridge or direct filesystem API. Files are opened through
 the file chooser; inspection exports use a save dialog.
 
+## Compare two executions
+
+1. Open the first inspection and select **Use current as Before**.
+2. Use **Open inspection** to load the second execution as After.
+3. The two columns show recorded expression values. Turn off **Show only
+   differences** to include unchanged expressions.
+4. Select either value to inspect that execution's inputs, result and original
+   source in the detail and source panels below. Their heading identifies Before
+   or After. **Save inspection** continues to save the current After document.
+
+The first comparison version requires execution traces for the same script ID and
+root path. Source hashes and node IDs can differ. It compares operations, typed
+outputs, static inputs, execution states, selected branches, errors attached to
+expressions and original source filenames/pointers. Changes to line numbers alone
+do not count as provenance changes. Comparison stays in memory; clearing it or
+closing the application discards the Before selection.
+
+Repeated paths match by recorded occurrence order. A changed loop can shift those
+occurrences; the pairing does not establish equivalent game iterations. Partial
+histories, truncated snapshots and comparisons exceeding the shared 100,000-value
+traversal budget are marked **Unknown**. **Only in Before/After** means an expression
+appears in just that recorded history, not that source code was added or deleted.
+Registry changes and opaque project inputs have explicit notices. This initial
+version does not compare validation-only exports or provide a source-text diff.
+Complete inspections preserve static parameter types and truncation flags.
+Standalone traces lose that metadata; expressions with static parameters remain
+**Unknown** when the metadata is unavailable. Attached original texts are retained
+in Before even when the imported export is standalone.
+
+Value previews end in **…** whenever entries, nesting or text are omitted. Use
+**View recorded value** in the selected expression to inspect up to 128 entries per
+collection, depth 8, 4,096 values and 65,536 characters. These are presentation
+limits; a trailing **…** still marks any omitted recorded data.
+
 ## Develop and build
 
 Use Node **22.22.3+** in the 22.x line, **24.15+** in the 24.x line, or **26+**.

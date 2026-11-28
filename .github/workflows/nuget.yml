@@ -44,7 +44,7 @@ jobs:
           $expected = (Get-Content tools/trace-viewer/examples.js -Raw).Replace("`r`n", "`n")
           $actual = (Get-Content -LiteralPath $examples -Raw).Replace("`r`n", "`n")
           if ($expected -cne $actual) { throw 'Regenerate tools/trace-viewer/examples.js from the engine.' }
-          node --test tools/trace-viewer/model.test.cjs tools/trace-viewer/desktop/main.test.cjs
+          node --test tools/trace-viewer/model.test.cjs tools/trace-viewer/comparison.test.cjs tools/trace-viewer/desktop/main.test.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Viewer model checks failed.' }
       - name: Install and build Angular inspector
         working-directory: tools/trace-viewer

@@ -17,7 +17,7 @@
             "tsConfig": "tsconfig.json",
             "baseHref": "./",
             "styles": ["viewer.css"],
-            "allowedCommonJsDependencies": ["model.js"],
+            "allowedCommonJsDependencies": ["model.js", "comparison.js"],
             "budgets": [{ "type": "initial", "maximumWarning": "1MB", "maximumError": "2MB" }]
           },
           "configurations": {

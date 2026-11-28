@@ -124,6 +124,21 @@ and outbound connections; Angular styles may be applied inline.
   names, paths, messages and JSON values cannot become markup or executable code.
 - An import failure leaves the last usable inspection available with an error message.
 
+The initial Before / After comparison keeps one explained execution in memory
+while a second is imported. It aligns expressions by logical path and recorded
+occurrence order, compares their typed outputs, static inputs, states, branches,
+errors and provenance, and opens either side in the existing detail/source panels.
+It requires the same script ID and root path. Partial histories, truncated values
+and exhausted comparison budgets remain explicitly unknown. Static parameter
+types and truncation flags come from program metadata; when that metadata is
+unavailable, static parameter comparisons remain unknown. In-memory Before
+snapshots retain attached original texts, including standalone exports, and
+preserve floating negative zero. Abbreviated value previews have an ellipsis;
+View recorded value exposes a larger, explicitly bounded snapshot view.
+This first version
+does not compare validation-only documents or show a source-text diff. Usage and
+alignment limits are documented in tools/trace-viewer/README.md.
+
 Validation remains advisory, as documented in STATIC_VALIDATION.md. The viewer is
 an inspector, not an editor, executor, native debugger or replacement for the merger.
 

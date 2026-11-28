@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, afterRenderEffect, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import M from '../../model.js';
+import C, { type ComparisonRow } from '../../comparison.js';
 import '../../examples.js';
 import type { Inspection, Selection, ValueSnapshot } from './inspection.types';
 import { SourcePresenter } from './source-presenter';
@@ -27,25 +28,39 @@ export class AppComponent {
   readonly rowLimit = signal(400);
   readonly notice = signal('');
   readonly noticeError = signal(false);
+  readonly before = signal<Inspection | null>(null);
+  readonly beforeName = signal('');
+  readonly changesOnly = signal(true);
+  readonly comparisonLimit = signal(200);
+  readonly detailSide = signal<'before' | 'after'>('after');
+  readonly expandedOutput = signal(false);
+  readonly moreComparisonRows = (limit: number) => limit + 200;
   private ticket = 0;
   private presenter = new SourcePresenter();
 
   readonly filteredRows = computed(() => M.filterRows(this.model()?.rows ?? [], this.search(), this.errorsOnly()));
   readonly visibleRows = computed(() => this.filteredRows().slice(0, this.rowLimit()));
   readonly absentRows = computed(() => M.filterRows(this.model()?.absent ?? [], this.search(), this.errorsOnly()));
-  readonly sourceView = computed(() => this.presenter.present(this.model(), this.selected(), this.sourceTab(), this.formatSource()));
+  readonly detailModel = computed(() => this.detailSide() === 'before' ? this.before() : this.model());
+  readonly comparison = computed(() => {
+    const before = this.before(), after = this.model();
+    return before && after ? C.compare(before, after) : null;
+  });
+  readonly comparisonRows = computed(() => (this.comparison()?.rows ?? []).filter(row => !this.changesOnly() || row.status !== 'unchanged'));
+  readonly sourceView = computed(() => this.presenter.present(this.detailModel(), this.selected(), this.sourceTab(), this.formatSource()));
+  readonly recordedOutput = computed(() => M.preview(this.selected()?.node?.output?.value, 65536, 128, 8));
   readonly hasExecution = computed(() => !!(this.model()?.execution || this.model()?.explanation));
   readonly sessionError = computed(() => !!this.model()?.diagnostics.length || this.hasExecution() && !this.model()?.success);
   readonly sessionStatus = computed(() => this.sessionError() ? 'Needs attention' : this.hasExecution() ? 'Execution succeeded' : this.model()?.success ? 'Ready, not executed' : 'Ready to inspect');
   readonly sourceCount = computed(() => new Set([...(this.model()?.rows ?? []), ...(this.model()?.absent ?? []), ...(this.model()?.diagnostics ?? [])]
     .map(row => row.source?.file).filter(file => file && !file.startsWith('<'))).size);
   readonly selectionPath = computed(() => {
-    const model = this.model(), selected = this.selected();
+    const model = this.detailModel(), selected = this.selected();
     if (!model || !selected) return '';
     try { return M.logicalPath(model, selected) ?? 'Unknown location in fragment'; } catch { return 'Unknown location in fragment'; }
   });
   readonly detailEntries = computed((): [string, string][] => {
-    const selected = this.selected(), model = this.model();
+    const selected = this.selected(), model = this.detailModel();
     if (!selected || !model) return [];
     if (selected.error) return Object.entries(selected.error.json_instruction?.inputs ?? {}).slice(0, 256)
       .map(([key, value]) => [key, `${this.snapshot(value)} · ${value.type}`]);
@@ -82,8 +97,31 @@ export class AppComponent {
   rowIcon(row: Selection): string { return ({ multiply: '×', add: '+', read_variable: '$', constant: '#' } as Record<string, string>)[row.operation ?? ''] ?? '{ }'; }
   rowValue(row: Selection): string { return row.absent ? '—' : row.node?.error ? 'error' : this.snapshot(row.node?.output); }
   rowFailed(row: Selection): boolean { return row.status === 'failed' || row.status === 'aborted'; }
-  choose(row: Selection): void { this.selected.set(row); }
-  chooseDiagnostic(row: Selection): void { this.sourceTab.set('fragment'); this.selected.set(row); }
+  choose(row: Selection): void { this.expandedOutput.set(false); this.detailSide.set('after'); this.selected.set(row); }
+  chooseDiagnostic(row: Selection): void { this.sourceTab.set('fragment'); this.choose(row); }
+  pinBefore(): void {
+    const model = this.model();
+    if (!model?.explanation) return;
+    try {
+      // Detach the baseline from subsequent original-source attachments.
+      const before = M.snapshotInspection(model);
+      this.clearComparison(); this.before.set(before); this.beforeName.set(this.documentName());
+    } catch (error) { this.fail(error); }
+  }
+  clearComparison(): void {
+    this.expandedOutput.set(false);
+    this.detailSide.set('after'); this.before.set(null); this.beforeName.set('');
+    const model = this.model();
+    this.selected.set(model?.rows[0] ?? model?.diagnostics[0] ?? model?.absent[0] ?? null); this.comparisonLimit.set(200);
+  }
+  chooseComparison(row: ComparisonRow, side: 'before' | 'after'): void {
+    const selected = row[side];
+    if (!selected) return;
+    this.expandedOutput.set(false); this.detailSide.set(side); this.selected.set(selected);
+  }
+  comparisonStatus(value: ComparisonRow['status']): string {
+    return ({ unchanged: 'Unchanged', changed: 'Changed', before_only: 'Only in Before', after_only: 'Only in After', unknown: 'Unknown' })[value];
+  }
   filterChanged(): void { this.rowLimit.set(400); }
   more(): void { this.rowLimit.update(limit => limit + 400); }
   showOriginal(): void { this.sourceTab.set('origin'); }
@@ -111,15 +149,17 @@ export class AppComponent {
 
   async attachFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement, file = input.files?.[0];
-    const model = this.model(), target = this.sourceView().attachTarget;
+    const model = this.detailModel(), target = this.sourceView().attachTarget;
     if (!file || !model || !target) return;
     try {
       if (file.size > 16 * 1024 * 1024) throw new Error('The source file exceeds 16 MiB.');
       const content = await file.text();
-      if (this.model() !== model) return;
+      if (this.detailModel() !== model) return;
       M.attachSource(model, target, content);
       this.presenter.clear();
-      this.model.set({ ...model, sources: new Map(model.sources) });
+      const updated = { ...model, sources: new Map(model.sources) };
+      if (this.detailSide() === 'before') this.before.set(updated);
+      else this.model.set(updated);
     } catch (error) { this.fail(error); }
     finally { input.value = ''; }
   }
@@ -153,6 +193,7 @@ export class AppComponent {
     if (next.displayTruncated) warnings.push('The view is limited to 20,000 expressions and a depth of 128.');
     if (next.opaqueProjectInputs) warnings.push('Project-node inputs remain opaque in a standalone trace. Open a complete inspection to explore their expressions.');
     if (next.validation?.truncated) warnings.push('Validation reached its diagnostic limit. More errors may be present.');
+    this.expandedOutput.set(false); this.detailSide.set('after'); this.comparisonLimit.set(200);
     this.model.set(next); this.selected.set(selected); this.documentName.set(name);
     this.search.set(''); this.errorsOnly.set(false); this.rowLimit.set(400);
     this.activeTab.set(!next.rows.length && next.diagnostics.length ? 'diagnostics' : 'trace');

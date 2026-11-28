@@ -198,3 +198,46 @@ test("attachments cannot make a download exceed the import limit, including JSON
   assert.equal(M.normalize(JSON.parse(exported)).sources.get("mods/balance.json"), previous);
   assert.deepEqual(JSON.parse(M.serializeDocument(M.normalize(examples[0].execution))), examples[0].execution);
 });
+
+test("Before snapshots preserve standalone attachments without sharing mutable source maps or traces", () => {
+  const current = M.normalize(clone(examples[0].execution));
+  M.attachSource(current, "mods/sword.json", '{"attached":"before"}');
+  const before = M.snapshotInspection(current);
+  assert.equal(before.sources.get("mods/sword.json"), '{"attached":"before"}');
+  M.attachSource(current, "mods/sword.json", '{"attached":"after"}');
+  assert.equal(before.sources.get("mods/sword.json"), '{"attached":"before"}');
+  before.rows[0].node.output.value = 123;
+  assert.equal(current.rows[0].node.output.value, 500);
+  before.sources.set("another.json", "{}");
+  assert.equal(current.sources.has("another.json"), false);
+});
+
+test("in-memory Before snapshots preserve signed zero in recorded floating values", () => {
+  const doc = clone(examples[0]);
+  doc.execution.value = { type: "float", value: -0, truncated: false };
+  doc.execution.explanation.tree.output = doc.execution.value;
+  const current = M.normalize(doc), before = M.snapshotInspection(current);
+  assert.ok(Object.is(before.output.value, -0));
+  assert.ok(Object.is(before.rows[0].node.output.value, -0));
+  assert.notEqual(before.rows[0].node.output, current.rows[0].node.output);
+});
+
+test("array and object previews explicitly mark omitted recorded entries", () => {
+  const a = [1, 2, 3, 4, 5, 6, 7, 8, 9], b = [...a.slice(0, 8), 10];
+  assert.equal(M.preview(a), "[1,2,3,4,5,6,7,8]…");
+  assert.equal(M.preview(b), "[1,2,3,4,5,6,7,8]…");
+  assert.ok(M.preview(Object.fromEntries(a.map(value => ["key" + value, value]))).endsWith("…"));
+  assert.equal(M.preview([1, 2]), "[1,2]");
+  assert.notEqual(M.preview(a, 65536, 128, 8), M.preview(b, 65536, 128, 8));
+  assert.ok(M.preview(a, 65536, 128, 8).includes(",9]"));
+  assert.ok(M.preview(b, 65536, 128, 8).includes(",10]"));
+});
+
+test("expanded recorded values retain explicit traversal and text limits", () => {
+  const large = Array.from({ length: 128 }, () => Array(128).fill("value"));
+  assert.ok(M.preview(large, 65536, 128, 8).endsWith("…"));
+  assert.ok(M.preview(large, 100, 128, 8).length <= 101);
+  let deep = { leaf: 1 };
+  for (let i = 0; i < 20; i++) deep = { child: deep };
+  assert.ok(M.preview(deep, 65536, 128, 8).endsWith("…"));
+});
