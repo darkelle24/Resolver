@@ -19,6 +19,54 @@ public sealed class VmEngine
     /// <summary>Registry shared by compilation and catalog export for this engine instance.</summary>
     public VmNodeRegistry Nodes { get; }
 
+    /// <summary>Validates a selected event before compiling it, using one source/schema/registry snapshot.</summary>
+    public VmPreparationResult PrepareFragment(JsonNode? fragment, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        string json;
+        try { json = VmFragmentJson.Serialize(fragment); }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException)
+        { return VmPreparationResult.Failed(VmJsonCompiler.InvalidFragment(error, metadata ?? new()).Error!); }
+        return PrepareFragmentJson(json, contextSchema, metadata);
+    }
+
+    /// <summary>Prepares a selected event from a JsonElement without retaining its document.</summary>
+    public VmPreparationResult PrepareFragment(JsonElement fragment, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        string json;
+        try { json = fragment.GetRawText(); }
+        catch (InvalidOperationException error)
+        { return VmPreparationResult.Failed(VmJsonCompiler.InvalidFragment(error, metadata ?? new()).Error!); }
+        return PrepareFragmentJson(json, contextSchema, metadata);
+    }
+
+    /// <summary>Validates event JSON and compiles only after validation succeeds; never executes the event.</summary>
+    public VmPreparationResult PrepareFragmentJson(string json, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        var schema = contextSchema.Snapshot();
+        VmCompilationMetadata context;
+        try { context = (metadata ?? new()).Snapshot(); }
+        catch (ArgumentException error)
+        {
+            var diagnostic = VmJsonCompiler.InvalidFragment(error, metadata ?? new(), "INVALID_METADATA").Error!;
+            return new(json, new(), schema, VmValidationResult.Failed(diagnostic));
+        }
+        VmValidationResult validation;
+        VmCompilationResult? compilation = null;
+        lock (_gate)
+        {
+            var nodes = Nodes.Snapshot();
+            try { validation = new VmFragmentValidator(new LocatedJson(json, context.SourceFile, context), nodes, schema).Run(); }
+            catch (VmCompileFault error) { validation = VmValidationResult.Failed(error.Error); }
+            if (validation.Success) compilation = CompileFragmentSnapshot(json, context, nodes);
+        }
+        if (compilation?.Error is { } failure) _logger.Log(failure);
+        return new(json, context, schema, validation, compilation);
+    }
+
     /// <summary>Statically checks a parsed fragment against an event context, without compiling or executing callbacks.</summary>
     public VmValidationResult ValidateFragment(JsonNode? fragment, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
     {
@@ -115,19 +163,24 @@ public sealed class VmEngine
         VmCompilationMetadata context;
         try { context = metadata.Snapshot(); }
         catch (ArgumentException error) { return ReportFragmentFailure(error, metadata, "INVALID_METADATA"); }
-        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
-        string metadataHash = context.Fingerprint();
-        var key = (context.SourceFile, context.EffectiveId, context.RootPath, true);
         VmCompilationResult result;
         lock (_gate)
         {
-            var nodes = Nodes.Snapshot();
-            if (_cache.TryGetValue(key, out var cached) && cached.SourceHash == hash && cached.MetadataHash == metadataHash && cached.RegistryVersion == nodes.Catalog.RegistryVersion)
-                return new(cached, null);
-            result = _compiler.CompileFragmentJson(json, context, nodes);
-            if (result.Script is not null) _cache[key] = result.Script;
+            result = CompileFragmentSnapshot(json, context, Nodes.Snapshot());
         }
         if (result.Error is not null) _logger.Log(result.Error);
+        return result;
+    }
+
+    private VmCompilationResult CompileFragmentSnapshot(string json, VmCompilationMetadata context, VmNodeRegistrySnapshot nodes)
+    {
+        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
+        string metadataHash = context.Fingerprint();
+        var key = (context.SourceFile, context.EffectiveId, context.RootPath, true);
+        if (_cache.TryGetValue(key, out var cached) && cached.SourceHash == hash && cached.MetadataHash == metadataHash && cached.RegistryVersion == nodes.Catalog.RegistryVersion)
+            return new(cached, null);
+        var result = _compiler.CompileFragmentJson(json, context, nodes);
+        if (result.Script is not null) _cache[key] = result.Script;
         return result;
     }
 
@@ -167,6 +220,7 @@ public sealed class VmEngine
         var context = variables is null ? new Dictionary<string, DynValue>()
             : new Dictionary<string, DynValue>(variables, StringComparer.Ordinal);
         var result = new VM(script.Bytecode, script, context, _host, functions, options).Execute();
+        if (result.Explanation is { } explanation) explanation.InspectionIdentity = script.InspectionIdentity;
         if (result.Error is not null) _logger.Log(result.Error);
         return result;
     }

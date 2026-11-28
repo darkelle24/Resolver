@@ -52,6 +52,7 @@ public sealed class VmTraceNode : VmJsonObject
 /// <summary>Source-linked execution tree for one invocation.</summary>
 public sealed class VmExplanation : VmJsonObject
 {
+    internal object? InspectionIdentity { get; set; }
     public int FormatVersion => 1;
     public string Script { get; }
     public string SourceFile { get; }

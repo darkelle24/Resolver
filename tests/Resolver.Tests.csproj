@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="ValidationTests.cs" />
+    <Compile Include="InspectionTests.cs" />
     <ProjectReference Include="../core/Resolver.Core.csproj" Condition="'$(ResolverUsePackage)' != 'true'" />
     <PackageReference Include="Darkelle.Resolver.Core" Version="[$(Version)]" Condition="'$(ResolverUsePackage)' == 'true'" />
   </ItemGroup>

@@ -123,6 +123,7 @@ public sealed class CompiledScript : VmJsonObject
     public int InstructionCount => Bytecode.Count;
     public IReadOnlyList<VmNodeInfo> Nodes => Bytecode.Nodes;
     internal Program Bytecode { get; }
+    internal object InspectionIdentity { get; } = new();
     internal CompiledScript(string id, string file, string hash, string json, Program program,
         VmCompilationMetadata? metadata = null, bool isFragment = false, VmNodeCatalog? nodeCatalog = null)
     {

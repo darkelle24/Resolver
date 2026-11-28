@@ -13,6 +13,12 @@ if (args.Length == 2 && args[0] == "--export-node-catalog")
 }
 
 var tests = new List<(string Name, Action Run)>();
+if (args.Length == 2 && args[0] == "--export-inspection-examples")
+{
+    InspectionTests.ExportExamples(args[1]);
+    Console.WriteLine("Exported inspection examples: " + args[1]);
+    return 0;
+}
 void Test(string name, Action run) => tests.Add((name, run));
 void Check(bool condition, string message = "Assertion failed") { if (!condition) throw new Exception(message); }
 CompiledScript Compile(VmEngine engine, string json, string file = "test.json")
@@ -777,6 +783,7 @@ Test("array construction charges slots and containers cumulatively", () =>
 });
 
 ValidationTests.Register(Test);
+InspectionTests.Register(Test);
 
 int failed = 0;
 foreach (var (name, run) in tests)
