@@ -134,25 +134,60 @@
           status: explanation ? explanation.truncated || displayTruncated ? "not_recorded" : "not_visited" : "not_executed" });
       }
     }
-    const diagnostics = [], diagnosticKeys = new Set();
-    function addDiagnostic(error, stage, path = null) {
-      if (!object(error)) return;
-      errorShape(error);
-      const key = JSON.stringify([error.code, error.message, error.source]);
-      if (diagnosticKeys.has(key)) return;
-      diagnosticKeys.add(key);
-      diagnostics.push({ id: `error-${diagnostics.length}`, error, stage, source: error.source,
-        path: typeof error.json_instruction?.path === "string" ? error.json_instruction.path : path });
+    const runtimeIdentity = error => JSON.stringify([error.code, error.message, error.source.file, error.source.path]);
+    const runtimePaths = new Map();
+    for (const row of rows) {
+      const error = row.node.error;
+      if (!object(error)) continue;
+      const path = typeof error.json_instruction?.path === "string" ? error.json_instruction.path : row.status === "failed" ? row.path : null;
+      if (path === null) continue;
+      const key = runtimeIdentity(error);
+      if (!runtimePaths.has(key)) runtimePaths.set(key, new Set());
+      runtimePaths.get(key).add(path);
     }
-    for (const error of Array.isArray(validation?.diagnostics) ? validation.diagnostics.slice(0, 256) : []) addDiagnostic(error, "Validation");
+    function runtimePath(error, fallback = null) {
+      if (!object(error) || !sourceShape(error.source)) return fallback;
+      if (typeof error.json_instruction?.path === "string") return error.json_instruction.path;
+      const paths = runtimePaths.get(runtimeIdentity(error));
+      return paths?.size === 1 ? paths.values().next().value : fallback;
+    }
+    const diagnostics = [], diagnosticKeys = new Map();
+    const diagnosticCounts = { Validation: 0, Compilation: 0, Execution: 0 };
+    const diagnosticsTruncated = { Validation: false, Compilation: false, Execution: false };
+    function addDiagnostic(error, stage, path = null) {
+      if (error === null || error === undefined) return;
+      if (!object(error)) throw new Error("A diagnostic in this export is malformed.");
+      errorShape(error);
+      // Validation entries are occurrences: a merger may give distinct invalid
+      // expressions exactly the same original source. Only coalesce propagated
+      // runtime errors, retaining explicit logical identities when available.
+      const logical = typeof error.json_instruction?.path === "string" ? error.json_instruction.path : path;
+      const key = JSON.stringify([stage, error.code, error.message, error.source.file, error.source.path, logical]);
+      if (stage !== "Validation" && diagnosticKeys.has(key)) {
+        const retained = diagnosticKeys.get(key);
+        if (retained.path === null && typeof path === "string") retained.path = path;
+        return;
+      }
+      if (diagnosticCounts[stage] === 256) { diagnosticsTruncated[stage] = true; return; }
+      diagnosticCounts[stage]++;
+      const diagnostic = { id: `error-${diagnostics.length}`, error, stage, source: error.source,
+        path: typeof error.json_instruction?.path === "string" ? error.json_instruction.path : path };
+      diagnostics.push(diagnostic);
+      if (stage !== "Validation") diagnosticKeys.set(key, diagnostic);
+    }
+    if (Array.isArray(validation?.diagnostics) && validation.diagnostics.length > 256) diagnosticsTruncated.Validation = true;
+    for (const error of Array.isArray(validation?.diagnostics) ? validation.diagnostics.slice(0, 256) : []) {
+      if (!object(error)) throw new Error("A validation diagnostic in this export is malformed.");
+      addDiagnostic(error, "Validation");
+    }
     addDiagnostic(bundle?.compilation_error, "Compilation");
-    addDiagnostic(execution?.error, "Execution");
-    for (const row of rows) addDiagnostic(row.node.error, "Execution", row.path);
+    addDiagnostic(execution?.error, "Execution", runtimePath(execution?.error));
+    for (const row of rows) addDiagnostic(row.node.error, "Execution", runtimePath(row.node.error, row.status === "failed" ? row.path : null));
     const success = execution ? execution.success === true : explanation ? explanation.success === true : bundle ? bundle.success === true : validation?.success === true;
     const output = execution?.value ?? explanation?.tree?.output ?? null;
     if (output !== null && !snapshotShape(output)) throw new Error("The result in this export is not a typed Resolver value.");
     return { input, bundle, execution, explanation, validation, program, programNodes, metadata, rootPath, sourceFile, sourceJson, sourceHash,
-      sources, rows, absent, diagnostics, success, displayTruncated, opaqueProjectInputs,
+      sources, rows, absent, diagnostics, diagnosticsTruncated, success, displayTruncated, opaqueProjectInputs,
       script: text(bundle?.script_id ?? explanation?.script ?? program?.id) || "Imported fragment",
       output };
   }

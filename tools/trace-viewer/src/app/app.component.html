@@ -22,14 +22,14 @@
   <section class="metrics" aria-label="Inspection summary">
     <article><span class="metric-label">Result</span><div id="result-value" class="metric-value">{{ snapshot(model()?.output) }}</div><span class="metric-foot">{{ model()?.output?.type || (hasExecution() ? 'No value returned' : 'Not executed') }}{{ model()?.output?.truncated ? ' · partial snapshot' : '' }}</span></article>
     <article><span class="metric-label">Visited expressions</span><div class="metric-value">{{ model()?.rows?.length || 0 }}</div><span class="metric-foot">{{ model()?.explanation?.truncated || model()?.displayTruncated ? 'Partial history' : 'Recorded occurrences' }}</span></article>
-    <article><span class="metric-label">Diagnostics</span><div class="metric-value">{{ model()?.diagnostics?.length || 0 }}</div><span class="metric-foot">{{ model()?.validation?.truncated ? 'Partial validation list' : model()?.diagnostics?.length ? 'Select a diagnostic' : 'No errors reported' }}</span></article>
+    <article><span class="metric-label">Diagnostics</span><div class="metric-value">{{ model()?.diagnostics?.length || 0 }}</div><span class="metric-foot">{{ diagnosticsPartial() ? 'Partial diagnostic list' : model()?.diagnostics?.length ? 'Select a diagnostic' : 'No errors reported' }}</span></article>
     <article><span class="metric-label">Provenance</span><div class="metric-value">{{ sourceCount() }}</div><span class="metric-foot">identified sources</span></article>
   </section>
   <section class="comparison-panel" aria-labelledby="comparison-heading">
     <div class="comparison-heading">
-      <div><h2 id="comparison-heading">Before / After</h2><p class="help">Keep the current execution as Before, then open another inspection as After.</p></div>
+      <div><h2 id="comparison-heading">Before / After</h2><p class="help">Keep the current inspection as Before, then open another as After. Validation failures can be compared without execution.</p></div>
       <div class="comparison-actions">
-        <button class="button" id="pin-before-button" [disabled]="!model()?.explanation" (click)="pinBefore()">Use current as Before</button>
+        <button class="button" id="pin-before-button" [disabled]="!model()" (click)="pinBefore()">Use current as Before</button>
         @if (before()) { <button class="button subtle" (click)="clearComparison()">Clear comparison</button> }
       </div>
     </div>
@@ -38,6 +38,8 @@
       @if (comparison(); as diff) {
         @if (diff.error) { <p class="notice">{{ diff.error }}</p> }
         @else {
+          @if (diff.traceNotice) { <p class="comparison-note">{{ diff.traceNotice }}</p> }
+          @else {
           <div class="comparison-tools"><span>{{ diff.changed }} changed · {{ diff.uncertain }} unknown · {{ diff.rows.length }} expression pairs</span><label class="check"><input id="changes-only" type="checkbox" [ngModel]="changesOnly()" (ngModelChange)="changesOnly.set($event); comparisonLimit.set(200)"> Show only differences</label></div>
           <p class="comparison-note">Expressions match by logical path and recorded occurrence order. Occurrences can shift when loop behavior changes.</p>
           @for (warning of diff.warnings; track $index) { <p class="notice">{{ warning }}</p> }
@@ -54,6 +56,47 @@
             </tbody></table>
           </div>
           @if (comparisonRows().length > comparisonLimit()) { <button class="button more-button" (click)="comparisonLimit.update(moreComparisonRows)">Show more comparisons</button> }
+          }
+          @if (diff.diagnostics; as diagnostics) {
+            <section class="diagnostic-comparison" aria-labelledby="diagnostic-comparison-heading">
+              <h3 id="diagnostic-comparison-heading">Diagnostic changes</h3>
+              <p class="comparison-note">Errors match by stage, code and location. Messages can differ for an unchanged error. Counts describe the supplied checks and runs.</p>
+              <div class="diagnostic-summary">
+                @for (group of diagnosticGroups(); track group.status) { <div [class]="'diagnostic-count diagnostic-' + group.status"><span>{{ group.title }}</span><strong>{{ group.rows.length }}</strong></div> }
+              </div>
+              @for (warning of diagnostics.warnings; track $index) { <p class="notice">{{ warning }}</p> }
+              <div class="diagnostic-groups">
+                @for (group of diagnosticGroups(); track group.status) {
+                  @if (group.rows.length) {
+                    <section [attr.aria-label]="group.title" [class]="'diagnostic-group diagnostic-' + group.status">
+                      <h4>{{ group.title }} <span>{{ group.rows.length }}</span></h4>
+                      @for (row of group.rows.slice(0, diagnosticLimit()); track row.id) {
+                        <article class="diagnostic-diff">
+                          <h5>{{ row.before?.stage || row.after?.stage }} / {{ row.before?.error?.code || row.after?.error?.code }}</h5>
+                          @if (row.reason) { <p class="help">{{ row.reason }}</p> }
+                          @if (row.matchedBy === 'original_source') { <p class="help">Matched by a unique original-source location; a shared logical path is unavailable.</p> }
+                          <div class="diagnostic-sides">
+                            <div><span class="diagnostic-side-label">Before</span>
+                              @if (row.before; as item) {
+                                <button class="error-card" [class.selected]="detailSide() === 'before' && selected() === item" [attr.aria-pressed]="detailSide() === 'before' && selected() === item" [attr.aria-label]="'Inspect Before diagnostic: ' + item.error?.code" (click)="chooseDiagnosticComparison(row, 'before')"><p>{{ item.error?.message }}</p><small>{{ item.source.file }} · {{ item.source.path || '/' }}</small></button>
+                              } @else { <p class="help">No matching diagnostic recorded.</p> }
+                            </div>
+                            <div><span class="diagnostic-side-label">After</span>
+                              @if (row.after; as item) {
+                                <button class="error-card" [class.selected]="detailSide() === 'after' && selected() === item" [attr.aria-pressed]="detailSide() === 'after' && selected() === item" [attr.aria-label]="'Inspect After diagnostic: ' + item.error?.code" (click)="chooseDiagnosticComparison(row, 'after')"><p>{{ item.error?.message }}</p><small>{{ item.source.file }} · {{ item.source.path || '/' }}</small></button>
+                              } @else { <p class="help">No matching diagnostic recorded.</p> }
+                            </div>
+                          </div>
+                        </article>
+                      }
+                      @if (group.rows.length > diagnosticLimit()) { <p class="help">Showing the first {{ diagnosticLimit() }} of {{ group.rows.length }} diagnostics.</p><button class="button" (click)="diagnosticLimit.update(moreDiagnosticRows)">Show more diagnostics</button> }
+                    </section>
+                  }
+                }
+              </div>
+              @if (!diagnostics.rows.length) { <p class="help">No diagnostics were recorded in either inspection. This does not establish the outcome of checks or runs that were not recorded.</p> }
+            </section>
+          }
         }
       }
     }
@@ -93,7 +136,7 @@
       </div></div>
       <div class="panel-foot">Select an expression to follow its origin.</div>
     </aside>
-    <section class="panel detail-panel" aria-labelledby="detail-heading">
+    <section #detailPanel class="panel detail-panel" tabindex="-1" aria-labelledby="detail-heading">
       <div class="panel-heading"><h2 id="detail-heading">Selected expression{{ before() ? detailSide() === 'before' ? ' · Before' : ' · After' : '' }}</h2><span class="badge" [class.error]="selected()?.error || rowFailed(selected() || {id:'', path:null, source:{file:'',path:''}})" [class.quiet]="selected()?.absent">{{ selected()?.error ? selected()?.stage : status(selected()?.status) }}</span></div>
       <div class="node-details">
         @if (selected(); as item) {

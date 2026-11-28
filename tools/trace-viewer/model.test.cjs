@@ -241,3 +241,72 @@ test("expanded recorded values retain explicit traversal and text limits", () =>
   for (let i = 0; i < 20; i++) deep = { child: deep };
   assert.ok(M.preview(deep, 65536, 128, 8).endsWith("…"));
 });
+
+test("diagnostic normalization preserves stage identity when source code and message match", () => {
+  const doc = clone(examples[1]);
+  doc.compilation_error = clone(doc.validation.diagnostics[0]);
+  const model = M.normalize(doc);
+  assert.equal(model.diagnostics.length, 2);
+  assert.deepEqual(model.diagnostics.map(row => row.stage), ["Validation", "Compilation"]);
+});
+
+test("malformed validation and optional error entries are rejected instead of silently disappearing", () => {
+  for (const bad of [null, false, 0, "invalid", []]) {
+    const validation = clone(examples[1]);
+    validation.validation.diagnostics = [bad];
+    assert.throws(() => M.normalize(validation), /diagnostic.*malformed/);
+  }
+  for (const field of ["compilation_error", "execution"]) {
+    const doc = clone(examples[0]);
+    if (field === "execution") doc.execution.error = false;
+    else doc.compilation_error = false;
+    assert.throws(() => M.normalize(doc), /diagnostic.*malformed/);
+  }
+});
+
+test("runtime propagation deduplicates one fault without erasing distinct explicit logical paths", () => {
+  const doc = clone(examples[2]);
+  const root = doc.execution.explanation.tree;
+  const child = clone(root);
+  child.execution_id = 999; child.node_id = 999; child.path += "/another";
+  child.inputs = {};
+  child.error.json_instruction.path = child.path;
+  root.inputs.another = child;
+  const model = M.normalize(doc);
+  assert.equal(model.diagnostics.length, 2);
+  assert.notEqual(model.diagnostics[0].path, model.diagnostics[1].path);
+});
+
+test("deduplicating a standalone execution error preserves its available trace fallback path", () => {
+  const execution = clone(examples[2].execution);
+  delete execution.error.json_instruction;
+  delete execution.explanation.tree.error.json_instruction;
+  const model = M.normalize(execution);
+  assert.equal(model.diagnostics.length, 1);
+  assert.equal(model.diagnostics[0].path, execution.explanation.tree.path);
+  assert.equal(M.logicalPath(model, model.diagnostics[0]), execution.explanation.tree.path);
+  assert.equal(model.diagnostics[0].path, M.normalize(execution.explanation).diagnostics[0].path);
+});
+
+test("asymmetric runtime copies coalesce using the unique trace location", () => {
+  for (const side of ["result", "trace"]) {
+    const execution = clone(examples[2].execution);
+    if (side === "result") delete execution.error.json_instruction;
+    else delete execution.explanation.tree.error.json_instruction;
+    const model = M.normalize(execution);
+    assert.equal(model.diagnostics.length, 1);
+    assert.equal(model.diagnostics[0].path, execution.explanation.tree.path);
+  }
+});
+
+test("a propagated parent fault does not replace the failing child's logical location", () => {
+  const execution = clone(examples[5].execution);
+  delete execution.error.json_instruction;
+  const root = execution.explanation.tree, failed = root.inputs["steps/3"];
+  delete failed.error.json_instruction;
+  root.error = clone(execution.error);
+  const model = M.normalize(execution);
+  assert.equal(root.status, "aborted");
+  assert.equal(model.diagnostics.length, 1);
+  assert.equal(model.diagnostics[0].path, failed.path);
+});

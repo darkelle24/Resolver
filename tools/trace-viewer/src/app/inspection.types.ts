@@ -50,6 +50,7 @@ export interface Inspection {
   rows: Selection[];
   absent: Selection[];
   diagnostics: Selection[];
+  diagnosticsTruncated: Record<'Validation' | 'Compilation' | 'Execution', boolean>;
   success: boolean;
   displayTruncated: boolean;
   opaqueProjectInputs: boolean;

@@ -21,18 +21,22 @@ it never executes game scripts or invokes host callbacks. The renderer has no
 Node access, preload bridge or direct filesystem API. Files are opened through
 the file chooser; inspection exports use a save dialog.
 
-## Compare two executions
+## Compare two inspections
 
 1. Open the first inspection and select **Use current as Before**.
-2. Use **Open inspection** to load the second execution as After.
-3. The two columns show recorded expression values. Turn off **Show only
-   differences** to include unchanged expressions.
-4. Select either value to inspect that execution's inputs, result and original
+2. Use **Open inspection** to load the second inspection as After.
+3. **Diagnostic changes** groups new, resolved and unchanged errors. It works when
+   validation fails, with no execution required. Unknown diagnostics have an
+   explanation when a check/run was unavailable, incomplete or ambiguous.
+4. Select a diagnostic on either side to open its details and original source.
+   When both inspections have traces, the expression table also compares recorded
+   values. Turn off **Show only differences** to include unchanged expressions.
+   Select either value to inspect that execution's inputs, result and original
    source in the detail and source panels below. Their heading identifies Before
    or After. **Save inspection** continues to save the current After document.
 
-The first comparison version requires execution traces for the same script ID and
-root path. Source hashes and node IDs can differ. It compares operations, typed
+Both inspections must describe the same script ID and root path. Source hashes
+and node IDs can differ. Expression comparison requires two traces and compares operations, typed
 outputs, static inputs, execution states, selected branches, errors attached to
 expressions and original source filenames/pointers. Changes to line numbers alone
 do not count as provenance changes. Comparison stays in memory; clearing it or
@@ -43,12 +47,50 @@ occurrences; the pairing does not establish equivalent game iterations. Partial
 histories, truncated snapshots and comparisons exceeding the shared 100,000-value
 traversal budget are marked **Unknown**. **Only in Before/After** means an expression
 appears in just that recorded history, not that source code was added or deleted.
-Registry changes and opaque project inputs have explicit notices. This initial
-version does not compare validation-only exports or provide a source-text diff.
+Registry changes and opaque project inputs have explicit notices. The viewer does
+not provide a source-text diff.
 Complete inspections preserve static parameter types and truncation flags.
 Standalone traces lose that metadata; expressions with static parameters remain
 **Unknown** when the metadata is unavailable. Attached original texts are retained
 in Before even when the imported export is standalone.
+
+### Diagnostic matching and limits
+
+Diagnostics match first by stage (Validation, Compilation or Execution), code and
+logical path. A unique original-source filename/pointer can match when logical
+metadata is missing; that fallback is labeled. Line numbers and message changes
+do not change the error's identity. Repeated identities pair in recorded order.
+Both messages remain available. Ambiguous matches stay Unknown.
+
+New and Resolved mean an error is present on only one side and the opposite stage
+has a complete result. Successful validation can resolve earlier validation
+errors without running the script. It cannot resolve a runtime error when no
+execution was recorded. Parser, shape, metadata and budget failures can hide
+diagnostics and are treated as partial; failed compilation/execution can also
+stop before another error is reached. Observed matches remain Unchanged even in
+partial lists. These labels describe the supplied checks/runs, not all future
+contexts or branches.
+
+Imports retain up to 256 diagnostics per stage, with an explicit partial-list
+notice above that limit. Each comparison group initially renders 50 entries and
+offers **Show more diagnostics** with the omitted count. Normalization keeps the
+same error separate across different stages and preserves every validation
+occurrence, even when two entries have identical messages and original locations.
+Repeated runtime propagation is coalesced while retaining explicit logical paths.
+When the result-level error lacks a logical path, a unique trace location can
+supply it without adding another diagnostic for the same fault. This also works
+when only one copy retains optional instruction metadata. Propagated parent
+errors do not replace the failing child's location.
+Malformed retained diagnostic entries reject the import and preserve the previous
+usable inspection. Before/After partial-result notices remain visible even when
+all observed errors match and no diagnostic is classified Unknown.
+
+Use `preparation.ExportInspectionJson()` for failures to retain script ID,
+root path, fragment text and provenance. A bare validation result remains readable
+individually but has no event identity for safe comparison. For a quick example,
+pin **Validation · unknown variable** as Before, then choose **Attack · 500 damage**:
+the typo appears under **Resolved errors**. Pin the successful attack and switch
+back to the validation example to see **New errors**.
 
 Value previews end in **…** whenever entries, nesting or text are omitted. Use
 **View recorded value** in the selected expression to inspect up to 128 entries per

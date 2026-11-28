@@ -51,15 +51,110 @@
     return { values, types, unknown, truncated };
   }
 
-  function compare(before, after) {
-    const result = { error: "", rows: [], changed: 0, uncertain: 0, warnings: [] };
-    if (!before.explanation || !after.explanation) {
-      result.error = "Both inspections need an execution trace. Enable Explain in the game before exporting.";
-      return result;
+  function coverage(model) {
+    const validation = model.validation;
+    let validated = "unavailable";
+    if (validation && Array.isArray(validation.diagnostics) && typeof validation.success === "boolean") {
+      const reported = model.diagnostics.filter(item => item.stage === "Validation");
+      // Shape/parser/metadata/budget failures can hide further diagnostics.
+      validated = validation.truncated || model.diagnosticsTruncated.Validation ||
+        validation.truncated !== undefined && typeof validation.truncated !== "boolean" ||
+        validation.success !== (validation.diagnostics.length === 0) ||
+        reported.some(item => !item.error.code.startsWith("VALIDATION_")) ? "partial" : "complete";
     }
+    const compiled = model.bundle?.compilation_error ? "partial" :
+      Array.isArray(model.program?.nodes) && Array.isArray(model.program?.instructions) ? "complete" : "unavailable";
+    const hasRun = model.execution && typeof model.execution.success === "boolean" && Object.prototype.hasOwnProperty.call(model.execution, "error") ||
+      model.explanation && typeof model.explanation.success === "boolean" && Object.prototype.hasOwnProperty.call(model.explanation, "tree");
+    const executed = hasRun
+      ? model.success && !model.diagnostics.some(item => item.stage === "Execution") ? "complete" : "partial" : "unavailable";
+    return { Validation: validated,
+      Compilation: model.diagnosticsTruncated.Compilation ? "partial" : compiled,
+      Execution: model.diagnosticsTruncated.Execution ? "partial" : executed };
+  }
+
+  function diagnosticChanges(before, after) {
+    const beforeCoverage = coverage(before), afterCoverage = coverage(after);
+    const result = { rows: [], newCount: 0, resolvedCount: 0, unchangedCount: 0, unknownCount: 0,
+      beforeCoverage, afterCoverage, warnings: [] };
+    function entries(model) {
+      return model.diagnostics.map((item, index) => {
+        let path = null;
+        try { path = M.logicalPath(model, item); } catch { /* Keep uncertain provenance unlinked. */ }
+        return { item, index, path, matched: null,
+          logicalKey: path === null ? null : JSON.stringify([item.stage, item.error.code, path]),
+          sourceKey: JSON.stringify([item.stage, item.error.code, item.source.file, item.source.path]) };
+      });
+    }
+    function groups(list, field) {
+      const grouped = new Map();
+      for (const entry of list) {
+        if (entry.matched || entry[field] === null) continue;
+        if (!grouped.has(entry[field])) grouped.set(entry[field], []);
+        grouped.get(entry[field]).push(entry);
+      }
+      return grouped;
+    }
+    const left = entries(before), right = entries(after);
+    const logicalLeft = groups(left, "logicalKey"), logicalRight = groups(right, "logicalKey");
+    for (const [key, first] of logicalLeft) {
+      const second = logicalRight.get(key) ?? [];
+      for (let i = 0; i < Math.min(first.length, second.length); i++) {
+        first[i].matched = second[i]; second[i].matched = first[i];
+      }
+    }
+    const sourceLeft = groups(left, "sourceKey"), sourceRight = groups(right, "sourceKey");
+    for (const [key, first] of sourceLeft) {
+      const second = sourceRight.get(key) ?? [];
+      // Fall back only for a unique original-source match with missing logical metadata.
+      if (first.length === 1 && second.length === 1 && (first[0].path === null || second[0].path === null)) {
+        first[0].matched = second[0]; second[0].matched = first[0];
+      } else if (second.length && [...first, ...second].some(entry => entry.path === null)) {
+        for (const entry of [...first, ...second]) entry.ambiguous = true;
+      }
+    }
+    function add(first, second) {
+      const item = first?.item ?? second.item;
+      let status = "unchanged", reason = "";
+      if (first?.ambiguous || second?.ambiguous) {
+        status = "unknown";
+        reason = "Multiple diagnostics share this original-source location; matching is ambiguous.";
+      } else if (!second || !first) {
+        const other = first ? afterCoverage : beforeCoverage, side = first ? "After" : "Before";
+        if (other[item.stage] === "complete") status = first ? "resolved" : "new";
+        else {
+          status = "unknown";
+          reason = `${side} ${item.stage.toLowerCase()} ${other[item.stage] === "partial" ? "is incomplete" : "was not recorded"}; absence cannot establish a change.`;
+        }
+      }
+      const logical = !!(first && second && first.path !== null && first.path === second.path);
+      result.rows.push({ id: `diagnostic-${first?.index ?? "none"}-${second?.index ?? "none"}`,
+        before: first?.item ?? null, after: second?.item ?? null, status, reason,
+        matchedBy: first && second ? logical ? "logical_path" : "original_source" : null });
+      result[status === "new" ? "newCount" : status === "resolved" ? "resolvedCount" : status === "unchanged" ? "unchangedCount" : "unknownCount"]++;
+    }
+    for (const first of left) add(first, first.matched);
+    for (const second of right) if (!second.matched) add(null, second);
+    for (const [side, stages] of [["Before", beforeCoverage], ["After", afterCoverage]]) {
+      const partialStages = Object.entries(stages).filter(([, state]) => state === "partial").map(([stage]) => stage.toLowerCase());
+      if (partialStages.length) result.warnings.push(`${side} ${partialStages.join(", ")} results are partial; additional diagnostics may be missing.`);
+    }
+    if (result.unknownCount) result.warnings.push("Some diagnostics cannot be classified because matching is ambiguous or a check/run is incomplete or not recorded. They remain Unknown.");
+    if (Object.values(before.diagnosticsTruncated).some(Boolean) || Object.values(after.diagnosticsTruncated).some(Boolean))
+      result.warnings.push("An imported diagnostic list exceeded 256 entries per stage. The displayed list is partial.");
+    return result;
+  }
+
+  function compare(before, after) {
+    const result = { error: "", traceNotice: "", rows: [], changed: 0, uncertain: 0, warnings: [], diagnostics: null };
     if (before.script === "Imported fragment" || after.script === "Imported fragment" ||
         before.script !== after.script || before.rootPath !== after.rootPath) {
-      result.error = "Choose two executions of the same event (matching script ID and root path).";
+      result.error = "Choose two inspections of the same event (matching script ID and root path). For validation-only results, use the complete ExportInspectionJson export to retain event identity.";
+      return result;
+    }
+    result.diagnostics = diagnosticChanges(before, after);
+    if (!before.explanation || !after.explanation) {
+      result.traceNotice = "Expression comparison requires two execution traces. Diagnostics can be compared without running the event.";
       return result;
     }
     const partial = !!(before.explanation.truncated || after.explanation.truncated || before.displayTruncated || after.displayTruncated);

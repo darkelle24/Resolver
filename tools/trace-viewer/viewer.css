@@ -32,5 +32,25 @@
 .comparison-value strong{font:14px var(--mono);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--green)}
 .recorded-value-button{margin-top:12px;white-space:normal}
 .recorded-value{font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:7px;background:#101612;padding:12px}
+.diagnostic-comparison{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.diagnostic-comparison h3{font-size:16px;margin:0 0 10px}
+.diagnostic-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.diagnostic-count{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:7px;padding:12px;font-size:13px;color:var(--muted)}
+.diagnostic-count strong{font:20px var(--mono)}
+.diagnostic-new strong,.diagnostic-new h4{color:var(--red)}
+.diagnostic-resolved strong,.diagnostic-resolved h4{color:var(--green)}
+.diagnostic-unknown strong,.diagnostic-unknown h4{color:#f2d286}
+.diagnostic-groups{display:grid;gap:20px}
+.diagnostic-group h4{font-size:14px;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.diagnostic-group h4 span{font:12px var(--mono);color:var(--muted)}
+.diagnostic-diff{border:1px solid var(--line);background:#101612;border-radius:7px;margin:10px 0;padding:16px}
+.diagnostic-diff h5{font:13px var(--mono);overflow-wrap:anywhere;margin:0 0 14px}
+.diagnostic-sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.diagnostic-side-label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.diagnostic-sides .error-card{margin:0}
+.diagnostic-sides .error-card p{margin-top:0}
+.diagnostic-diff .help{margin:8px 0;font-size:12px}
+.detail-panel{scroll-margin-top:20px}
+@media(max-width:800px){.diagnostic-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.diagnostic-sides{grid-template-columns:1fr}.diagnostic-diff{padding:12px}}
 @media(max-width:1000px){.comparison-heading{align-items:flex-start;flex-direction:column}.comparison-panel{padding:16px}}
 @media(max-width:680px){.comparison-files{grid-template-columns:1fr}.comparison-actions{width:100%}.comparison-actions .button{white-space:normal;flex:1}.comparison-files code{max-width:90px}}

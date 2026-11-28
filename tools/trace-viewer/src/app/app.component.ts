@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, afterRenderEffect, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import M from '../../model.js';
-import C, { type ComparisonRow } from '../../comparison.js';
+import C, { type ComparisonRow, type DiagnosticComparisonRow } from '../../comparison.js';
 import '../../examples.js';
 import type { Inspection, Selection, ValueSnapshot } from './inspection.types';
 import { SourcePresenter } from './source-presenter';
@@ -15,6 +15,7 @@ import { SourcePresenter } from './source-presenter';
 })
 export class AppComponent {
   @ViewChild('sourceCode') private sourceCode?: ElementRef<HTMLElement>;
+  @ViewChild('detailPanel') private detailPanel?: ElementRef<HTMLElement>;
   readonly examples = globalThis.ResolverExamples ?? [];
   readonly model = signal<Inspection | null>(null);
   readonly selected = signal<Selection | null>(null);
@@ -32,9 +33,11 @@ export class AppComponent {
   readonly beforeName = signal('');
   readonly changesOnly = signal(true);
   readonly comparisonLimit = signal(200);
+  readonly diagnosticLimit = signal(50);
   readonly detailSide = signal<'before' | 'after'>('after');
   readonly expandedOutput = signal(false);
   readonly moreComparisonRows = (limit: number) => limit + 200;
+  readonly moreDiagnosticRows = (limit: number) => limit + 50;
   private ticket = 0;
   private presenter = new SourcePresenter();
 
@@ -47,9 +50,15 @@ export class AppComponent {
     return before && after ? C.compare(before, after) : null;
   });
   readonly comparisonRows = computed(() => (this.comparison()?.rows ?? []).filter(row => !this.changesOnly() || row.status !== 'unchanged'));
+  readonly diagnosticGroups = computed(() => {
+    const rows = this.comparison()?.diagnostics?.rows ?? [];
+    return ([['new', 'New errors'], ['resolved', 'Resolved errors'], ['unchanged', 'Unchanged errors'], ['unknown', 'Unknown']] as const)
+      .map(([status, title]) => ({ status, title, rows: rows.filter(row => row.status === status) }));
+  });
   readonly sourceView = computed(() => this.presenter.present(this.detailModel(), this.selected(), this.sourceTab(), this.formatSource()));
   readonly recordedOutput = computed(() => M.preview(this.selected()?.node?.output?.value, 65536, 128, 8));
   readonly hasExecution = computed(() => !!(this.model()?.execution || this.model()?.explanation));
+  readonly diagnosticsPartial = computed(() => !!this.model()?.validation?.truncated || Object.values(this.model()?.diagnosticsTruncated ?? {}).some(Boolean));
   readonly sessionError = computed(() => !!this.model()?.diagnostics.length || this.hasExecution() && !this.model()?.success);
   readonly sessionStatus = computed(() => this.sessionError() ? 'Needs attention' : this.hasExecution() ? 'Execution succeeded' : this.model()?.success ? 'Ready, not executed' : 'Ready to inspect');
   readonly sourceCount = computed(() => new Set([...(this.model()?.rows ?? []), ...(this.model()?.absent ?? []), ...(this.model()?.diagnostics ?? [])]
@@ -101,7 +110,7 @@ export class AppComponent {
   chooseDiagnostic(row: Selection): void { this.sourceTab.set('fragment'); this.choose(row); }
   pinBefore(): void {
     const model = this.model();
-    if (!model?.explanation) return;
+    if (!model) return;
     try {
       // Detach the baseline from subsequent original-source attachments.
       const before = M.snapshotInspection(model);
@@ -112,7 +121,8 @@ export class AppComponent {
     this.expandedOutput.set(false);
     this.detailSide.set('after'); this.before.set(null); this.beforeName.set('');
     const model = this.model();
-    this.selected.set(model?.rows[0] ?? model?.diagnostics[0] ?? model?.absent[0] ?? null); this.comparisonLimit.set(200);
+    this.selected.set(model?.rows[0] ?? model?.diagnostics[0] ?? model?.absent[0] ?? null);
+    this.comparisonLimit.set(200); this.diagnosticLimit.set(50);
   }
   chooseComparison(row: ComparisonRow, side: 'before' | 'after'): void {
     const selected = row[side];
@@ -121,6 +131,13 @@ export class AppComponent {
   }
   comparisonStatus(value: ComparisonRow['status']): string {
     return ({ unchanged: 'Unchanged', changed: 'Changed', before_only: 'Only in Before', after_only: 'Only in After', unknown: 'Unknown' })[value];
+  }
+  chooseDiagnosticComparison(row: DiagnosticComparisonRow, side: 'before' | 'after'): void {
+    const selected = row[side];
+    if (!selected) return;
+    this.expandedOutput.set(false); this.detailSide.set(side); this.selected.set(selected); this.sourceTab.set('fragment');
+    this.detailPanel?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.detailPanel?.nativeElement.focus({ preventScroll: true });
   }
   filterChanged(): void { this.rowLimit.set(400); }
   more(): void { this.rowLimit.update(limit => limit + 400); }
@@ -192,8 +209,9 @@ export class AppComponent {
     if (next.explanation?.truncated) warnings.push('Partial trace: a missing expression may still have been executed.');
     if (next.displayTruncated) warnings.push('The view is limited to 20,000 expressions and a depth of 128.');
     if (next.opaqueProjectInputs) warnings.push('Project-node inputs remain opaque in a standalone trace. Open a complete inspection to explore their expressions.');
-    if (next.validation?.truncated) warnings.push('Validation reached its diagnostic limit. More errors may be present.');
+    if (next.validation?.truncated || Object.values(next.diagnosticsTruncated).some(Boolean)) warnings.push('The diagnostic list is partial. More errors may be present.');
     this.expandedOutput.set(false); this.detailSide.set('after'); this.comparisonLimit.set(200);
+    this.diagnosticLimit.set(50);
     this.model.set(next); this.selected.set(selected); this.documentName.set(name);
     this.search.set(''); this.errorsOnly.set(false); this.rowLimit.set(400);
     this.activeTab.set(!next.rows.length && next.diagnostics.length ? 'diagnostics' : 'trace');

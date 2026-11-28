@@ -124,8 +124,9 @@ and outbound connections; Angular styles may be applied inline.
   names, paths, messages and JSON values cannot become markup or executable code.
 - An import failure leaves the last usable inspection available with an error message.
 
-The initial Before / After comparison keeps one explained execution in memory
-while a second is imported. It aligns expressions by logical path and recorded
+The Before / After comparison keeps one inspection in memory while a second is
+imported. Both must have the same script ID and root path. When both have execution
+traces, it aligns expressions by logical path and recorded
 occurrence order, compares their typed outputs, static inputs, states, branches,
 errors and provenance, and opens either side in the existing detail/source panels.
 It requires the same script ID and root path. Partial histories, truncated values
@@ -135,8 +136,25 @@ unavailable, static parameter comparisons remain unknown. In-memory Before
 snapshots retain attached original texts, including standalone exports, and
 preserve floating negative zero. Abbreviated value previews have an ellipsis;
 View recorded value exposes a larger, explicitly bounded snapshot view.
-This first version
-does not compare validation-only documents or show a source-text diff. Usage and
+Diagnostic comparison also works for failed preparations without execution. Errors
+match by stage, code and logical path; a labeled unique original-source fallback
+is available when logical metadata is missing. Messages and line-number changes
+do not change diagnostic identity. New/Resolved require a complete opposite stage;
+truncated lists, structural/parser failures, unrecorded stages and ambiguous
+matches remain Unknown. A successful validation does not establish runtime-error
+resolution without a recorded successful execution. Normalization keeps at most
+256 diagnostics per stage and marks omissions. Groups show 50 entries at first,
+with explicit counts and a Show more control. Selecting either side opens its
+diagnostic and source in the existing panels.
+
+Validation occurrences remain separate even with identical code, message and
+original source. Runtime propagation is deduplicated without erasing different
+explicit logical error paths. Malformed retained diagnostic entries reject the
+import. Partial Before/After results keep side-specific notices even when every
+observed diagnostic is Unchanged.
+
+Bare validation exports without event identity remain readable individually; use
+ExportInspectionJson for comparison. The viewer does not show a source-text diff. Usage and
 alignment limits are documented in tools/trace-viewer/README.md.
 
 Validation remains advisory, as documented in STATIC_VALIDATION.md. The viewer is
