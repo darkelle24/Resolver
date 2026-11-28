@@ -776,6 +776,8 @@ Test("array construction charges slots and containers cumulatively", () =>
     Check(engine.Execute(empty, options: new() { MaxAllocatedValues = 1 }).Success);
 });
 
+ValidationTests.Register(Test);
+
 int failed = 0;
 foreach (var (name, run) in tests)
 {

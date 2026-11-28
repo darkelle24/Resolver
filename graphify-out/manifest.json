@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/central/compiler/VmJsonCompiler.cs": {
-    "mtime": 1795200703.1710632,
-    "seen": 1795714722.4432125,
-    "ast_hash": "b806e295fc2c2f31832ef6ae0d11c7dd",
+    "mtime": 1795826628.7192464,
+    "seen": 1795826706.6606858,
+    "ast_hash": "9b9611e0ba417375b2c58d4f06c2839a",
     "semantic_hash": ""
   },
   "src/central/diagnostics/VmErrors.cs": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "src/central/runtime/VmEngine.cs": {
-    "mtime": 1795200703.1905696,
-    "seen": 1795714722.4432125,
-    "ast_hash": "9efcbcc1f26f86ec9d6d51523254a1b1",
+    "mtime": 1795826221.212711,
+    "seen": 1795826408.713796,
+    "ast_hash": "8a9906d17f71a409a9ebfb3d39a5feca",
     "semantic_hash": ""
   },
   "src/central/security/DefaultExposedMethods.cs": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "src/central/value/ConversionTable.cs": {
-    "mtime": 1795200703.1915693,
-    "seen": 1795714722.4432125,
-    "ast_hash": "1bde5f950de458afabd60d5f665bd014",
+    "mtime": 1795826328.934451,
+    "seen": 1795826408.713796,
+    "ast_hash": "afef2b9911953817fe44b4bbf35ac770",
     "semantic_hash": ""
   },
   "src/central/value/DynValue.cs": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "src/godot/VmEngineNode.cs": {
-    "mtime": 1795200703.2002926,
-    "seen": 1795714722.4432125,
-    "ast_hash": "51466e0f391c58d2289e485e21c70b50",
+    "mtime": 1795826222.2417686,
+    "seen": 1795826408.713796,
+    "ast_hash": "eab39b3d40c8d8dbfe4a041e13758a62",
     "semantic_hash": ""
   },
   "src/godot/VmErrorObject.cs": {
@@ -858,15 +858,15 @@
     "semantic_hash": ""
   },
   "tests/Program.cs": {
-    "mtime": 1795200703.210037,
-    "seen": 1795714722.4432125,
-    "ast_hash": "6621616fb4b01ed05bdcfc5c33c24c1a",
+    "mtime": 1795826328.5934346,
+    "seen": 1795826408.713796,
+    "ast_hash": "d792952687465850e2ae18c63c3addf4",
     "semantic_hash": ""
   },
   "tests/Resolver.Tests.csproj": {
-    "mtime": 1795200703.210037,
-    "seen": 1795714722.4432125,
-    "ast_hash": "ac89da7dc154b34f10c52567e75400bf",
+    "mtime": 1795826328.2498448,
+    "seen": 1795826408.713796,
+    "ast_hash": "3ddd4c7e64f6f423eedb7a15f3255bf8",
     "semantic_hash": ""
   },
   "tests/godot-project/PackageProbe.cs": {
@@ -894,21 +894,75 @@
     "semantic_hash": ""
   },
   "AUDIT_REPO.md": {
-    "mtime": 1795670222.9945633,
-    "seen": 1795714722.4432125,
-    "ast_hash": "dfc2ffb7c6027560e31cf00df0c0e4a4",
+    "mtime": 1795714808.8298674,
+    "seen": 1795826408.713796,
+    "ast_hash": "08490eb82ac6e43c749a781d1f14187a",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795714569.4559462,
-    "seen": 1795714722.4432125,
-    "ast_hash": "784c7c973adf1457e43d4f0085415088",
+    "mtime": 1795826629.4089007,
+    "seen": 1795826706.6606858,
+    "ast_hash": "247f5c3b292252147e5c37a4077b22e7",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
     "mtime": 1795714569.77388,
     "seen": 1795714722.4432125,
     "ast_hash": "23851e673556c1b55e3d1d33df552f63",
+    "semantic_hash": ""
+  },
+  "src/central/compiler/VmContextSchema.cs": {
+    "mtime": 1795826394.8365252,
+    "seen": 1795826408.713796,
+    "ast_hash": "0b5ea6c273c4a557e014e16c856f7e3f",
+    "semantic_hash": ""
+  },
+  "src/central/compiler/VmFragmentValidator.cs": {
+    "mtime": 1795826628.379356,
+    "seen": 1795826706.6606858,
+    "ast_hash": "e38df6974950044b5e449bbea1bd2852",
+    "semantic_hash": ""
+  },
+  "src/central/compiler/VmJsonSyntax.cs": {
+    "mtime": 1795826349.6805959,
+    "seen": 1795826408.713796,
+    "ast_hash": "d577653a7cf698c92fd17461ef9460e6",
+    "semantic_hash": ""
+  },
+  "src/godot/VmContextSchemaObject.cs": {
+    "mtime": 1795826221.5557294,
+    "seen": 1795826408.713796,
+    "ast_hash": "7657fdb55845656bdb4f54f07d066171",
+    "semantic_hash": ""
+  },
+  "src/godot/VmValidationResultObject.cs": {
+    "mtime": 1795826221.8987513,
+    "seen": 1795826408.713796,
+    "ast_hash": "9438cde62cd2836ab3475a361c6fab37",
+    "semantic_hash": ""
+  },
+  "tests/ValidationTests.cs": {
+    "mtime": 1795826696.817199,
+    "seen": 1795826706.6606858,
+    "ast_hash": "5211045c103fd3d0ed19a0a4e55f76ee",
+    "semantic_hash": ""
+  },
+  "EGM_CORRECTIONS.md": {
+    "mtime": 1795714809.1617157,
+    "seen": 1795826408.713796,
+    "ast_hash": "00c4c85230966cb3edf146dc2146ff88",
+    "semantic_hash": ""
+  },
+  "docs/STATIC_VALIDATION.md": {
+    "mtime": 1795826890.2022908,
+    "seen": 1795826950.5288253,
+    "ast_hash": "5c0c4c2c292b4a2be506b63a42399640",
+    "semantic_hash": ""
+  },
+  "goldfish_review_report.md": {
+    "mtime": 1795826946.0800097,
+    "seen": 1795826950.5288253,
+    "ast_hash": "7bdd237763f2569eefe1e85718528b7b",
     "semantic_hash": ""
   }
 }

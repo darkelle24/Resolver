@@ -24,6 +24,21 @@ func _run() -> void:
     var module_path: String = get_script().resource_path.trim_suffix("tests/godot/smoke.gd")
     var engine = load(module_path + "src/godot/VmEngineNode.cs").new()
     engine.LogErrors = false
+    var schema = load(module_path + "src/godot/VmContextSchemaObject.cs").new()
+    schema.Variables = {"hp": "int", "rate": ["int", "float"]}
+    schema.ResultTypes.clear()
+    schema.ResultTypes.append("float")
+    var validation = engine.ValidateFragmentJson('{"operation":"multiply","left":{"variable":"hp"},"right":0.5}', schema)
+    _check(validation.Success and validation.InferredTypes.has("float"), "Static type inference from GDScript")
+    var validation_metadata = load(module_path + "src/godot/VmCompilationMetadataObject.cs").new()
+    validation_metadata.RootPath = "/onAttack"
+    var invalid_fragment = engine.ValidateFragment({"operation": "add", "left": {"variable": "typo"}, "right": {"variable": "other_typo"}}, schema, validation_metadata)
+    _check(not invalid_fragment.Success and invalid_fragment.Diagnostics.size() == 2, "Static validation collects errors")
+    _check(invalid_fragment.Diagnostics[0].Source.Path == "/onAttack/left", "Static validation retains fragment metadata")
+    _check(JSON.parse_string(invalid_fragment.ToJson())["diagnostics"].size() == 2, "Portable validation diagnostics")
+    schema.Variables = {"hp": 123}
+    var invalid_schema = engine.ValidateFragment(1, schema)
+    _check(not invalid_schema.Success and invalid_schema.Diagnostics[0].Code == "INVALID_ARGUMENT", "Invalid schema stays inside Godot boundary")
     var builtin_catalog = engine.GetNodeCatalog()
     _check(builtin_catalog.Nodes.size() == 41 and builtin_catalog.LiteralTypes.size() == 5, "Typed built-in catalog")
     _check(JSON.parse_string(engine.GetNodeCatalogJson())["format_version"] == 1, "Portable catalog format")

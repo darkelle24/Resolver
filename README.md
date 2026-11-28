@@ -259,6 +259,76 @@ nécessaire dans le cœur. Chaque invocation possède sa pile et sa table de
 variables. Les collections et objets fournis en variables restent des références :
 leurs mutations sont intentionnellement visibles pour l'hôte.
 
+## Validation statique d'un événement
+
+`ValidateFragment` et `ValidateFragmentJson` vérifient un fragment avant sa compilation,
+avec les variables disponibles pour cet événement et les types de résultat acceptés.
+Le même registre de nœuds sert à la validation et à la compilation, y compris les
+alias et les extensions du jeu. Le validateur ne crée pas de programme, ne modifie
+pas le cache et n'appelle ni les callbacks d'exécution ni les compilateurs de projet.
+
+```csharp
+var schema = new VmContextSchema
+{
+    Variables = new Dictionary<string, IReadOnlyList<string>>
+    {
+        ["hp_max_target"] = new[] { "int" },
+        ["damage_scale"] = new[] { "int", "float" }
+    },
+    ResultTypes = new[] { "int", "float" }
+};
+var validation = engine.ValidateFragment(item["onAttack"], schema, metadata);
+foreach (var diagnostic in validation.Diagnostics)
+    Console.WriteLine(diagnostic.ToJson());
+if (validation.Success)
+    compilation = engine.CompileFragment(item["onAttack"], metadata);
+```
+
+Depuis GDScript :
+
+```gdscript
+var schema = load("res://addons/resolver/src/godot/VmContextSchemaObject.cs").new()
+schema.Variables = {"hp_max_target": "int", "damage_scale": ["int", "float"]}
+schema.ResultTypes.clear()
+schema.ResultTypes.append("int")
+schema.ResultTypes.append("float")
+var validation = engine.ValidateFragment(item["onAttack"], schema, metadata)
+print(validation.ToJson())
+for diagnostic in validation.Diagnostics:
+    print(diagnostic.Code, " ", diagnostic.Source.Path)
+```
+
+Les noms de variables sont sensibles à la casse ; un schéma vide n'autorise aucune
+variable. Les types sont ceux du catalogue, en minuscules (`int`, `float`, `bool`,
+`array`, `dictionary`, `object`, etc.), ou `any` seul. `ResultTypes` vaut `["any"]`
+par défaut. Les contrats sont photographiés pour chaque validation.
+
+Le résultat expose `Success`, `Diagnostics`, `InferredTypes` et `Truncated`.
+Les diagnostics incluent la syntaxe et les champs requis, les variables inconnues
+(`VALIDATION_UNKNOWN_VARIABLE`), les types d'entrée certainement incompatibles
+(`VALIDATION_TYPE_MISMATCH`) et le résultat certainement incompatible avec le
+contrat (`VALIDATION_RESULT_TYPE`). La provenance suit les mêmes règles que la
+compilation. Sans métadonnées, le texte conserve ses lignes et colonnes UTF-8.
+
+L'analyse visite toutes les branches, même celles qui ne seraient pas exécutées.
+Elle infère les littéraux, les variables, les promotions arithmétiques, les branches,
+les séquences et le résultat nullable des boucles. Une union de types n'est rejetée
+que si aucun type possible n'est accepté. Les résultats opaques restent `any` ;
+les fonctions hôtes n'ont pas de contrat statique d'arguments dans cette API.
+Les règles internes des compilateurs de projet ne sont pas exécutées ni vérifiées.
+`Success` signifie qu'aucune erreur statique n'a été trouvée, pas que l'exécution
+réussira : les conversions dépendantes des valeurs, divisions par zéro, accès aux
+objets et budgets restent contrôlés à l'exécution.
+
+Les erreurs indépendantes sont regroupées jusqu'à 256 diagnostics. Si une autre
+erreur dépasse ce plafond, `Truncated` est vrai et l'analyse s'arrête. Les limites
+JSON existantes (16 MiB, profondeur 128, 100 000 expressions) sont conservées.
+L'expansion des expressions par défaut enregistrées est aussi limitée à une
+profondeur de 128 (`JSON_DEPTH_LIMIT`), même si le JSON du fragment est peu profond.
+Une erreur de parsing arrête l'analyse du document. En C#, un schéma invalide est
+une erreur d'argument ; dans Godot, il produit un diagnostic `INVALID_ARGUMENT`.
+La validation est facultative et ne change pas les API de compilation existantes.
+
 ## Métadonnées et provenance après fusion
 
 Les métadonnées sont une classe typée, pas des champs à ajouter au langage JSON :

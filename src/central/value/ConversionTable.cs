@@ -163,6 +163,9 @@ public static class ConversionTable
         _commonType[(int)b, (int)a] = result;
     }
 
+    internal static bool CanConvertType(ValueType sourceType, ValueType targetType)
+        => sourceType == targetType || _converterTable[(int)sourceType, (int)targetType] is not null;
+
     /// <summary>Tente de convertir une valeur vers le type cible. Retourne false si impossible.</summary>
     public static bool TryConvert(in DynValue value, ValueType targetType, out DynValue result)
     {

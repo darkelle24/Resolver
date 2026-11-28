@@ -19,6 +19,47 @@ public sealed class VmEngine
     /// <summary>Registry shared by compilation and catalog export for this engine instance.</summary>
     public VmNodeRegistry Nodes { get; }
 
+    /// <summary>Statically checks a parsed fragment against an event context, without compiling or executing callbacks.</summary>
+    public VmValidationResult ValidateFragment(JsonNode? fragment, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        string json;
+        try { json = VmFragmentJson.Serialize(fragment); }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException)
+        { return VmValidationResult.Failed(VmJsonCompiler.InvalidFragment(error, metadata ?? new()).Error!); }
+        return ValidateFragmentJson(json, contextSchema, metadata);
+    }
+
+    /// <summary>Checks a selected JsonElement; the document need not remain alive after validation.</summary>
+    public VmValidationResult ValidateFragment(JsonElement fragment, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        string json;
+        try { json = fragment.GetRawText(); }
+        catch (InvalidOperationException error)
+        { return VmValidationResult.Failed(VmJsonCompiler.InvalidFragment(error, metadata ?? new()).Error!); }
+        return ValidateFragmentJson(json, contextSchema, metadata);
+    }
+
+    /// <summary>Checks fragment JSON text. Syntax errors stop parsing; independent expression errors are collected.</summary>
+    public VmValidationResult ValidateFragmentJson(string json, VmContextSchema contextSchema, VmCompilationMetadata? metadata = null)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        ArgumentNullException.ThrowIfNull(contextSchema);
+        // Invalid host contracts are argument errors, as in Execute; malformed script data are diagnostics.
+        var schema = contextSchema.Snapshot();
+        VmCompilationMetadata? context;
+        try { context = metadata?.Snapshot(); }
+        catch (ArgumentException error)
+        { return VmValidationResult.Failed(VmJsonCompiler.InvalidFragment(error, metadata!, "INVALID_METADATA").Error!); }
+        try
+        {
+            var source = new LocatedJson(json, context?.SourceFile ?? "<json>", context);
+            return new VmFragmentValidator(source, Nodes.Snapshot(), schema).Run();
+        }
+        catch (VmCompileFault error) { return VmValidationResult.Failed(error.Error); }
+    }
+
     /// <summary>Creates a ready-to-use engine; logging and object access are injected by the host.</summary>
     public VmEngine(IVmLogger? logger = null, IVmHostObjects? host = null, VmNodeRegistry? nodes = null)
     {

@@ -14,6 +14,36 @@ public partial class VmEngineNode : Node
     private readonly VmEngine _engine;
     /// <summary>C#-only access for advanced node compiler registration; use the typed methods from GDScript.</summary>
     public VmEngine CoreEngine => _engine;
+
+    /// <summary>Checks a parsed fragment using declared event variables; no callbacks are invoked.</summary>
+    public VmValidationResultObject ValidateFragment(Variant fragment, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(contextSchema);
+            return VmValidationResultObject.Wrap(_engine.ValidateFragment(GodotJsonFragment.Convert(fragment), contextSchema.ToCore(), metadata?.ToCore()));
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or NotSupportedException)
+        { return ValidationFailure(error); }
+    }
+    public VmValidationResultObject ValidateFragment(Variant fragment, VmContextSchemaObject contextSchema)
+        => ValidateFragment(fragment, contextSchema, null);
+
+    /// <summary>Checks fragment JSON text; a string passed to ValidateFragment is instead a literal.</summary>
+    public VmValidationResultObject ValidateFragmentJson(string json, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(contextSchema);
+            return VmValidationResultObject.Wrap(_engine.ValidateFragmentJson(json, contextSchema.ToCore(), metadata?.ToCore()));
+        }
+        catch (ArgumentException error) { return ValidationFailure(error); }
+    }
+    public VmValidationResultObject ValidateFragmentJson(string json, VmContextSchemaObject contextSchema)
+        => ValidateFragmentJson(json, contextSchema, null);
+
+    private static VmValidationResultObject ValidationFailure(Exception error)
+        => VmValidationResultObject.Wrap(VmValidationResult.Failed(new VmCompilationError("INVALID_ARGUMENT", error.Message, new("<validate>", "", 0, 0))));
     private readonly GodotVmLogger _logger = new();
     /// <summary>Controls automatic Godot error logging; returned diagnostics are always retained.</summary>
     public bool LogErrors { get => _logger.Enabled; set => _logger.Enabled = value; }
