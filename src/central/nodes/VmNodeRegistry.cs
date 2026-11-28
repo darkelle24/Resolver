@@ -88,7 +88,7 @@ public sealed class VmNodeRegistry
     }
 }
 
-internal enum VmNodeKind { Opcode, Constant, Variable, If, And, Or, While, Array, Sequence, Call, ObjectCall, Callback, CustomCompiler }
+internal enum VmNodeKind { Opcode, Constant, Variable, GetLocal, SetLocal, If, And, Or, While, Array, Sequence, Call, ObjectCall, Callback, CustomCompiler }
 internal sealed record VmNodeRegistration(VmNodeDefinition Definition, VmNodeKind Kind, OpcodeId? Opcode,
     Func<VmNodeArguments, DynValue>? Callback, Action<VmNodeCompilationContext>? Compiler);
 internal sealed record VmNodeRegistrySnapshot(IReadOnlyDictionary<string, VmNodeRegistration> Names, VmNodeCatalog Catalog)

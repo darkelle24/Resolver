@@ -160,6 +160,9 @@ public sealed class VmJsonCompiler
             {
                 case VmNodeKind.Constant: Emit(OpcodeId.PushConstant, node, Constant(parameters["value"])); break;
                 case VmNodeKind.Variable: Emit(OpcodeId.LoadVariable, node, Constant(parameters["name"])); break;
+                case VmNodeKind.GetLocal: Emit(OpcodeId.LoadLocal, node, Constant(parameters["name"])); break;
+                case VmNodeKind.SetLocal:
+                    Child("value"); Emit(OpcodeId.StoreLocal, node, Constant(parameters["name"])); break;
                 case VmNodeKind.Opcode: All(); Emit(registration.Opcode!.Value, node); break;
                 case VmNodeKind.If:
                 {

@@ -543,7 +543,7 @@ Test("catalog describes every built-in and all examples compile", () =>
 {
     var engine = new VmEngine();
     var catalog = engine.GetNodeCatalog();
-    Check(catalog.Nodes.Count == 41 && catalog.LiteralTypes.Count == 5 && catalog.ValueTypes.Count == 13);
+    Check(catalog.Nodes.Count == 43 && catalog.LiteralTypes.Count == 5 && catalog.ValueTypes.Count == 13);
     foreach (var node in catalog.Nodes)
     {
         Check(!string.IsNullOrWhiteSpace(node.Description) && node.Examples.Count > 0 && node.Origin == "builtin");
@@ -562,7 +562,7 @@ Test("catalog describes every built-in and all examples compile", () =>
     using var json = JsonDocument.Parse(engine.GetNodeCatalogJson());
     Check(json.RootElement.GetProperty("format_version").GetInt32() == 1);
     Check(json.RootElement.GetProperty("registry_hash").GetString() == catalog.RegistryHash);
-    Check(json.RootElement.GetProperty("nodes").GetArrayLength() == 41);
+    Check(json.RootElement.GetProperty("nodes").GetArrayLength() == 43);
 });
 
 Test("array membership documents and executes scalar, any and all modes", () =>
@@ -581,7 +581,7 @@ Test("a node class supplies implementation and exported documentation", () =>
     engine.RegisterNode(new AddPercentNode());
     var definition = engine.GetNodeCatalog().Nodes.Single(node => node.Operation == "add_percent");
     Check(definition.Origin == "project" && definition.Output.Types.Single() == "float");
-    Check(before != engine.GetNodeCatalog().RegistryHash && engine.GetNodeCatalog().Nodes.Count == 42);
+    Check(before != engine.GetNodeCatalog().RegistryHash && engine.GetNodeCatalog().Nodes.Count == 44);
     var script = Compile(engine, """{"operation":"boost","value":100,"percent":25}""");
     var result = engine.Execute(script, options: explain);
     Check(result.Success && result.Value.AsFloat() == 125);
@@ -663,7 +663,7 @@ Test("registry rejects collisions and malformed definitions atomically", () =>
     Reject(new() { Operation = "custom", Description = "Duplicate names.", Inputs = [new() { Name = "value", Description = "Input." }], Parameters = [new() { Name = "value", Description = "Parameter." }] });
     Reject(new() { Operation = "custom", Description = "Unknown type.", Inputs = [new() { Name = "value", Description = "Input.", AcceptedTypes = ["nonexistent"] }] });
     Reject(new() { Operation = "custom" });
-    Check(registry.GetCatalog().RegistryVersion == revision && registry.GetCatalog().Nodes.Count == 41);
+    Check(registry.GetCatalog().RegistryVersion == revision && registry.GetCatalog().Nodes.Count == 43);
 });
 
 Test("registered definitions snapshot mutable caller lists", () =>
@@ -784,6 +784,7 @@ Test("array construction charges slots and containers cumulatively", () =>
 
 ValidationTests.Register(Test);
 InspectionTests.Register(Test);
+LocalVariableTests.Register(Test);
 
 int failed = 0;
 foreach (var (name, run) in tests)

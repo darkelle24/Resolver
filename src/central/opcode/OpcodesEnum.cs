@@ -57,5 +57,7 @@ public enum OpcodeId : byte
     CallFunction,
     AssertBool,
     InvokeNode,
-    AssertNodeInput
+    AssertNodeInput,
+    LoadLocal,
+    StoreLocal
 }

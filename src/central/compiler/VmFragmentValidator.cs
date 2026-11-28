@@ -161,6 +161,10 @@ internal sealed class VmFragmentValidator(LocatedJson source, VmNodeRegistrySnap
                 Add("VALIDATION_UNKNOWN_VARIABLE", $"Variable '{name.AsString()}' is not declared in this context.", path);
                 return Unknown;
             case VmNodeKind.If: return Union([Child("then"), Child("else")]);
+            // Assignments may be conditional or repeated in a loop. Do not infer a
+            // local's type or definite assignment from the order of this static visit.
+            case VmNodeKind.GetLocal: return Unknown;
+            case VmNodeKind.SetLocal: return Child("value");
             case VmNodeKind.While: return Union([Child("body"), new[] { "null" }]);
             case VmNodeKind.Sequence:
                 return children["steps"].Count == 0 ? ["null"] : Child("steps");

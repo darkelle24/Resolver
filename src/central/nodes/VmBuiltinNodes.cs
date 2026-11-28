@@ -121,6 +121,12 @@ internal static class VmBuiltinNodes
         Special("read_variable", "Read variable", "value", "Reads a variable from this invocation; missing variables fail.", VmNodeKind.Variable, "variable",
             [], [Parameter("name", "Non-empty name of the invocation variable.", ["string"])], Output(["any"], "context_variable"),
             """{"operation":"read_variable","name":"hp_max_target"}""", ["variable", "load_variable"]);
+        Special("get_local", "Get local variable", "value", "Reads a case-sensitive local variable set during this execution. Reading before assignment fails. Locals are separate from host inputs and reset for each execution.", VmNodeKind.GetLocal, "variable",
+            [], [Parameter("name", "Non-empty name of the execution-local variable.", ["string"])], Output(["any"], "local_variable"),
+            """{"operation":"sequence","steps":[{"operation":"set_local","name":"damage","value":10},{"operation":"get_local","name":"damage"}]}""");
+        Special("set_local", "Set local variable", "value", "Evaluates value once, creates or replaces a case-sensitive execution-local variable, and returns the assigned value. Does not change host inputs. Collections retain reference semantics.", VmNodeKind.SetLocal, "eager",
+            [Input("value", "Expression whose result is assigned and returned.")], [Parameter("name", "Non-empty name of the execution-local variable.", ["string"])], Output(["any"], "same_as_input"),
+            """{"operation":"set_local","name":"damage","value":10}""");
         Special("if", "If", "control", "Evaluates the condition and only the selected branch. Missing else returns Null.", VmNodeKind.If, "conditional",
             [Input("condition", "Strict Bool selecting the branch.", ["bool"]), Input("then", "Expression evaluated when true."), Input("else", "Expression evaluated when false.", required: false)],
             [], Output(["any"], "selected_branch"), """{"operation":"if","inputs":{"condition":true,"then":1,"else":0}}""");

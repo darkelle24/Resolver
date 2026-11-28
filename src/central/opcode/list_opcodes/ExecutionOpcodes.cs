@@ -12,6 +12,18 @@ internal sealed class LoadVariableOpcode : IOpcode
     public static int Execute(VM vm, int ip)
     { vm.Stack.Push(vm.LoadVariable(vm.Program.Constants[vm.Program[ip].a].AsString())); return ip + 1; }
 }
+[Opcode(OpcodeId.LoadLocal)]
+internal sealed class LoadLocalOpcode : IOpcode
+{
+    public static int Execute(VM vm, int ip)
+    { vm.Stack.Push(vm.LoadLocal(vm.Program.Constants[vm.Program[ip].a].AsString())); return ip + 1; }
+}
+[Opcode(OpcodeId.StoreLocal)]
+internal sealed class StoreLocalOpcode : IOpcode
+{
+    public static int Execute(VM vm, int ip)
+    { vm.StoreLocal(vm.Program.Constants[vm.Program[ip].a].AsString(), vm.Stack.Peek()); return ip + 1; }
+}
 [Opcode(OpcodeId.EnterNode)]
 internal sealed class EnterNodeOpcode : IOpcode
 {

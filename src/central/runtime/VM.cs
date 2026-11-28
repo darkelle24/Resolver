@@ -13,6 +13,7 @@ public partial class VM
     /// <summary>Adapter responsible for host object access.</summary>
     public IVmHostObjects Host { get; }
     private readonly IReadOnlyDictionary<string, DynValue> _variables;
+    private readonly Dictionary<string, DynValue> _locals = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<string, Func<IReadOnlyList<DynValue>, DynValue>> _functions;
     private readonly CompiledScript? _script;
     private readonly System.Collections.Generic.Stack<Frame> _frames = new();
@@ -43,6 +44,7 @@ public partial class VM
     /// <summary>Runs low-level assembled bytecode; failures are thrown for legacy callers.</summary>
     public void Run()
     {
+        _locals.Clear();
         _allocatedValues = 0;
         _options.Validate();
         int ip = 0, count = 0;
@@ -59,6 +61,7 @@ public partial class VM
     {
         _options.Validate();
         Stack.Clear(); _frames.Clear(); _executionId = 0; _recordedNodes = 0; _allocatedValues = 0;
+        _locals.Clear();
         _explanation = _options.Explain ? new(_script?.Id ?? "<assembled>",
             _script?.SourceFile ?? "<assembled>", _script?.SourceHash ?? "", _script?.RootPath ?? "",
             _script?.MetadataHash ?? "", _script?.IsFragment ?? false, _script?.RegistryVersion ?? 0, _script?.RegistryHash ?? "") : null;
@@ -93,7 +96,7 @@ public partial class VM
             }
             return new(DynValue.Null, diagnostic, _explanation);
         }
-        finally { Stack.Clear(); _frames.Clear(); _instructionInputs.Clear(); _instructionSnapshots = null; }
+        finally { Stack.Clear(); _frames.Clear(); _locals.Clear(); _instructionInputs.Clear(); _instructionSnapshots = null; }
     }
 
     private void PreserveFailurePath()
@@ -159,6 +162,20 @@ public partial class VM
     internal DynValue LoadVariable(string name)
         => _variables.TryGetValue(name, out var value) ? value
             : throw new VmRuntimeFault("VARIABLE_NOT_FOUND", $"Variable '{name}' was not supplied.", name);
+
+    internal DynValue LoadLocal(string name)
+        => _locals.TryGetValue(name, out var value) ? value
+            : throw new VmRuntimeFault("LOCAL_VARIABLE_NOT_FOUND", $"Local variable '{name}' has not been assigned in this execution.", name);
+
+    internal void StoreLocal(string name, DynValue value)
+    {
+        if (!_locals.ContainsKey(name))
+        {
+            CheckCollection(_locals.Count + 1);
+            ChargeAllocation(1);
+        }
+        _locals[name] = value;
+    }
 
     internal DynValue CallFunction(string name, IReadOnlyList<DynValue> args)
     {
@@ -251,6 +268,15 @@ public partial class VM
                 string name = Program.Constants[instruction.a].AsString();
                 _instructionInputs["name"] = DynValue.FromString(name);
                 if (_variables.TryGetValue(name, out var variable)) _instructionInputs["value"] = variable;
+                break;
+            case OpcodeId.LoadLocal:
+                string localName = Program.Constants[instruction.a].AsString();
+                _instructionInputs["name"] = DynValue.FromString(localName);
+                if (_locals.TryGetValue(localName, out var local)) _instructionInputs["value"] = local;
+                break;
+            case OpcodeId.StoreLocal:
+                _instructionInputs["name"] = Program.Constants[instruction.a];
+                Input("value", 0);
                 break;
             case OpcodeId.Add: case OpcodeId.Sub: case OpcodeId.Mul: case OpcodeId.Div: case OpcodeId.Mod:
             case OpcodeId.Eq: case OpcodeId.Neq: case OpcodeId.Gt: case OpcodeId.Lt: case OpcodeId.Ge: case OpcodeId.Le:

@@ -94,7 +94,7 @@ public sealed class Program
         {
             var op = script.Bytecode[i];
             if (op.Opcode is OpcodeId.EnterNode or OpcodeId.ExitNode or OpcodeId.AssertNodeInput) op.a += nodeOffset;
-            if (op.Opcode is OpcodeId.PushConstant or OpcodeId.LoadVariable or OpcodeId.CallFunction) op.a += constantOffset;
+            if (op.Opcode is OpcodeId.PushConstant or OpcodeId.LoadVariable or OpcodeId.LoadLocal or OpcodeId.StoreLocal or OpcodeId.CallFunction) op.a += constantOffset;
             if (op.Opcode == OpcodeId.InvokeNode) op.a += bindingOffset;
             if (op.Opcode == OpcodeId.Jump || (op.Opcode is OpcodeId.JumpIfFalse or OpcodeId.JumpIfTrue && op.b == 1))
                 op.a += instructionOffset;

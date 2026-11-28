@@ -453,7 +453,7 @@ un objet Origin ou le dictionnaire de métadonnées ne change pas un script comp
 ## Catalogue JSON des nœuds disponibles
 
 Le catalogue est produit par le registre qui sert à compiler les scripts.
-Il contient les 41 nœuds intégrés et les nœuds du projet enregistrés sur cette
+Il contient les 43 nœuds intégrés et les nœuds du projet enregistrés sur cette
 instance de moteur. La définition d'un nœud fournit aussi sa documentation.
 
 Depuis GDScript :
@@ -725,6 +725,61 @@ les opérations intégrées. Une constante dictionnaire s'écrit explicitement :
 { "operation": "constant", "value": { "country": "FRA", "active": true } }
 ~~~
 
+### Variables locales à une exécution
+
+`set_local` évalue `value` une seule fois, crée ou remplace la variable locale
+`name`, puis retourne la valeur affectée. `get_local` lit cette variable.
+
+~~~json
+{
+  "operation": "sequence",
+  "steps": [
+    {
+      "operation": "set_local",
+      "name": "damage",
+      "value": {
+        "operation": "multiply",
+        "left": { "variable": "strength" },
+        "right": 2
+      }
+    },
+    {
+      "operation": "add",
+      "left": { "operation": "get_local", "name": "damage" },
+      "right": 5
+    }
+  ]
+}
+~~~
+
+Avec `strength = 10` dans les entrées de `Execute`, cet exemple retourne `25`.
+Les noms sont des chaînes fixes, non vides et sensibles à la casse. La variable
+est partagée par les expressions et boucles de cet appel, puis remise à zéro
+au prochain `Execute`, même avec le même script compilé en cache. Des exécutions
+simultanées disposent chacune de leurs variables locales.
+
+Cet espace est séparé des entrées de l'application : `get_local` ne lit jamais
+les valeurs fournies à `Execute`, et `set_local` ne les remplace pas. La forme
+`{"variable":"name"}` et `read_variable` continuent à lire uniquement ces entrées.
+Les variables locales ne sont ni exposées par une API d'état, ni stockées dans
+le handle compilé. Leur valeur peut être retournée par le script ou apparaître
+dans une trace d'explication.
+
+Lire une locale avant son affectation échoue avec `LOCAL_VARIABLE_NOT_FOUND`,
+avec la position source du `get_local`. Une branche ignorée n'affecte rien.
+`null` est une valeur affectée valide. Les réaffectations peuvent changer le type ;
+les tableaux et dictionnaires conservent leur sémantique de référence, y compris
+si leur valeur provient d'une entrée de l'application. Les nouveaux emplacements
+locaux respectent les limites de collection et le budget d'allocation.
+
+La validation vérifie les noms et la forme des opérations. `set_local` conserve
+le type inféré de sa valeur ; `get_local` est de type statique `any`. La validation
+ne prouve pas l'affectation ni le type d'une locale à travers les branches et les
+boucles ; ces erreurs restent vérifiées à l'exécution. Aucun ajout au
+`VmContextSchema` n'est nécessaire pour les locales.
+
+### Opérations intégrées
+
 | Opérations | Entrées |
 |---|---|
 | add, subtract, multiply, divide, modulo | left, right |
@@ -736,6 +791,8 @@ les opérations intégrées. Une constante dictionnaire s'écrit explicitement :
 | and, or | left, right ; évaluation avec court-circuit |
 | while | condition, body ; retourne la dernière valeur du corps ou null |
 | sequence | steps : tableau d'expressions, retourne la dernière |
+| get_local | name : nom fixe d'une variable locale déjà affectée |
+| set_local | name : nom fixe ; value : expression affectée et retournée |
 | array | items : tableau d'expressions |
 | array_get, array_remove_at | array, index |
 | array_set | array, index, value |
