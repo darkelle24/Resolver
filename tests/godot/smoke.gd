@@ -39,6 +39,34 @@ func _run() -> void:
     schema.Variables = {"hp": 123}
     var invalid_schema = engine.ValidateFragment(1, schema)
     _check(not invalid_schema.Success and invalid_schema.Diagnostics[0].Code == "INVALID_ARGUMENT", "Invalid schema stays inside Godot boundary")
+    var event_schema = load(module_path + "src/godot/VmContextSchemaObject.cs").new()
+    event_schema.Variables = {"hp_max_target": "int"}
+    event_schema.ResultTypes.clear()
+    event_schema.ResultTypes.append("int")
+    var event_metadata = load(module_path + "src/godot/VmCompilationMetadataObject.cs").new()
+    event_metadata.RootPath = "/onAttack"
+    event_metadata.SourceFile = "mods/event.json"
+    var prepared_event = engine.PrepareFragment({"operation": "multiply", "left": {"variable": "hp_max_target"}, "right": 10}, event_schema, event_metadata)
+    _check(prepared_event.Success and prepared_event.Script != null, "Event preparation produces a valid script")
+    var event_options = load(module_path + "src/godot/VmExecutionOptionsObject.cs").new()
+    event_options.Explain = true
+    var event_result = engine.Execute(prepared_event.Script, {"hp_max_target": 50}, event_options)
+    var event_sources: Dictionary[String, String] = {"mods/event.json": '{"onAttack":{"operation":"multiply","left":{"variable":"hp_max_target"},"right":10}}'}
+    var inspection = JSON.parse_string(prepared_event.ExportInspectionJson(event_result, event_sources))
+    _check(inspection["kind"] == "resolver_inspection" and inspection["execution"]["value"]["value"] == 500, "Portable inspection contains actual execution")
+    _check(inspection["source_documents"].has("mods/event.json") and inspection["root_path"] == "/onAttack", "Portable inspection retains source text and metadata")
+    var rejected_event = engine.PrepareFragmentJson('{"variable":"typo"}', event_schema)
+    _check(not rejected_event.Success and rejected_event.Script == null and rejected_event.Validation.Diagnostics.size() == 1, "Invalid event never exposes a handle")
+    var attack_loader = load(module_path + "examples/on_attack_loader.gd").new()
+    _check(attack_loader.load_attack({"name": "Sword", "onAttack": {"operation": "multiply", "left": {"variable": "hp_max_target"}, "right": 10}}, "sword"), "Packaged example validates the event at load time")
+    _check(attack_loader.execute_attack({"hp_max_target": 50}).Value == 500, "Packaged example executes the prepared event")
+    _check(attack_loader.save_inspection("user://resolver-smoke.inspection.json"), "Packaged example writes a portable inspection")
+    attack_loader.engine.LogErrors = false
+    var boundary_failure = attack_loader.execute_attack({"hp_max_target": 2147483648})
+    _check(not boundary_failure.Success and boundary_failure.Error.Code == "INVALID_ARGUMENT", "Packaged loader returns argument conversion errors")
+    _check(JSON.parse_string(attack_loader.last_inspection_json)["error"]["code"] == "INVALID_ARGUMENT", "Packaged loader preserves untraced boundary diagnostics")
+    _check(attack_loader.save_inspection("user://resolver-boundary.inspection.json"), "Boundary failure remains exportable")
+    attack_loader.close()
     var builtin_catalog = engine.GetNodeCatalog()
     _check(builtin_catalog.Nodes.size() == 41 and builtin_catalog.LiteralTypes.size() == 5, "Typed built-in catalog")
     _check(JSON.parse_string(engine.GetNodeCatalogJson())["format_version"] == 1, "Portable catalog format")

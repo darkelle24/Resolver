@@ -15,6 +15,32 @@ public partial class VmEngineNode : Node
     /// <summary>C#-only access for advanced node compiler registration; use the typed methods from GDScript.</summary>
     public VmEngine CoreEngine => _engine;
 
+    /// <summary>Validates an event and returns a runnable handle only when validation and compilation succeed.</summary>
+    public VmPreparationResultObject PrepareFragment(Variant fragment, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(contextSchema);
+            return VmPreparationResultObject.Wrap(_engine.PrepareFragment(GodotJsonFragment.Convert(fragment), contextSchema.ToCore(), metadata?.ToCore()));
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or NotSupportedException)
+        { return VmPreparationResultObject.Wrap(VmPreparationResult.Failed(new VmCompilationError("INVALID_ARGUMENT", error.Message, new("<prepare>", "", 0, 0)))); }
+    }
+    public VmPreparationResultObject PrepareFragment(Variant fragment, VmContextSchemaObject contextSchema)
+        => PrepareFragment(fragment, contextSchema, null);
+    public VmPreparationResultObject PrepareFragmentJson(string json, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(contextSchema);
+            return VmPreparationResultObject.Wrap(_engine.PrepareFragmentJson(json, contextSchema.ToCore(), metadata?.ToCore()));
+        }
+        catch (ArgumentException error)
+        { return VmPreparationResultObject.Wrap(VmPreparationResult.Failed(new VmCompilationError("INVALID_ARGUMENT", error.Message, new("<prepare>", "", 0, 0)))); }
+    }
+    public VmPreparationResultObject PrepareFragmentJson(string json, VmContextSchemaObject contextSchema)
+        => PrepareFragmentJson(json, contextSchema, null);
+
     /// <summary>Checks a parsed fragment using declared event variables; no callbacks are invoked.</summary>
     public VmValidationResultObject ValidateFragment(Variant fragment, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
     {

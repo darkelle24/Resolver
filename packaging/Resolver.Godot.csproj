@@ -16,5 +16,6 @@
     <None Include="../src/central/logging/Godot*.cs;../src/central/logging/Godot*.uid" Pack="true" PackagePath="resolver/src/central/logging/" />
     <None Include="../src/central/security/DefaultExposedMethods.cs;../src/central/security/DefaultExposedMethods.cs.uid" Pack="true" PackagePath="resolver/src/central/security/" />
     <None Include="../tests/godot/*" Pack="true" PackagePath="resolver/tests/godot/" />
+    <None Include="../examples/on_attack_loader.gd;../examples/on_attack_loader.gd.uid" Pack="true" PackagePath="resolver/examples/" />
   </ItemGroup>
 </Project>
