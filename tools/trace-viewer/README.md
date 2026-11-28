@@ -1,7 +1,8 @@
 # Resolver Inspector
 
 An English-language Angular application for exploring real Resolver event
-executions, validation diagnostics and original mod sources.
+executions, validation diagnostics and original mod sources, with a visual/JSON
+editor for mod files and event expressions.
 
 ## Run as a Windows application
 
@@ -18,8 +19,63 @@ is currently unsigned; Windows may identify its publisher as unknown.
 The desktop wrapper uses Electron to load the built Angular files directly.
 It starts no HTTP server and denies outbound requests. Imported JSON is data;
 it never executes game scripts or invokes host callbacks. The renderer has no
-Node access, preload bridge or direct filesystem API. Files are opened through
-the file chooser; inspection exports use a save dialog.
+Node access or general filesystem API. A narrow, isolated preload bridge opens
+user-selected JSON files/project folders and saves selected documents through
+the main process. Inspection exports use a save dialog.
+
+## Tabbed workspace and authoring
+
+- **Overview** introduces the workflow and summarizes the current inspection.
+- **Files & nodes** opens a project folder, imports a JSON file or creates a new
+  event, mod item or empty object. Choose a file from the project list; its content
+  is read only when selected. The native app skips symbolic links and dependency
+  folders, and bounds scanning to 500 JSON files, 10,000 entries and depth 12.
+  Browser folder selection is supported through the directory chooser and bounded
+  to 500 JSON files/10,000 entries. Lists can be filtered.
+- **Inspect** shows the execution/diagnostic journey, selected expression and
+  source. **Edit a copy in Files** starts an independent draft of the fragment.
+- **Compare** contains the Before/After results and diagnostic comparison.
+
+The editor switches between **Nodes** and **JSON** without changing the file.
+The node view uses the bundled Resolver catalog: select an event expression,
+select a node, apply parameter values, add/remove ordered inputs or explicitly
+replace a node with an operation from the palette. Node replacement includes its
+children and can be undone. Full mod metadata stays in JSON mode. Unknown project
+nodes remain opaque and can be edited as JSON. Literal dictionaries are not
+traversed as executable children. The node outline and its input controls are
+bounded to 500 nodes and depth 64. Event discovery examines at most 10,000 entries
+and lists at most 500 expressions. Partial lists are indicated; the full document
+remains available in JSON mode.
+
+Files are bounded to 2 MiB and 12 open documents; filenames are limited to 120
+characters without path separators or reserved Windows names. Changes stay in memory until
+saved. Undo/redo keeps at most 20 text revisions within a 4 MiB history budget per
+direction and document. JSON syntax checks do not compile or execute scripts;
+invalid JSON drafts can also be saved. The existing runtime must prepare/execute
+the edited event to produce a new inspection. Visual changes replace only the
+selected source span; formatting preserves JSON tokens, including floating-point
+spelling, large metadata numbers and signed zero. Unedited fields are preserved.
+
+In the native application, **Save file** writes an opened document and **Save as**
+chooses a copy. New/renamed drafts open a save dialog. Ordinary saves reject a file
+that changed on disk since it was opened or last saved. Saves write a sibling
+temporary file before replacing the destination, and check for intervening changes.
+Save cancellation preserves
+the draft. In a browser, **Download JSON** requests a download and keeps unsaved
+protection active because the page cannot confirm the browser saved the file.
+Closing a dirty document requires an explicit discard action; closing the page/app
+warns when drafts or pending parameter changes remain. Parameter form edits must
+be applied or discarded before changing nodes or saving. Sources and drafts are
+not persisted in browser storage.
+
+## First-visit guided tour
+
+The first visit offers a six-step interactive tour. It follows the actual workspace:
+select an expression, pin a baseline, create a file and edit it. Saving a file is
+optional. **Skip tour** is available at every step; **Guided tour** in the header
+restarts it without discarding documents or inspections. Only the completed/skipped
+preference is stored locally. If storage is unavailable, the tour still closes but
+can appear again on the next visit.
 
 ## Compare two inspections
 

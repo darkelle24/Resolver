@@ -5,17 +5,27 @@ import C, { type ComparisonRow, type DiagnosticComparisonRow } from '../../compa
 import '../../examples.js';
 import type { Inspection, Selection, ValueSnapshot } from './inspection.types';
 import { SourcePresenter } from './source-presenter';
+import W, { type TourState } from '../../workspace.js';
+import { EditorComponent } from './editor.component';
 
 @Component({
   selector: 'resolver-inspector',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, EditorComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
   @ViewChild('sourceCode') private sourceCode?: ElementRef<HTMLElement>;
   @ViewChild('detailPanel') private detailPanel?: ElementRef<HTMLElement>;
+  @ViewChild(EditorComponent) private editor?: EditorComponent;
+  @ViewChild('tourHeading') private tourHeading?: ElementRef<HTMLElement>;
+  private focusedTourIndex: number | null = null;
+  readonly workspaceTabs = [ { id: 'overview', title: 'Overview' }, { id: 'files', title: 'Files & nodes' }, { id: 'inspect', title: 'Inspect' }, { id: 'compare', title: 'Compare' } ];
+  readonly workspaceTab = signal('overview');
+  readonly tour = signal<TourState | null>(null);
+  readonly tourSteps = W.TOUR_STEPS;
+  readonly tourStep = computed(() => this.tour() ? W.TOUR_STEPS[this.tour()!.index] : null);
   readonly examples = globalThis.ResolverExamples ?? [];
   readonly model = signal<Inspection | null>(null);
   readonly selected = signal<Selection | null>(null);
@@ -87,15 +97,48 @@ export class AppComponent {
   });
 
   constructor() {
+    try { if (localStorage.getItem(W.TOUR_KEY) !== 'done') this.tour.set({ index: 0, done: false }); }
+    catch { this.tour.set({ index: 0, done: false }); }
     afterRenderEffect(() => {
       this.sourceView();
       const code = this.sourceCode?.nativeElement;
       const highlight = code?.querySelector<HTMLElement>('.highlight');
       if (code && highlight) code.scrollTop += highlight.getBoundingClientRect().top - code.getBoundingClientRect().top - 30;
     });
+    afterRenderEffect(() => {
+      const index = this.tour()?.index ?? null;
+      if (index !== this.focusedTourIndex) { this.focusedTourIndex = index; this.tourHeading?.nativeElement.focus({ preventScroll: true }); }
+    });
     if (this.examples.length) void this.chooseExample('0');
     else this.notice.set('Open a Resolver inspection export to get started.');
   }
+
+  navigate(tab: string): void {
+    if (!this.workspaceTabs.some(item => item.id === tab)) return;
+    this.workspaceTab.set(tab);
+    if (tab === 'inspect' && this.detailSide() === 'before') {
+      this.detailSide.set('after'); this.selected.set(this.model()?.rows[0] ?? this.model()?.diagnostics[0] ?? this.model()?.absent[0] ?? null);
+    }
+  }
+  tabKey(event: KeyboardEvent): void {
+    const tabs = this.workspaceTabs, current = tabs.findIndex(tab => tab.id === this.workspaceTab());
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : -1;
+    if (index < 0) return;
+    event.preventDefault(); this.navigate(tabs[index].id); document.getElementById('workspace-' + tabs[index].id)?.focus();
+  }
+  tourAction(action: string): void { this.tour.update(state => W.tourAction(state, action)); }
+  startTour(): void { this.tour.set({ index: 0, done: false }); this.navigate('overview'); }
+  nextTour(): void {
+    const next = W.tourNext(this.tour());
+    if (!next) { this.dismissTour(); return; }
+    this.tour.set(next); this.navigate(W.TOUR_STEPS[next.index].tab);
+  }
+  dismissTour(): void {
+    this.tour.set(null);
+    document.getElementById('tour-button')?.focus();
+    try { localStorage.setItem(W.TOUR_KEY, 'done'); } catch { this.notice.set('The tour is closed. This browser could not remember your preference.'); }
+  }
+  editFragment(): void { this.navigate('files'); this.editor?.openFragment(this.detailModel()?.sourceJson ?? null); }
 
   status(value?: string): string {
     const states: Record<string, string> = { completed: 'Computed', failed: 'Failed', aborted: 'Interrupted', running: 'Running',
@@ -106,7 +149,7 @@ export class AppComponent {
   rowIcon(row: Selection): string { return ({ multiply: '×', add: '+', read_variable: '$', constant: '#' } as Record<string, string>)[row.operation ?? ''] ?? '{ }'; }
   rowValue(row: Selection): string { return row.absent ? '—' : row.node?.error ? 'error' : this.snapshot(row.node?.output); }
   rowFailed(row: Selection): boolean { return row.status === 'failed' || row.status === 'aborted'; }
-  choose(row: Selection): void { this.expandedOutput.set(false); this.detailSide.set('after'); this.selected.set(row); }
+  choose(row: Selection): void { this.expandedOutput.set(false); this.detailSide.set('after'); this.selected.set(row); this.tourAction('expression'); }
   chooseDiagnostic(row: Selection): void { this.sourceTab.set('fragment'); this.choose(row); }
   pinBefore(): void {
     const model = this.model();
@@ -115,6 +158,7 @@ export class AppComponent {
       // Detach the baseline from subsequent original-source attachments.
       const before = M.snapshotInspection(model);
       this.clearComparison(); this.before.set(before); this.beforeName.set(this.documentName());
+      this.tourAction('baseline');
     } catch (error) { this.fail(error); }
   }
   clearComparison(): void {
@@ -159,7 +203,7 @@ export class AppComponent {
     try {
       if (file.size > M.MAX_BYTES) throw new Error('The export exceeds the 32 MiB import limit.');
       const document = JSON.parse(await file.text());
-      if (await this.load(document, file.name, ticket)) this.example.set('');
+      if (await this.load(document, file.name, ticket)) { this.example.set(''); if (this.workspaceTab() !== 'compare') this.navigate('inspect'); }
     } catch (error) { if (ticket === this.ticket) this.fail(error); }
     finally { input.value = ''; }
   }

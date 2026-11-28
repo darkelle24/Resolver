@@ -1,3 +1,11 @@
+## Review reports
+
+EGM artifact directory: docs/reviews
+
+Store review results in `docs/reviews/`. Archive final reports with descriptive,
+feature-specific filenames, preserve earlier reviews, and update the index in
+`docs/reviews/README.md`. Do not leave review reports at the repository root.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

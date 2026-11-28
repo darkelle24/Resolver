@@ -1,234 +1,231 @@
 # Graph Report - Resolver  (2026-11-28)
 
 ## Corpus Check
-- 192 files · ~80,218 words
+- 202 files · ~90,261 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 58 file(s) not represented in the graph (top: .uid 47, (none) 5, .props 2)
-- WARNING: 58 of 252 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 58 of 263 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2064 nodes · 4541 edges · 127 communities (97 shown, 30 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 611 edges (avg confidence: 0.83)
+- 2213 nodes · 4915 edges · 118 communities (96 shown, 22 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 687 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6ef3e930`
+- Built from commit: `02e270ca`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - VmSourceLocationObject
 - system_collections_generic
-- ScriptVector3I
+- EGM local variable review
 - OpcodeId
 - Program
-- ValueType
-- Audit du dépôt Resolver
+- Operators
+- RuleNodeProcessor.ProcessJson
 - VmJsonObject
-- VM
+- IOpcode.Execute
 - publish
-- VmCompilationError
+- ConversionTable.ConversionTable
 - options
 - VMRuntime
 - Type
-- VmJsonCompiler
-- VmExecutionOptionsObject
-- VmCompilationMetadataObject
+- VmCompilationMetadata
+- VmEngineNode
+- VmEngineNode
 - ExecuteInstructionGenerator
 - package.json
 - Resolver : compilation de fragments JSON et VM de modding
 - VmTraceNode
 - VmNodeDefinition
-- VmTraceNodeObject
-- DefaultExposedMethods.RegisterDefaults
+- RefCounted
+- CompiledScript
 - model.js
 - VmNodeDefinitionObject
-- VmNodeInputDefinition
-- CompiledScript
-- VmNodeInfo
-- VmJsonSyntax.Literal
+- workspace.js
+- LocalVariableTests.Register
+- IOpcode
+- editor.test.cjs
 - VmValueSnapshot
 - AppComponent
-- VmCompiledScriptObject
+- VmRuntimeFault
 - VmNodeCompilationContext
 - main.test.cjs
-- DynValueConverter.ToVariant
 - VmExplanation
-- VmNodeInputDefinitionObject
+- VmNodeParameterDefinitionObject
 - RuleNodeMeta
-- IReadOnlyDictionary
+- InputFieldAttribute
 - Resolver.Core.csproj
-- Findings and resolution
-- ValidationTests.Register
-- DynValue
+- EditorComponent
+- VmNodeSyntax
 - comparison.js
-- Initializer.Initialize
-- Corrections de l’audit et vérification EGM
+- DefaultExposedMethods.RegisterDefaults
+- VM
 - VmNodeKind
-- VmExplanationObject
-- VmEngine
+- VmExecutionResultObject
+- VmError
 - comparison.test.cjs
 - RefCounted
 - Static fragment validation
-- VmNodeParameterDefinitionObject
-- VmExecutionResultObject
-- Findings and resolution
-- UnavailableHostObjects
+- Audit du dépôt Resolver
+- VMRuntime.Logging
+- files.test.cjs
+- IVmHostObjects
 - DynValue
-- VmBytecodeInstructionObject
+- VmErrorObject.Wrap
 - IReadOnlyList
 - RuleNode
 - VmBuiltinNodes
 - Type
-- Compilation.Expression
-- JsonElement
-- VmCompilationMetadata
-- VariadicInputAttribute
+- VmNodeArguments
+- ConsoleLogSystem
+- VmNodeOutputDefinition
+- ScriptColor
 - compilerOptions
 - VmNodeParameterDefinition
-- bounded
+- VmNodeCatalog
 - Resolver.Godot.Smoke.csproj
 - AGENTS.md
 - serve.cjs
-- VmNodeCatalogObject
-- model.d.ts
-- VmError
-- VmCompilationError
-- Operators
-- VmNodeOutputDefinition
-- build
-- RuleNodeProcessor.ProcessJson
-- InputFieldAttribute
-- VmErrorObject.Wrap
-- EGM review: static fragment validation
-- Event inspection: completion and EGM validation
-- ScriptVector2
-- VMRuntime
-- VmPreparationResultObject
-- VmJsonObject
-- VMRuntime.Logging
-- VM.Execute
-- ExecutionOpcodes.cs
-- build.test.cjs
-- VmNodeRegistry
-- Selection
-- VmCompilationMetadata
-- GodotLogSystem
-- VmEngineNode
-- ILogSystem
-- scripts
-- VmFragmentValidator.VisitExpression
-- value
-- VmValidationResultObject
-- Event preparation and local inspection
-- Frame
-- LocalVariableTests.Register
-- IReadOnlyList
-- VmJsonInstructionContext
-- Resolver Inspector
-- RefCounted
-- GodotHostObjects
-- WhenNode
-- ScriptColor
-- VmSourceLocation
-- VmCompiledScriptObject.Wrap
-- EGM local variable review
 - StaticFieldAttribute
-- Constats à traiter
+- app.component.ts
+- VmExecutionResult
+- VmCompilationError
+- EGM review: tabbed workspace, node editor and native files
+- VmNodeInputDefinitionObject
+- build
+- GodotHostObjects.cs
+- VmNodeCatalogObject
+- InputFieldAttribute
+- Findings and resolution
+- Selection
+- EGM implementation drift report
+- GodotHostObjects
+- system_text_json
+- VmPreparationResultObject
+- Compilation.Expression
 - VmExecutionOptions
-- VmErrorObject
-- Initializer.Initialize
-- VmCompilationErrorObject
-- Resolver.csproj
+- Corrections de l’audit et vérification EGM
+- build.test.cjs
+- VmBytecodeInstructionContext
+- NodeDefinitionJson.Strings
+- VmCompilationMetadata
+- ScriptVector3
+- Findings and resolution
+- Findings and resolution
+- scripts
+- Event inspection: completion and EGM validation
+- EGM review: static fragment validation
+- files.cjs
+- Event preparation and local inspection
+- VmNodeDefinitionObject.Wrap
+- value
+- VmValueSnapshot
+- VmJsonObject
+- Resolver Inspector
+- Architecture et contribution
+- bounded
+- editor.component.ts
+- reviews/README.md
+- electron
 
 ## God Nodes (most connected - your core abstractions)
-1. `DynValue` - 107 edges
-2. `VMRuntime` - 91 edges
-3. `VM` - 90 edges
+1. `DynValue` - 126 edges
+2. `VM` - 91 edges
+3. `VMRuntime` - 91 edges
 4. `OpcodeId` - 59 edges
-5. `ValueType` - 53 edges
-6. `CompiledScript` - 41 edges
-7. `IOpcode` - 41 edges
-8. `VmEngine` - 37 edges
-9. `VmEngineNode` - 35 edges
-10. `VMRuntime.Diagnostics` - 35 edges
+5. `ValueType` - 54 edges
+6. `IOpcode` - 52 edges
+7. `EditorComponent` - 44 edges
+8. `CompiledScript` - 41 edges
+9. `VMRuntime.Diagnostics` - 41 edges
+10. `VmNodeDefinition` - 39 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Variables locales à une exécution` --references--> `VmContextSchema`  [INFERRED]
-  README.md → src/central/compiler/VmContextSchema.cs
 - `Frontières` --references--> `VmNodeRegistry`  [INFERRED]
   docs/ARCHITECTURE.md → src/central/nodes/VmNodeRegistry.cs
-- `Architecture et contribution` --references--> `VmJsonCompiler`  [INFERRED]
-  docs/ARCHITECTURE.md → src/central/compiler/VmJsonCompiler.cs
-- `Architecture et contribution` --references--> `CompiledScript`  [INFERRED]
-  docs/ARCHITECTURE.md → src/central/runtime/Program.cs
+- `Variables locales à une exécution` --references--> `VmContextSchema`  [INFERRED]
+  README.md → src/central/compiler/VmContextSchema.cs
 - `Où intervenir` --references--> `RuleNodeProcessor`  [INFERRED]
   docs/ARCHITECTURE.md → src/central/rule_node_system/RuleNodeProcessor.cs
+- `Architecture et contribution` --references--> `CompiledScript`  [INFERRED]
+  docs/ARCHITECTURE.md → src/central/runtime/Program.cs
+- `Architecture et contribution` --references--> `VmJsonCompiler`  [INFERRED]
+  docs/ARCHITECTURE.md → src/central/compiler/VmJsonCompiler.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (127 total, 30 thin omitted)
+## Communities (118 total, 22 thin omitted)
 
 ### Community 0 - "VmSourceLocationObject"
-Cohesion: 0.16
-Nodes (8): Source, VmSourceLocationObject, ByteColumn, File, HasPosition, Line, Path, Source
+Cohesion: 0.14
+Nodes (12): VmErrorObject, Code, Kind, Message, Source, VmSourceLocationObject, ByteColumn, File (+4 more)
+
+### Community 2 - "EGM local variable review"
+Cohesion: 0.29
+Nodes (7): EGM local variable review, Findings and resolution, JSON and validation check, Limits, Method and target, Runtime check, Verification
 
 ### Community 3 - "OpcodeId"
 Cohesion: 0.04
 Nodes (51): OpcodeId, Add, ArrayConcat, ArrayContains, ArrayGet, ArrayLength, ArrayPush, ArrayRemoveAt (+43 more)
 
 ### Community 4 - "Program"
-Cohesion: 0.08
-Nodes (20): Assembler, IOpcode, ArrayContainsOpcode, ArrayGetOpcode, ArrayRemoveAtOpcode, ArraySetOpcode, MakeArrayOpcode, JumpIfFalseOpcode (+12 more)
+Cohesion: 0.16
+Nodes (10): Assembler, ArrayContainsOpcode, ArrayGetOpcode, ArrayRemoveAtOpcode, ArraySetOpcode, MakeArrayOpcode, JumpIfFalseOpcode, JumpIfTrueOpcode (+2 more)
 
-### Community 5 - "ValueType"
-Cohesion: 0.07
-Nodes (21): ConversionTable, ValueConverterFn, EqualOperator, NotEqualOperator, AdditionOperator, NegateOperator, NotOperator, ValueType (+13 more)
+### Community 5 - "Operators"
+Cohesion: 0.06
+Nodes (26): ConversionTable, ValueConverterFn, EqualOperator, NotEqualOperator, GreaterOrEqualOperator, GreaterThanOperator, LessOrEqualOperator, LessThanOperator (+18 more)
 
-### Community 6 - "Audit du dépôt Resolver"
-Cohesion: 0.14
-Nodes (14): Architecture : ce qui fonctionne bien, Audit du dépôt Resolver, Avis général, Documentation et maintenance : améliorations proportionnées, Limites de l’audit, Livraison et CI : appréciation, Méthode et périmètre, Ordre de travail recommandé (+6 more)
+### Community 6 - "RuleNodeProcessor.ProcessJson"
+Cohesion: 0.23
+Nodes (4): RuleParseException, RuleNodeFactory, VmCompilationException, Error
 
 ### Community 7 - "VmJsonObject"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (12): VmDivisionByZeroError, VmExecutionError, BytecodeInstruction, JsonInstruction, Kind, VmHostCallError, Method, VmTypeMismatchError (+4 more)
+
+### Community 8 - "IOpcode.Execute"
+Cohesion: 0.08
+Nodes (21): ArrayLengthOpcode, EqOpcode, GeOpcode, InRangeOpcode, LeOpcode, NeqOpcode, JumpOpcode, DivOpcode (+13 more)
 
 ### Community 9 - "publish"
 Cohesion: 0.06
 Nodes (36): ELECTRON_SKIP_BINARY_DOWNLOAD, NUGET_API_KEY, jobs, package, publish, name, on, pull_request (+28 more)
 
-### Community 10 - "VmCompilationError"
+### Community 10 - "ConversionTable.ConversionTable"
 Cohesion: 0.13
-Nodes (8): LocatedJson, File, Root, Compilation, Program, VmJsonSyntax, VmMissingFieldError, Field
+Nodes (5): DynValueConverter, DivisionOperator, MultiplicationOperator, SubtractionOperator, ScriptVector2
 
 ### Community 11 - "options"
 Cohesion: 0.06
 Nodes (34): build, serve, builder, configurations, defaultConfiguration, options, cli, analytics (+26 more)
 
-### Community 12 - "VMRuntime"
-Cohesion: 0.04
-Nodes (22): ArrayConcatOpcode, ArrayLengthOpcode, ArrayPushOpcode, NewArrayOpcode, EqOpcode, GeOpcode, GtOpcode, InRangeOpcode (+14 more)
-
 ### Community 13 - "Type"
-Cohesion: 0.17
-Nodes (5): VmJson, ErrorConverter, ErrorConverterFactory, TraceConverterFactory, TraceInputConverter
+Cohesion: 0.14
+Nodes (6): VmFragmentJson, VmJson, ErrorConverter, ErrorConverterFactory, TraceConverterFactory, TraceInputConverter
 
-### Community 15 - "VmExecutionOptionsObject"
-Cohesion: 0.25
-Nodes (7): VmExecutionOptionsObject, Explain, MaxAllocatedValues, MaxCollectionItems, MaxInstructions, MaxStringLength, MaxTraceSteps
+### Community 14 - "VmCompilationMetadata"
+Cohesion: 0.11
+Nodes (15): VmCompilationMetadata, EffectiveId, RootPath, ScriptId, SourceFile, SourceMap, Tags, VmJsonCompiler (+7 more)
 
-### Community 16 - "VmCompilationMetadataObject"
-Cohesion: 0.17
+### Community 15 - "VmEngineNode"
+Cohesion: 0.10
+Nodes (11): VmEngineNode, CoreEngine, GodotVmLogger, LogErrors, VmExecutionOptionsObject, Explain, MaxAllocatedValues, MaxCollectionItems (+3 more)
+
+### Community 16 - "VmEngineNode"
+Cohesion: 0.16
 Nodes (8): VmCompilationMetadataObject, RootPath, ScriptId, SourceFile, SourceMap, Tags, VmCompilationResultObject, Success
 
 ### Community 17 - "ExecuteInstructionGenerator"
-Cohesion: 0.11
-Nodes (5): ExecuteInstructionGenerator, OpcodeTypeReceiver, CandidateTypes, CollectingLogger, Errors
+Cohesion: 0.14
+Nodes (3): ExecuteInstructionGenerator, OpcodeTypeReceiver, CandidateTypes
 
 ### Community 18 - "package.json"
 Cohesion: 0.07
-Nodes (37): @angular/build, @angular/cli, @angular/common, @angular/compiler, @angular/compiler-cli, @angular/core, @angular/forms, @angular/platform-browser (+29 more)
+Nodes (35): @angular/build, @angular/cli, @angular/common, @angular/compiler, @angular/compiler-cli, @angular/core, @angular/forms, @angular/platform-browser (+27 more)
 
 ### Community 19 - "Resolver : compilation de fragments JSON et VM de modding"
 Cohesion: 0.07
@@ -239,12 +236,16 @@ Cohesion: 0.13
 Nodes (18): VmTraceChild, Node, VmTraceInput, VmTraceLiteral, Value, VmTraceNode, Error, ExecutionId (+10 more)
 
 ### Community 21 - "VmNodeDefinition"
-Cohesion: 0.14
-Nodes (14): VmNodeDefinition, Aliases, Category, Deprecated, Description, Evaluation, Examples, Inputs (+6 more)
+Cohesion: 0.06
+Nodes (25): IVmJsonNode, Definition, IVmJsonNodeCompiler, Definition, VmNodeDefinition, Aliases, Category, Deprecated (+17 more)
 
-### Community 22 - "VmTraceNodeObject"
-Cohesion: 0.13
-Nodes (13): Tree, VmTraceInputObject, Kind, Node, Occurrences, VmTraceNodeObject, ExecutionId, Inputs (+5 more)
+### Community 22 - "RefCounted"
+Cohesion: 0.07
+Nodes (28): VmExplanationObject, FormatVersion, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath, Script (+20 more)
+
+### Community 23 - "CompiledScript"
+Cohesion: 0.06
+Nodes (30): CompiledScript, Bytecode, CompilerVersion, FormatVersion, Id, InspectionIdentity, InstructionCount, IsFragment (+22 more)
 
 ### Community 24 - "model.js"
 Cohesion: 0.17
@@ -254,85 +255,77 @@ Nodes (16): attachSource(), errorShape(), formatSource(), isTrace(), logicalPath
 Cohesion: 0.13
 Nodes (14): VmNodeDefinitionObject, Aliases, Category, Deprecated, Description, Evaluation, ExamplesJson, Inputs (+6 more)
 
-### Community 26 - "VmNodeInputDefinition"
-Cohesion: 0.15
-Nodes (11): VmNodeInputDefinition, AcceptedTypes, DefaultValue, Description, HasDefault, MinItems, Name, NullAsEmpty (+3 more)
+### Community 26 - "workspace.js"
+Cohesion: 0.05
+Nodes (25): arrayEdit(), checkText(), createDraft(), child(), Draft, NodeRow, TourState, definition() (+17 more)
 
-### Community 27 - "CompiledScript"
-Cohesion: 0.11
-Nodes (18): CompiledScript, Bytecode, CompilerVersion, FormatVersion, Id, InspectionIdentity, InstructionCount, IsFragment (+10 more)
+### Community 28 - "IOpcode"
+Cohesion: 0.13
+Nodes (17): IOpcode, GtOpcode, LtOpcode, AssertBoolOpcode, AssertNodeInputOpcode, CallFunctionOpcode, EnterNodeOpcode, ExitNodeOpcode (+9 more)
 
-### Community 28 - "VmNodeInfo"
+### Community 29 - "editor.test.cjs"
 Cohesion: 0.14
-Nodes (11): VmNodeInfo, Id, InputNames, InputTypes, Operation, OutputTypes, Parameters, ParentInput (+3 more)
+Nodes (11): assert, compiled, {createRequire}, editor(), fs, path, requireSource, source (+3 more)
 
 ### Community 30 - "VmValueSnapshot"
-Cohesion: 0.13
-Nodes (12): VmValueSnapshot, Truncated, Type, Value, Inputs, Inputs, Literal, Output (+4 more)
+Cohesion: 0.12
+Nodes (12): Inputs, JsonInstruction, VmJsonInstructionObject, Inputs, Operation, Path, Literal, Output (+4 more)
 
-### Community 32 - "VmCompiledScriptObject"
-Cohesion: 0.13
-Nodes (10): VmCompiledScriptObject, Id, InstructionCount, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+2 more)
+### Community 32 - "VmRuntimeFault"
+Cohesion: 0.12
+Nodes (8): VmRuntimeFault, Code, Detail, ArrayConcatOpcode, ArrayPushOpcode, NewArrayOpcode, NewDictOpcode, AddOpcode
 
 ### Community 33 - "VmNodeCompilationContext"
-Cohesion: 0.15
-Nodes (6): IVmJsonNodeCompiler, Definition, VmNodeCompilationContext, Definition, Parameters, Position
+Cohesion: 0.23
+Nodes (4): VmNodeCompilationContext, Definition, Parameters, Position
 
 ### Community 34 - "main.test.cjs"
-Cohesion: 0.15
-Nodes (11): { app, BrowserWindow, Menu, session }, path, root, assert, path, { pathToFileURL }, root, test (+3 more)
+Cohesion: 0.14
+Nodes (12): { app, BrowserWindow, Menu, session, dialog, ipcMain }, files, path, root, assert, path, { pathToFileURL }, root (+4 more)
 
 ### Community 36 - "VmExplanation"
 Cohesion: 0.13
 Nodes (14): VmExplanation, FormatVersion, InspectionIdentity, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+6 more)
 
-### Community 37 - "VmNodeInputDefinitionObject"
-Cohesion: 0.15
-Nodes (11): NodeDefinitionJson, VmNodeInputDefinitionObject, AcceptedTypes, DefaultValueJson, Description, HasDefault, MinItems, Name (+3 more)
+### Community 37 - "VmNodeParameterDefinitionObject"
+Cohesion: 0.20
+Nodes (9): VmNodeParameterDefinitionObject, AcceptedTypes, DefaultValueJson, Description, EnumValues, HasDefault, MinLength, Name (+1 more)
 
 ### Community 38 - "RuleNodeMeta"
-Cohesion: 0.09
-Nodes (20): VM.RuleNodeSystem, FieldMeta, AcceptedTypes, AllowedValues, DefaultValue, Description, Name, Required (+12 more)
+Cohesion: 0.13
+Nodes (15): FieldMeta, AcceptedTypes, AllowedValues, DefaultValue, Description, Name, Required, SkipAutoValidation (+7 more)
 
-### Community 39 - "IReadOnlyDictionary"
-Cohesion: 0.15
-Nodes (7): IVmJsonNode, Definition, VmBoundNodeInput, VmNodeArguments, Inputs, Parameters, VmNodeCallBinding
+### Community 39 - "InputFieldAttribute"
+Cohesion: 0.18
+Nodes (10): VariadicInputAttribute, AcceptedTypes, Description, Name, Required, SkipAutoValidation, ValidationContext, Errors (+2 more)
 
 ### Community 40 - "Resolver.Core.csproj"
 Cohesion: 0.13
-Nodes (11): net10.0, Microsoft.NET.Sdk, net10.0, netstandard2.0, Microsoft.NET.Sdk, Darkelle.Resolver.Core ([$(Version)]), Microsoft.CodeAnalysis.Analyzers (3.3.4), Microsoft.CodeAnalysis.CSharp (4.8.0) (+3 more)
+Nodes (11): net10.0, Microsoft.NET.Sdk, netstandard2.0, Microsoft.NET.Sdk, Darkelle.Resolver.Core ([$(Version)]), Microsoft.CodeAnalysis.Analyzers (3.3.4), Microsoft.CodeAnalysis.CSharp (4.8.0), net10.0 (+3 more)
 
-### Community 41 - "Findings and resolution"
-Cohesion: 0.18
-Nodes (10): D1 — Blocker: malformed entries could establish false resolution, D2 — Blocker: deduplication erased validation multiplicity, D3 — Major: execution-error deduplication lost the trace fallback path, D4 — Blocker: asymmetric runtime metadata duplicated one fault, EGM diagnostic comparison review, Findings and resolution, Limits, Method and scope (+2 more)
-
-### Community 43 - "DynValue"
-Cohesion: 0.18
-Nodes (3): VmRuntimeFault, Code, Detail
+### Community 43 - "VmNodeSyntax"
+Cohesion: 0.15
+Nodes (13): VmNodeSyntax, AllowDirectInputs, AllowParametersInInputContainer, AllowUnknownFields, CanonicalParameterPlacement, FieldNamesCaseSensitive, InputContainer, InputOrder (+5 more)
 
 ### Community 44 - "comparison.js"
 Cohesion: 0.31
 Nodes (6): compare(), coverage(), diagnosticChanges(), equal(), index(), parameters()
 
-### Community 45 - "Initializer.Initialize"
-Cohesion: 0.24
-Nodes (4): GodotPrintSystem, IPrintSystem, PrintManager, Current
-
-### Community 46 - "Corrections de l’audit et vérification EGM"
-Cohesion: 0.33
-Nodes (6): Améliorations différées, Corrections, Corrections de l’audit et vérification EGM, Revue indépendante après corrections, Résultat, Validations exécutées
+### Community 46 - "VM"
+Cohesion: 0.14
+Nodes (3): Stack, VM, Host
 
 ### Community 47 - "VmNodeKind"
 Cohesion: 0.12
 Nodes (16): VmNodeKind, And, Array, Call, Callback, Constant, CustomCompiler, GetLocal (+8 more)
 
-### Community 48 - "VmExplanationObject"
-Cohesion: 0.13
-Nodes (13): Explanation, VmExplanationObject, FormatVersion, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+5 more)
+### Community 48 - "VmExecutionResultObject"
+Cohesion: 0.16
+Nodes (4): VmExecutionResultObject, Explanation, Success, Value
 
-### Community 49 - "VmEngine"
-Cohesion: 0.29
-Nodes (6): VmCompilationResult, Error, Script, Success, VmEngine, Nodes
+### Community 49 - "VmError"
+Cohesion: 0.16
+Nodes (11): VmError, Code, Kind, Message, Source, IVmLogger, NullVmLogger, Instance (+3 more)
 
 ### Community 50 - "comparison.test.cjs"
 Cohesion: 0.31
@@ -346,57 +339,65 @@ Nodes (6): Metadata, VmSourceOriginObject, ByteColumn, File, Line, Path
 Cohesion: 0.29
 Nodes (6): Alternatives and limits, Analysis and error handling, Changed files, Purpose and contract, Static fragment validation, Verification
 
-### Community 53 - "VmNodeParameterDefinitionObject"
-Cohesion: 0.12
-Nodes (13): VmLiteralTypeDefinitionObject, Components, Description, Tag, VmNodeParameterDefinitionObject, AcceptedTypes, DefaultValueJson, Description (+5 more)
+### Community 53 - "Audit du dépôt Resolver"
+Cohesion: 0.14
+Nodes (14): A2 — P2 — Le README étend trop la portée des limites de taille, A3 — P2 — Les capacités accordées aux objets Godot doivent être explicites, A4 — P2 avant publication publique — Licence et métadonnées à décider, A5 — P3 — La procédure de montée de version oublie le workflow, A6 — P3 — La vérification locale d’un paquet peut réutiliser une ancienne version, Audit du dépôt Resolver, Avis général, Constats à traiter (+6 more)
 
-### Community 54 - "VmExecutionResultObject"
-Cohesion: 0.10
-Nodes (9): VmExecutionResult, Error, Explanation, Success, Value, ValueSnapshot, VmExecutionResultObject, Success (+1 more)
+### Community 55 - "files.test.cjs"
+Cohesion: 0.13
+Nodes (11): createFileService(), atomicWrite(), openPath(), read(), scan(), assert, fixture(), fs (+3 more)
 
-### Community 55 - "Findings and resolution"
-Cohesion: 0.18
-Nodes (10): A1 — Major: standalone Before snapshots lost attached originals, A2 — Major: collection previews silently hid differing recorded values, A3 — Nit: source heading did not identify the selected side, C1 — Major: static parameter truncation and types were lost, D1 — Nit: serializing the baseline changed floating negative zero, EGM review of Before / After comparison, Executed checks, Findings and resolution (+2 more)
+### Community 56 - "IVmHostObjects"
+Cohesion: 0.17
+Nodes (3): IVmHostObjects, UnavailableHostObjects, FakeHost
 
 ### Community 57 - "DynValue"
-Cohesion: 0.14
-Nodes (7): DynValue, IsArray, IsDict, IsNull, RefValue, Type, UnaryOperator
+Cohesion: 0.11
+Nodes (9): DynValue, IsArray, IsDict, IsNull, RefValue, Type, NegateOperator, UnaryOperator (+1 more)
 
-### Community 58 - "VmBytecodeInstructionObject"
-Cohesion: 0.16
-Nodes (10): VmBytecodeInstructionContext, Inputs, InstructionIndex, Opcode, Operands, VmBytecodeInstructionObject, InstructionIndex, Opcode (+2 more)
-
-### Community 59 - "IReadOnlyList"
-Cohesion: 0.15
-Nodes (13): VmNodeSyntax, AllowDirectInputs, AllowParametersInInputContainer, AllowUnknownFields, CanonicalParameterPlacement, FieldNamesCaseSensitive, InputContainer, InputOrder (+5 more)
+### Community 58 - "VmErrorObject.Wrap"
+Cohesion: 0.08
+Nodes (26): VmBytecodeInstructionObject, InstructionIndex, Opcode, Operands, VmCompilationErrorObject, Error, VmDivisionByZeroErrorObject, VmExecutionErrorObject (+18 more)
 
 ### Community 60 - "RuleNode"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (3): RuleNode, JsonPath, NodeId
 
 ### Community 61 - "VmBuiltinNodes"
-Cohesion: 0.20
-Nodes (3): ChildExpression, VmBuiltinNodes, LiteralTypes
+Cohesion: 0.12
+Nodes (13): ChildExpression, VmBuiltinNodes, LiteralTypes, VmNodeInputDefinition, AcceptedTypes, DefaultValue, Description, HasDefault (+5 more)
 
-### Community 63 - "Compilation.Expression"
-Cohesion: 0.16
-Nodes (8): Program, Constants, Count, NodeBindings, Nodes, OpcodeList, Sources, this[]
+### Community 62 - "Type"
+Cohesion: 0.25
+Nodes (3): ExposedMethodRegistry, PackageProbe, EngineType
 
-### Community 65 - "VmCompilationMetadata"
-Cohesion: 0.18
-Nodes (11): VmContextSchema, ResultTypes, Variables, VmPreparationResult, CompilationError, ContextSchema, Metadata, Script (+3 more)
+### Community 63 - "VmNodeArguments"
+Cohesion: 0.24
+Nodes (3): VmNodeArguments, Inputs, Parameters
 
-### Community 66 - "VariadicInputAttribute"
-Cohesion: 0.17
-Nodes (10): VariadicInputAttribute, AcceptedTypes, Description, Name, Required, SkipAutoValidation, ValidationContext, Errors (+2 more)
+### Community 64 - "ConsoleLogSystem"
+Cohesion: 0.08
+Nodes (11): VMException, Initializer, GodotLogSystem, GodotPrintSystem, ILogSystem, IPrintSystem, ConsoleLogSystem, LogManager (+3 more)
+
+### Community 65 - "VmNodeOutputDefinition"
+Cohesion: 0.22
+Nodes (8): VmNodeOutputDefinition, Description, Inference, Types, VmNodeOutputDefinitionObject, Description, Inference, Types
+
+### Community 66 - "ScriptColor"
+Cohesion: 0.06
+Nodes (8): ValueUnion, VmValueCastException, ActualType, ExpectedType, ScriptColor, ScriptVector2I, ScriptVector3I, GodotScriptConversions
 
 ### Community 67 - "compilerOptions"
 Cohesion: 0.12
-Nodes (15): angularCompilerOptions, strictInjectionParameters, strictTemplates, compilerOptions, esModuleInterop, experimentalDecorators, lib, module (+7 more)
+Nodes (16): angularCompilerOptions, strictInjectionParameters, strictTemplates, compilerOptions, esModuleInterop, experimentalDecorators, lib, module (+8 more)
 
 ### Community 68 - "VmNodeParameterDefinition"
-Cohesion: 0.17
+Cohesion: 0.22
 Nodes (9): VmNodeParameterDefinition, AcceptedTypes, DefaultValue, Description, EnumValues, HasDefault, MinLength, Name (+1 more)
+
+### Community 69 - "VmNodeCatalog"
+Cohesion: 0.14
+Nodes (12): VmLiteralTypeDefinition, Components, Description, Tag, VmNodeCatalog, FormatVersion, LiteralTypes, Nodes (+4 more)
 
 ### Community 70 - "Resolver.Godot.Smoke.csproj"
 Cohesion: 0.50
@@ -406,177 +407,161 @@ Nodes (3): Darkelle.Resolver.Godot ([$(Version)]), net10.0, Godot.NET.Sdk/4.7.2
 Cohesion: 0.20
 Nodes (8): files, fs, http, path, port, root, server, types
 
-### Community 74 - "VmNodeCatalogObject"
-Cohesion: 0.22
-Nodes (6): VmNodeCatalogObject, FormatVersion, LiteralTypes, RegistryHash, RegistryVersion, ValueTypes
+### Community 74 - "StaticFieldAttribute"
+Cohesion: 0.25
+Nodes (7): StaticFieldAttribute, AllowedValues, DefaultValue, Description, Name, Required, SkipAutoValidation
 
-### Community 75 - "model.d.ts"
-Cohesion: 0.10
-Nodes (6): DiagnosticError, Inspection, SourceIndex, SourceLocation, SourcePresenter, SourceView
+### Community 75 - "app.component.ts"
+Cohesion: 0.15
+Nodes (7): DiagnosticError, Inspection, SourceIndex, SourceLocation, ValueSnapshot, SourcePresenter, SourceView
 
-### Community 76 - "VmError"
-Cohesion: 0.17
-Nodes (10): VmError, Code, Kind, Message, Source, VmJsonObject, IVmLogger, NullVmLogger (+2 more)
+### Community 76 - "VmExecutionResult"
+Cohesion: 0.25
+Nodes (6): VmExecutionResult, Error, Explanation, Success, Value, ValueSnapshot
 
 ### Community 77 - "VmCompilationError"
-Cohesion: 0.32
-Nodes (5): VmCompilationError, Kind, VmCompileFault, Error, VmJsonSyntaxError
+Cohesion: 0.10
+Nodes (19): LocatedJson, File, Root, VmFragmentValidator, DiagnosticLimit, VmJsonSyntax, VmCompilationError, Kind (+11 more)
 
-### Community 78 - "Operators"
-Cohesion: 0.11
-Nodes (9): GreaterOrEqualOperator, GreaterThanOperator, LessOrEqualOperator, LessThanOperator, DivisionOperator, MultiplicationOperator, SubtractionOperator, OperatorBase (+1 more)
+### Community 78 - "EGM review: tabbed workspace, node editor and native files"
+Cohesion: 0.33
+Nodes (5): EGM review: tabbed workspace, node editor and native files, Existing work and archives, Review rounds, Scope and method, Verification
 
-### Community 79 - "VmNodeOutputDefinition"
-Cohesion: 0.22
-Nodes (8): VmNodeOutputDefinition, Description, Inference, Types, VmNodeOutputDefinitionObject, Description, Inference, Types
+### Community 79 - "VmNodeInputDefinitionObject"
+Cohesion: 0.20
+Nodes (10): VmNodeInputDefinitionObject, AcceptedTypes, DefaultValueJson, Description, HasDefault, MinItems, Name, NullAsEmpty (+2 more)
 
 ### Community 80 - "build"
 Cohesion: 0.14
 Nodes (14): build, appId, asar, directories, electronDist, files, portable, productName (+6 more)
 
-### Community 81 - "RuleNodeProcessor.ProcessJson"
-Cohesion: 0.24
-Nodes (4): RuleParseException, RuleNodeFactory, VmCompilationException, Error
+### Community 82 - "VmNodeCatalogObject"
+Cohesion: 0.20
+Nodes (6): VmNodeCatalogObject, FormatVersion, LiteralTypes, RegistryHash, RegistryVersion, ValueTypes
 
 ### Community 83 - "InputFieldAttribute"
-Cohesion: 0.14
-Nodes (9): ExposedToVM, OpcodeAttribute, Id, InputFieldAttribute, AcceptedTypes, Description, Name, Required (+1 more)
+Cohesion: 0.11
+Nodes (13): ExposedToVM, OpcodeAttribute, Id, InputFieldAttribute, AcceptedTypes, Description, Name, Required (+5 more)
 
-### Community 84 - "VmErrorObject.Wrap"
-Cohesion: 0.17
-Nodes (14): Error, VmDivisionByZeroErrorObject, VmExecutionErrorObject, Error, VmHostCallErrorObject, Method, CompilationError, Error (+6 more)
+### Community 84 - "Findings and resolution"
+Cohesion: 0.20
+Nodes (10): desktop-1-1: Save as could create files that the editor could not reopen, editor-1-1: Rejected JSON input could remain visible while Save wrote old text, editor-3-1: Duplicate keys could redirect a visual edit into shadowed JSON, editor-4-1: Variadic inputs bypassed the bounded node outline, Findings and resolution, workspace-1-1: Unknown project events disappeared with direct-field type tags, workspace-2-1: Builtin type names in mod metadata hid event expressions, workspace-3-1: Event-looking metadata exposed opaque expressions and literals (+2 more)
 
-### Community 86 - "EGM review: static fragment validation"
-Cohesion: 0.33
-Nodes (5): EGM review: static fragment validation, Executed verification, Findings and resolution, Remaining limits, Round status
-
-### Community 87 - "Event inspection: completion and EGM validation"
-Cohesion: 0.18
-Nodes (9): docs/EVENT_INSPECTION.md, EGM implementation drift report, README.md — Préparer un événement et inspecter son calcul, Angular and desktop completion verification, Event inspection: completion and EGM validation, Executed verification, Findings and repairs, Review execution (+1 more)
-
-### Community 88 - "ScriptVector2"
-Cohesion: 0.09
-Nodes (4): ValueUnion, ScriptVector2, ScriptVector2I, GodotScriptConversions
-
-### Community 90 - "VmPreparationResultObject"
-Cohesion: 0.18
-Nodes (7): GodotJsonFragment, VmContextSchemaObject, ResultTypes, Variables, VmPreparationResultObject, Success, Validation
-
-### Community 91 - "VmJsonObject"
-Cohesion: 0.14
-Nodes (12): VmLiteralTypeDefinition, Components, Description, Tag, VmNodeCatalog, FormatVersion, LiteralTypes, Nodes (+4 more)
-
-### Community 93 - "VM.Execute"
-Cohesion: 0.12
-Nodes (5): VmNodeTypes, Stack, VmValueCastException, ActualType, ExpectedType
-
-### Community 94 - "ExecutionOpcodes.cs"
-Cohesion: 0.19
-Nodes (11): AssertBoolOpcode, AssertNodeInputOpcode, CallFunctionOpcode, EnterNodeOpcode, ExitNodeOpcode, InvokeNodeOpcode, LoadLocalOpcode, LoadVariableOpcode (+3 more)
-
-### Community 95 - "build.test.cjs"
-Cohesion: 0.14
-Nodes (9): assert, fs, html, path, root, test, assert, examples (+1 more)
-
-### Community 96 - "VmNodeRegistry"
-Cohesion: 0.14
-Nodes (5): VmNodeRegistration, VmNodeRegistry, VmNodeRegistrySnapshot, AddPercentNode, Definition
-
-### Community 97 - "Selection"
+### Community 86 - "Selection"
 Cohesion: 0.24
 Nodes (5): Comparison, ComparisonRow, DiagnosticComparison, DiagnosticComparisonRow, Selection
 
+### Community 87 - "EGM implementation drift report"
+Cohesion: 0.50
+Nodes (3): docs/EVENT_INSPECTION.md, EGM implementation drift report, README.md — Préparer un événement et inspecter son calcul
+
+### Community 89 - "system_text_json"
+Cohesion: 0.09
+Nodes (3): net10.0, Godot.NET.Sdk/4.7.2, LegacySmokeNode
+
+### Community 90 - "VmPreparationResultObject"
+Cohesion: 0.14
+Nodes (11): GodotJsonFragment, VmContextSchemaObject, ResultTypes, Variables, VmPreparationResultObject, Success, Validation, VmValidationResultObject (+3 more)
+
+### Community 91 - "Compilation.Expression"
+Cohesion: 0.07
+Nodes (21): VmBoundNodeInput, VmNodeCallBinding, Program, Constants, Count, NodeBindings, Nodes, OpcodeList (+13 more)
+
+### Community 92 - "VmExecutionOptions"
+Cohesion: 0.29
+Nodes (7): VmExecutionOptions, Explain, MaxAllocatedValues, MaxCollectionItems, MaxInstructions, MaxStringLength, MaxTraceSteps
+
+### Community 94 - "Corrections de l’audit et vérification EGM"
+Cohesion: 0.33
+Nodes (6): Améliorations différées, Corrections, Corrections de l’audit et vérification EGM, Revue indépendante après corrections, Résultat, Validations exécutées
+
+### Community 95 - "build.test.cjs"
+Cohesion: 0.12
+Nodes (11): assert, fs, html, path, root, test, assert, examples (+3 more)
+
+### Community 96 - "VmBytecodeInstructionContext"
+Cohesion: 0.33
+Nodes (5): VmBytecodeInstructionContext, Inputs, InstructionIndex, Opcode, Operands
+
 ### Community 98 - "VmCompilationMetadata"
-Cohesion: 0.15
-Nodes (12): VmCompilationMetadata, EffectiveId, RootPath, ScriptId, SourceFile, SourceMap, Tags, VmValidationResult (+4 more)
+Cohesion: 0.09
+Nodes (20): VmContextSchema, ResultTypes, Variables, VmValidationResult, Diagnostics, InferredTypes, Success, Truncated (+12 more)
 
-### Community 100 - "VmEngineNode"
-Cohesion: 0.17
-Nodes (4): VmEngineNode, CoreEngine, GodotVmLogger, LogErrors
+### Community 100 - "Findings and resolution"
+Cohesion: 0.18
+Nodes (10): A1 — Major: standalone Before snapshots lost attached originals, A2 — Major: collection previews silently hid differing recorded values, A3 — Nit: source heading did not identify the selected side, C1 — Major: static parameter truncation and types were lost, D1 — Nit: serializing the baseline changed floating negative zero, EGM review of Before / After comparison, Executed checks, Findings and resolution (+2 more)
 
-### Community 101 - "ILogSystem"
-Cohesion: 0.27
-Nodes (4): ILogSystem, ConsoleLogSystem, LogManager, Current
+### Community 101 - "Findings and resolution"
+Cohesion: 0.18
+Nodes (10): D1 — Blocker: malformed entries could establish false resolution, D2 — Blocker: deduplication erased validation multiplicity, D3 — Major: execution-error deduplication lost the trace fallback path, D4 — Blocker: asymmetric runtime metadata duplicated one fault, EGM diagnostic comparison review, Findings and resolution, Limits, Method and scope (+2 more)
 
 ### Community 102 - "scripts"
 Cohesion: 0.33
 Nodes (6): scripts, build, dev, package:win, start, test
 
-### Community 104 - "value"
-Cohesion: 1.00
-Nodes (3): locatedSource(), string(), value()
+### Community 103 - "Event inspection: completion and EGM validation"
+Cohesion: 0.33
+Nodes (6): Angular and desktop completion verification, Event inspection: completion and EGM validation, Executed verification, Findings and repairs, Review execution, Verification limits
 
-### Community 105 - "VmValidationResultObject"
-Cohesion: 0.20
-Nodes (5): VMException, VmValidationResultObject, InferredTypes, Success, Truncated
+### Community 104 - "EGM review: static fragment validation"
+Cohesion: 0.33
+Nodes (5): EGM review: static fragment validation, Executed verification, Findings and resolution, Remaining limits, Round status
+
+### Community 105 - "files.cjs"
+Cohesion: 0.29
+Nodes (4): ignored, path, { randomUUID, createHash }, systemFs
 
 ### Community 106 - "Event preparation and local inspection"
 Cohesion: 0.25
 Nodes (7): Alternatives, Angular application and desktop launch, Core contract, Event preparation and local inspection, Files and validation, Inspection document, version 1, User workflow
 
-### Community 108 - "Frame"
-Cohesion: 0.25
-Nodes (5): Frame, Info, StackBase, Trace, Values
+### Community 109 - "value"
+Cohesion: 1.00
+Nodes (3): locatedSource(), string(), value()
 
-### Community 111 - "VmJsonInstructionContext"
-Cohesion: 0.20
-Nodes (8): VmJsonInstructionContext, Inputs, Operation, Path, JsonInstruction, VmJsonInstructionObject, Operation, Path
+### Community 110 - "VmValueSnapshot"
+Cohesion: 0.17
+Nodes (9): VmValueSnapshot, Truncated, Type, Value, Frame, Info, StackBase, Trace (+1 more)
+
+### Community 111 - "VmJsonObject"
+Cohesion: 0.18
+Nodes (8): VmJsonInstructionContext, Inputs, Operation, Path, VmJsonObject, VmNodeRegistrationResult, Error, Success
 
 ### Community 112 - "Resolver Inspector"
-Cohesion: 0.29
-Nodes (6): Compare two inspections, Develop and build, Diagnostic matching and limits, Fixtures and checks, Resolver Inspector, Run as a Windows application
+Cohesion: 0.22
+Nodes (8): Compare two inspections, Develop and build, Diagnostic matching and limits, First-visit guided tour, Fixtures and checks, Resolver Inspector, Run as a Windows application, Tabbed workspace and authoring
 
-### Community 113 - "RefCounted"
-Cohesion: 0.14
-Nodes (8): VmNodeRegistrationResult, Error, Success, VmNodeRegistrationResultObject, Error, Success, PackageProbe, EngineType
+### Community 113 - "Architecture et contribution"
+Cohesion: 0.33
+Nodes (6): Architecture : ce qui fonctionne bien, Architecture et contribution, Frontières, Où intervenir, Valider une modification, RuleNodeProcessor
 
-### Community 117 - "VmSourceLocation"
-Cohesion: 0.25
-Nodes (6): VmSourceLocation, ByteColumn, File, HasPosition, Line, Path
+### Community 115 - "editor.component.ts"
+Cohesion: 0.17
+Nodes (4): FileBridge, NativeFile, ProjectFile, Window
 
-### Community 119 - "EGM local variable review"
-Cohesion: 0.25
-Nodes (7): EGM local variable review, Findings and resolution, JSON and validation check, Limits, Method and target, Runtime check, Verification
-
-### Community 120 - "StaticFieldAttribute"
-Cohesion: 0.25
-Nodes (7): StaticFieldAttribute, AllowedValues, DefaultValue, Description, Name, Required, SkipAutoValidation
-
-### Community 121 - "Constats à traiter"
-Cohesion: 0.29
-Nodes (7): A1 — P1 — Plusieurs méthodes Godot autorisées par défaut sont inutilisables, A2 — P2 — Le README étend trop la portée des limites de taille, A3 — P2 — Les capacités accordées aux objets Godot doivent être explicites, A4 — P2 avant publication publique — Licence et métadonnées à décider, A5 — P3 — La procédure de montée de version oublie le workflow, A6 — P3 — La vérification locale d’un paquet peut réutiliser une ancienne version, Constats à traiter
-
-### Community 122 - "VmExecutionOptions"
-Cohesion: 0.29
-Nodes (7): VmExecutionOptions, Explain, MaxAllocatedValues, MaxCollectionItems, MaxInstructions, MaxStringLength, MaxTraceSteps
-
-### Community 123 - "VmErrorObject"
-Cohesion: 0.40
-Nodes (4): VmErrorObject, Code, Kind, Message
-
-### Community 125 - "VmCompilationErrorObject"
+### Community 119 - "electron"
 Cohesion: 0.50
-Nodes (4): VmCompilationErrorObject, VmJsonSyntaxErrorObject, VmMissingFieldErrorObject, Field
+Nodes (3): electron, { contextBridge, ipcRenderer }, electron@45.5.0
 
 ## Knowledge Gaps
 - **459 isolated node(s):** `ByteColumn`, `File`, `HasPosition`, `Line`, `Path` (+454 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 829 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 900 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `VMRuntime` connect `VMRuntime` to `system_collections_generic`, `OpcodeId`, `Program`, `ValueType`, `VMRuntime`, `VmJsonSyntax.Literal`, `VmNodeCompilationContext`, `IReadOnlyDictionary`, `UnavailableHostObjects`, `DynValue`, `Type`, `Operators`, `InputFieldAttribute`, `ScriptVector2`, `VmJsonObject`, `ExecutionOpcodes.cs`, `LocalVariableTests.Register`, `RefCounted`, `Initializer.Initialize`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+- **Why does `VM` connect `VM` to `VmRuntimeFault`, `VmCompilationMetadata`, `Program`, `VmExplanation`, `VmJsonObject`, `IOpcode.Execute`, `LocalVariableTests.Register`, `Compilation.Expression`, `VmValueSnapshot`, `VmEngineNode`, `VmExecutionOptions`, `GodotHostObjects.cs`, `CompiledScript`, `IVmHostObjects`, `DynValue`, `IReadOnlyList`, `IOpcode`, `VmNodeArguments`?**
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `VM` (e.g. with `VmEngine.Execute()` and `LocalVariableTests.Register()`) actually correct?**
   _`VM` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `ByteColumn`, `File`, `HasPosition` to the rest of the system?**
   _459 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `VmSourceLocationObject` be split into smaller, more focused modules?**
+  _Cohesion score 0.13970588235294118 - nodes in this community are weakly interconnected._
+- **Why does `VMRuntime` connect `VMRuntime` to `VmNodeCompilationContext`, `ScriptColor`, `OpcodeId`, `system_collections_generic`, `VmNodeCatalog`, `Operators`, `ConversionTable.ConversionTable`, `VmJsonObject`, `GodotHostObjects.cs`, `InputFieldAttribute`, `VmNodeDefinition`, `VMRuntime.Logging`, `IVmHostObjects`, `system_text_json`, `IOpcode`, `VmBuiltinNodes`, `Type`, `DynValue`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Should `OpcodeId` be split into smaller, more focused modules?**
   _Cohesion score 0.038461538461538464 - nodes in this community are weakly interconnected._
-- **Why does `DynValue` connect `DynValue` to `ScriptVector3I`, `ValueType`, `VM`, `VmJsonSyntax.Literal`, `VmNodeCompilationContext`, `DynValueConverter.ToVariant`, `IReadOnlyDictionary`, `ValidationTests.Register`, `DynValue`, `VmEngine`, `VmExecutionResultObject`, `UnavailableHostObjects`, `Operators`, `ScriptVector2`, `VM.Execute`, `VmNodeRegistry`, `VmEngineNode`, `IReadOnlyList`, `GodotHostObjects`, `ScriptColor`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Should `Program` be split into smaller, more focused modules?**
-  _Cohesion score 0.08163265306122448 - nodes in this community are weakly interconnected._
-- **Why does `VM` connect `VM` to `VmNodeRegistry`, `VmJsonObject`, `ValidationTests.Register`, `DynValue`, `Frame`, `LocalVariableTests.Register`, `IReadOnlyList`, `VmExecutionResultObject`, `VMRuntime`, `CompiledScript`, `VM.Execute`, `ExecutionOpcodes.cs`, `Compilation.Expression`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `DynValue` connect `DynValue` to `VmRuntimeFault`, `VmNodeCompilationContext`, `VmCompilationMetadata`, `ScriptColor`, `ScriptVector3`, `Operators`, `GodotHostObjects`, `IReadOnlyList`, `ConversionTable.ConversionTable`, `DynValueConverter.ToVariant`, `VmExecutionResult`, `VmCompilationError`, `VM`, `VmNodeDefinition`, `IVmHostObjects`, `Compilation.Expression`, `IOpcode`, `VmNodeArguments`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._

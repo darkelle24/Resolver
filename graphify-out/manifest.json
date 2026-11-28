@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795651001.6782248,
-    "seen": 1795714722.4432125,
-    "ast_hash": "9c9200425215c39e62e5f02c4a881233",
+    "mtime": 1795873368.6711729,
+    "seen": 1795873393.704715,
+    "ast_hash": "0e76e6d11cfefee81f499c5f2bd30e07",
     "semantic_hash": ""
   },
   "AUDIT_REPO.md": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795872290.1591632,
-    "seen": 1795872702.0670452,
-    "ast_hash": "7914815bffc4e75a443a7e41643784a9",
+    "mtime": 1795873369.0244906,
+    "seen": 1795873393.704715,
+    "ast_hash": "6e5bfad23fd75243b4215222bf74f0fc",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -959,12 +959,6 @@
     "ast_hash": "5c0c4c2c292b4a2be506b63a42399640",
     "semantic_hash": ""
   },
-  "goldfish_review_report.md": {
-    "mtime": 1795826946.0800097,
-    "seen": 1795826950.5288253,
-    "ast_hash": "7bdd237763f2569eefe1e85718528b7b",
-    "semantic_hash": ""
-  },
   "src/central/compiler/VmPreparationResult.cs": {
     "mtime": 1795828486.1227317,
     "seen": 1795828514.2932005,
@@ -1014,15 +1008,15 @@
     "semantic_hash": ""
   },
   "tools/trace-viewer/angular.json": {
-    "mtime": 1795853813.371744,
-    "seen": 1795854913.804036,
-    "ast_hash": "8a2c0d3b865289b51a75de74585d60ac",
+    "mtime": 1795882596.9136407,
+    "seen": 1795883478.974887,
+    "ast_hash": "5cb83d4f6ec56f41f6289fcabfba0cb4",
     "semantic_hash": ""
   },
   "tools/trace-viewer/desktop/main.cjs": {
-    "mtime": 1795851372.6208036,
-    "seen": 1795851511.763137,
-    "ast_hash": "79d4ede040a20678e29377c10245df05",
+    "mtime": 1795883797.785864,
+    "seen": 1795883958.2581098,
+    "ast_hash": "7e6814b1acabecf3f6d4a0562e47db3e",
     "semantic_hash": ""
   },
   "tools/trace-viewer/desktop/main.test.cjs": {
@@ -1050,15 +1044,15 @@
     "semantic_hash": ""
   },
   "tools/trace-viewer/package.json": {
-    "mtime": 1795853813.0378294,
-    "seen": 1795854913.804036,
-    "ast_hash": "b0f482ccfb924695a9358bd1360b90e7",
+    "mtime": 1795883886.3831186,
+    "seen": 1795883958.2581098,
+    "ast_hash": "73d5498df10691f0419ff53db06d3532",
     "semantic_hash": ""
   },
   "tools/trace-viewer/src/app/app.component.ts": {
-    "mtime": 1795862642.0606885,
-    "seen": 1795863370.9015493,
-    "ast_hash": "6c10a0a03b30595aa889edd81d6e6600",
+    "mtime": 1795883798.1523862,
+    "seen": 1795883958.2581098,
+    "ast_hash": "c29c663600ee86040ab37e8e0133e522",
     "semantic_hash": ""
   },
   "tools/trace-viewer/src/app/inspection.types.ts": {
@@ -1080,9 +1074,9 @@
     "semantic_hash": ""
   },
   "tools/trace-viewer/tsconfig.json": {
-    "mtime": 1795830244.7689517,
-    "seen": 1795851212.564569,
-    "ast_hash": "7b8621a1fa03871f0d5e0e625fb45380",
+    "mtime": 1795882596.5655992,
+    "seen": 1795883478.974887,
+    "ast_hash": "0a8e77c34f233bfea73b329511caa9ad",
     "semantic_hash": ""
   },
   "2026-11-28_DRIFT_REPORT.md": {
@@ -1091,22 +1085,16 @@
     "ast_hash": "d80b128744d4ee17a6f66193afa4bf9f",
     "semantic_hash": ""
   },
-  "EGM_EVENT_INSPECTION_REVIEW.md": {
-    "mtime": 1795852502.1335335,
-    "seen": 1795852505.1835635,
-    "ast_hash": "b902e1d27e4386d83c1c4cbefe469775",
-    "semantic_hash": ""
-  },
   "tools/trace-viewer/README.md": {
-    "mtime": 1795871134.1945207,
-    "seen": 1795871304.640196,
-    "ast_hash": "7002c8252e8fdc02eb7b3b5fdf6c6e36",
+    "mtime": 1795890538.5373766,
+    "seen": 1795890613.4278266,
+    "ast_hash": "37a75dffe4ef82cf9183eedbf16444c5",
     "semantic_hash": ""
   },
   "tools/trace-viewer/src/app/app.component.html": {
-    "mtime": 1795862642.4130976,
-    "seen": 1795863370.9015493,
-    "ast_hash": "7cc537cbe377256a1123522b7df8a53a",
+    "mtime": 1795883798.866315,
+    "seen": 1795883958.2581098,
+    "ast_hash": "8a79dc7394a93cfb0b08b422418680b7",
     "semantic_hash": ""
   },
   "tools/trace-viewer/src/index.html": {
@@ -1139,28 +1127,106 @@
     "ast_hash": "c2d25da989e0c629d9b67a64b09c8efa",
     "semantic_hash": ""
   },
-  "EGM_COMPARISON_REVIEW.md": {
-    "mtime": 1795861976.8603032,
-    "seen": 1795861985.5724666,
-    "ast_hash": "8a5ea7e8bc8862953bf7d26c7a2489df",
-    "semantic_hash": ""
-  },
-  "EGM_DIAGNOSTIC_REVIEW.md": {
-    "mtime": 1795871341.7449932,
-    "seen": 1795872702.0670452,
-    "ast_hash": "385fa19a9ee8918507f203de786e0ff0",
-    "semantic_hash": ""
-  },
   "tests/LocalVariableTests.cs": {
     "mtime": 1795872677.252237,
     "seen": 1795872702.0670452,
     "ast_hash": "d236d658303f5d7ffd6b0bdc07b62ba3",
     "semantic_hash": ""
   },
-  "EGM_LOCAL_VARIABLE_REVIEW.md": {
+  "docs/reviews/EGM_COMPARISON_REVIEW.md": {
+    "mtime": 1795861976.8603032,
+    "seen": 1795873393.704715,
+    "ast_hash": "8a5ea7e8bc8862953bf7d26c7a2489df",
+    "semantic_hash": ""
+  },
+  "docs/reviews/EGM_DIAGNOSTIC_REVIEW.md": {
+    "mtime": 1795871341.7449932,
+    "seen": 1795873393.704715,
+    "ast_hash": "385fa19a9ee8918507f203de786e0ff0",
+    "semantic_hash": ""
+  },
+  "docs/reviews/EGM_EVENT_INSPECTION_REVIEW.md": {
+    "mtime": 1795852502.1335335,
+    "seen": 1795873393.704715,
+    "ast_hash": "b902e1d27e4386d83c1c4cbefe469775",
+    "semantic_hash": ""
+  },
+  "docs/reviews/EGM_LOCAL_VARIABLE_REVIEW.md": {
     "mtime": 1795872910.8311071,
-    "seen": 1795872913.6314526,
+    "seen": 1795873393.704715,
     "ast_hash": "3bbfd14574dd0e06299724acd1cbbdd9",
+    "semantic_hash": ""
+  },
+  "docs/reviews/EGM_STATIC_VALIDATION_REVIEW.md": {
+    "mtime": 1795826946.0800097,
+    "seen": 1795873393.704715,
+    "ast_hash": "7bdd237763f2569eefe1e85718528b7b",
+    "semantic_hash": ""
+  },
+  "docs/reviews/README.md": {
+    "mtime": 1795885040.1505382,
+    "seen": 1795885045.264548,
+    "ast_hash": "e34c15b5fe66e7abf53130656aae66a1",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/desktop/files.cjs": {
+    "mtime": 1795884446.9171712,
+    "seen": 1795884476.2967749,
+    "ast_hash": "b73e3f0d3f5106347e37ec3551f2423f",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/desktop/files.test.cjs": {
+    "mtime": 1795884448.306042,
+    "seen": 1795884476.2967749,
+    "ast_hash": "4279162c291228ab5e4e0094e77065ec",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/desktop/preload.cjs": {
+    "mtime": 1795882595.496988,
+    "seen": 1795883478.974887,
+    "ast_hash": "d47e184c93630a0e4ac03e15e5d1c609",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/src/app/editor.component.ts": {
+    "mtime": 1795890784.888345,
+    "seen": 1795890868.9388347,
+    "ast_hash": "a319486338c01aec3fd80bc373b3c3ac",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/workspace.d.ts": {
+    "mtime": 1795890515.4436965,
+    "seen": 1795890613.4278266,
+    "ast_hash": "1d0a423acc219a5ed57f0af0d1e6e66d",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/workspace.js": {
+    "mtime": 1795890515.4436965,
+    "seen": 1795890613.4278266,
+    "ast_hash": "7b896a3c0ac332b8323de694ef4d47ef",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/workspace.test.cjs": {
+    "mtime": 1795890538.5373766,
+    "seen": 1795890613.4278266,
+    "ast_hash": "2cb0bf238c2b569f559eb17181304e3e",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/src/app/editor.component.html": {
+    "mtime": 1795890784.8893461,
+    "seen": 1795890868.9388347,
+    "ast_hash": "ab038248c79bbf7485767ad3a9edc86b",
+    "semantic_hash": ""
+  },
+  "tools/trace-viewer/editor.test.cjs": {
+    "mtime": 1795890784.8893461,
+    "seen": 1795890868.9388347,
+    "ast_hash": "ff1c2710488f1dbab1002c20a6ff5ac8",
+    "semantic_hash": ""
+  },
+  "docs/reviews/EGM_WORKSPACE_EDITOR_REVIEW.md": {
+    "mtime": 1795890840.4693608,
+    "seen": 1795890868.9388347,
+    "ast_hash": "8b576f48bbb7c1ddfedab823f4129f26",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {

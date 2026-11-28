@@ -1,20 +1,30 @@
 "use strict";
-const { app, BrowserWindow, Menu, session } = require("electron");
+const { app, BrowserWindow, Menu, session, dialog, ipcMain } = require("electron");
 const path = require("node:path");
 const { isLocalResource } = require("./policy.cjs");
+const { createFileService } = require('./files.cjs');
 const root = path.join(__dirname, "../dist/browser");
 let window;
+const files = createFileService(dialog, () => window);
+for (const action of ['open', 'project', 'projectFile', 'save', 'release']) ipcMain.handle('files:' + action, (event, request) => {
+  if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) throw new Error('File access is limited to the application window.');
+  return files[action](request);
+});
 
 function createWindow() {
   window = new BrowserWindow({
     title: "Resolver Inspector", width: 1440, height: 960, minWidth: 720, minHeight: 540,
     backgroundColor: "#101413", show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, preload: path.join(__dirname, 'preload.cjs') }
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", event => event.preventDefault());
+  window.webContents.on('will-prevent-unload', event => {
+    const choice = dialog.showMessageBoxSync(window, { type: 'warning', buttons: ['Keep editing', 'Discard changes'], defaultId: 0, cancelId: 0, title: 'Unsaved files', message: 'Close without saving your draft changes?' });
+    if (choice === 1) event.preventDefault();
+  });
   window.once("ready-to-show", () => window.show());
-  window.on("closed", () => { window = null; });
+  window.on("closed", () => { files.clear(); window = null; });
   void window.loadFile(path.join(root, "index.html"));
 }
 
@@ -27,7 +37,7 @@ else {
     session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
     session.defaultSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !isLocalResource(details.url, root) }));
-    session.defaultSession.on("will-download", (_event, item) => item.setSaveDialogOptions({ title: "Save inspection", defaultPath: "resolver-inspection.json" }));
+    session.defaultSession.on("will-download", (_event, item) => item.setSaveDialogOptions({ title: "Save JSON file", defaultPath: path.basename(item.getFilename()) }));
     createWindow();
     app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   });
