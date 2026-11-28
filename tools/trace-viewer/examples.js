@@ -85,7 +85,7 @@ globalThis.ResolverExamples = [
         },
         "metadata_hash": "ed7921b1173e0184774f43df9b9cb874a9d690d09fd87a055bc484872cf1f7a0",
         "registry_version": 0,
-        "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+        "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
         "nodes": [
           {
             "id": 0,
@@ -281,7 +281,7 @@ globalThis.ResolverExamples = [
           "metadata_hash": "ed7921b1173e0184774f43df9b9cb874a9d690d09fd87a055bc484872cf1f7a0",
           "is_fragment": true,
           "registry_version": 0,
-          "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+          "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
           "success": true,
           "truncated": false,
           "tree": {
@@ -508,7 +508,7 @@ globalThis.ResolverExamples = [
         },
         "metadata_hash": "f3a5b8fb2b4887eda08b7ff2c5b360616d8e4da780b1246b44e570eafbe66f66",
         "registry_version": 0,
-        "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+        "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
         "nodes": [
           {
             "id": 0,
@@ -748,7 +748,7 @@ globalThis.ResolverExamples = [
           "metadata_hash": "f3a5b8fb2b4887eda08b7ff2c5b360616d8e4da780b1246b44e570eafbe66f66",
           "is_fragment": true,
           "registry_version": 0,
-          "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+          "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
           "success": false,
           "truncated": false,
           "tree": {
@@ -946,7 +946,7 @@ globalThis.ResolverExamples = [
         },
         "metadata_hash": "a112a76787a382dde031986f1236c22af0e45c95cfd5d12a48505dd3c1e061c3",
         "registry_version": 0,
-        "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+        "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
         "nodes": [
           {
             "id": 0,
@@ -1203,7 +1203,7 @@ globalThis.ResolverExamples = [
           "metadata_hash": "a112a76787a382dde031986f1236c22af0e45c95cfd5d12a48505dd3c1e061c3",
           "is_fragment": true,
           "registry_version": 0,
-          "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+          "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
           "success": true,
           "truncated": false,
           "tree": {
@@ -1357,7 +1357,7 @@ globalThis.ResolverExamples = [
         },
         "metadata_hash": "a8c91fb16c2f60cc1e535d3d9c99690ca7d5ac8546acfd4ad8fa4e6f735fb7e2",
         "registry_version": 0,
-        "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+        "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
         "nodes": [
           {
             "id": 0,
@@ -1576,7 +1576,7 @@ globalThis.ResolverExamples = [
           "metadata_hash": "a8c91fb16c2f60cc1e535d3d9c99690ca7d5ac8546acfd4ad8fa4e6f735fb7e2",
           "is_fragment": true,
           "registry_version": 0,
-          "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+          "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
           "success": true,
           "truncated": false,
           "tree": {
@@ -1854,7 +1854,7 @@ globalThis.ResolverExamples = [
         },
         "metadata_hash": "fbf90ed7a1726929ea8cf7b9671387d941e004e025839309af38fdee044d52b6",
         "registry_version": 0,
-        "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+        "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
         "nodes": [
           {
             "id": 0,
@@ -2337,7 +2337,7 @@ globalThis.ResolverExamples = [
           "metadata_hash": "fbf90ed7a1726929ea8cf7b9671387d941e004e025839309af38fdee044d52b6",
           "is_fragment": true,
           "registry_version": 0,
-          "registry_hash": "eefe1ccecce04050d9a81c2b439b5f287924fa8cd08a9cb2d7e375c19f66e641",
+          "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
           "success": false,
           "truncated": true,
           "tree": {
