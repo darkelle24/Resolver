@@ -1,5 +1,7 @@
 # Event preparation and local inspection
 
+[Documentation index](README.md) · [Consumer diagnostics guide](DIAGNOSTICS.md)
+
 ## User workflow
 
 The game merges mod data and selects an event fragment. PrepareFragment validates
@@ -77,9 +79,11 @@ Its standalone component, signals and templates own the interface; model.js is
 the shared, tested format and source-mapping library. The production build is
 bundled with Electron as a portable Windows x64 executable. Users double-click
 it without installing Node or starting a server. Electron loads packaged files
-directly, with a sandboxed renderer, context isolation and no Node/preload bridge.
-It blocks network requests, unexpected file resources, navigation, new windows
-and permissions. File inputs and download/save dialogs provide explicit file access.
+directly, with a sandboxed renderer, context isolation and no Node access in the renderer.
+A narrow isolated preload bridge delegates user-selected project/file reads and native
+saves to the main process. It does not expose general filesystem access to the renderer.
+Network requests, unexpected resources, navigation, new windows and permissions remain
+blocked. Dialogs and explicit file selections provide file capabilities.
 
 The same Angular build supports a browser through a loopback HTTP server.
 Direct file:// opening of the web build is not the supported launch method.
@@ -155,10 +159,14 @@ observed diagnostic is Unchanged.
 
 Bare validation exports without event identity remain readable individually; use
 ExportInspectionJson for comparison. The viewer does not show a source-text diff. Usage and
-alignment limits are documented in tools/trace-viewer/README.md.
+alignment limits are documented in [the Inspector guide](../tools/trace-viewer/README.md).
 
-Validation remains advisory, as documented in STATIC_VALIDATION.md. The viewer is
-an inspector, not an editor, executor, native debugger or replacement for the merger.
+Validation remains advisory, as documented in [static validation](STATIC_VALIDATION.md). The application also includes a JSON/node editor for mod files and selected event
+expressions. Editing checks JSON syntax, preserves unrelated source text and supports
+undo/redo and native saves; it does not compile or execute an event. The application
+is not an executor, native debugger or replacement for the merger.
+See [the workspace and editor contract](../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+for file, history, discovery and conflict limits.
 
 ## Alternatives
 
@@ -207,4 +215,4 @@ From tools/trace-viewer, use `npm ci`, `npm test`, `npm run build`, `npm start`
 and `npm run package:win`. Build before using the optional production preview server.
 
 Package and test with a fresh NuGet cache and run the consuming Godot project's
-headless smoke as in the README. No packages are published by these local checks.
+headless smoke as in [the contribution guide](CONTRIBUTING.md). No packages are published by these local checks.

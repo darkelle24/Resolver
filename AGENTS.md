@@ -19,3 +19,17 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Documentation and consumer changelog — required for every commit
+
+Before creating any commit, follow `docs/MAINTENANCE.md` and include the documentation work in that same commit:
+
+- Update `CHANGELOG.md` under `Non publié`. Write for projects consuming Resolver: new capability or behavior, affected API/JSON/error/limit/prerequisite, compatibility or migration impact, and the action they need to take. Do not paste the Git commit log or claim an unverified release.
+- Read the documents mapped to the change in `docs/MAINTENANCE.md`; update the affected explanations, examples, contracts and caveats against the actual source. Keep `docs/README.md` and the root README navigation current when moving or adding documentation.
+- Add a dated row to the documentation verification journal in `docs/MAINTENANCE.md` describing the lot, documents checked, outcome and checks actually run. Do not claim a check passed if it was not run.
+- For an internal-only change, still update the changelog with `Maintenance — aucune action requise pour les projets consommateurs` and record the documentation check. Do not change unrelated behavior guides just to manufacture a diff.
+- When node definitions or registry fingerprints change, verify/regenerate both `docs/node_catalog.json` and `tools/trace-viewer/examples.js`, and check Godot catalog assertions. Follow `docs/CONTRIBUTING.md` for the appropriate checks.
+- Keep current integration guides separate from historical review evidence. Archive reports only in `docs/reviews/`, preserve previous reviews, and update its index.
+- A release section requires an actual version and verified release date. Until then keep changes under `Non publié`; a development version in `Directory.Build.props` is not proof of publication.
+
+This is an agent workflow requirement, not an installed Git hook. Do not create a commit while its consumer changelog or required documentation updates are missing.

@@ -1,0 +1,38 @@
+# Documentation de Resolver
+
+Resolver compile des expressions JSON sélectionnées par le jeu et les exécute dans une VM .NET. Cette documentation décrit le comportement présent dans les sources. Le chargeur de mods, leur fusion et le choix du moment des exécutions appartiennent au jeu.
+
+## Parcours pour un projet consommateur
+
+1. Lire le [changelog](../CHANGELOG.md) pour connaître les nouveautés, les incompatibilités et les actions à prévoir.
+2. [Installer les paquets et choisir une version](DISTRIBUTION.md#installer-dans-un-projet-consommateur).
+3. [Intégrer un événement en C# ou GDScript](INTEGRATION.md), puis comprendre [son exécution et son rechargement](RUNTIME.md).
+4. Consulter le [langage JSON et les variables locales](LANGUAGE.md), les [extensions et leur catalogue](EXTENSIONS.md), puis les [diagnostics et la provenance](DIAGNOSTICS.md).
+5. Définir les pouvoirs accordés aux scripts avec le [modèle de confiance](SECURITY.md).
+
+## Guides et contrats
+
+| Document | Question traitée |
+| --- | --- |
+| [Distribution](DISTRIBUTION.md) | Quels paquets, prérequis, chemins générés et étapes de mise à jour ? |
+| [Intégration](INTEGRATION.md) | Comment préparer, conserver et exécuter un événement depuis le jeu ? |
+| [Langage](LANGUAGE.md) | Quels JSON, types, opérations et variables locales sont acceptés ? |
+| [Exécution](RUNTIME.md) | Comment fonctionnent le cache, les callbacks, les références et les budgets ? |
+| [Extensions](EXTENSIONS.md) | Comment déclarer un nœud, un callback ou un contrôle de flux ? |
+| [Diagnostics](DIAGNOSTICS.md) | Comment lire les erreurs, traces, sources originales et exports ? |
+| [Sécurité et pouvoirs hôtes](SECURITY.md) | Quelles capacités le jeu accorde-t-il réellement à un script ? |
+| [Architecture](ARCHITECTURE.md) | Où se trouvent les composants et leurs frontières ? |
+| [Contribution et vérification](CONTRIBUTING.md) | Quels contrôles exécuter et quels fichiers régénérer ? |
+| [Maintenance documentaire](MAINTENANCE.md) | Que faut-il mettre à jour à chaque commit ? |
+| [Validation statique](STATIC_VALIDATION.md) | Quel est le contrat détaillé du validateur et quelles sont ses limites ? |
+| [Inspection des événements](EVENT_INSPECTION.md) | Quel est le contrat des exports, de la comparaison et des limites de l'Inspector ? |
+| [Resolver Inspector](../tools/trace-viewer/README.md) | Comment ouvrir, éditer et comparer les fichiers dans l'application ? |
+| [Catalogue intégré](node_catalog.json) | Quels nœuds et contrats sont exportés par défaut ? |
+
+Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, ainsi que le guide de l'Inspector, sont en anglais. Les guides d'intégration sont en français ; les noms d'API gardent leur casse d'origine.
+
+## État actuel et historique
+
+Les guides décrivent l'implémentation actuelle ; le catalogue du moteur reste la référence pour les extensions effectivement enregistrées par le jeu. Les [rapports de revue](reviews/README.md) conservent un périmètre et une date : ils expliquent les vérifications passées et ne remplacent pas ces guides. Une fonctionnalité seulement proposée dans une roadmap ne doit pas être présentée comme livrée.
+
+Sources de navigation : [API du moteur](../src/central/runtime/VmEngine.cs), [façade Godot](../src/godot/VmEngineNode.cs), [projets de distribution](../packaging/Resolver.Godot.csproj).

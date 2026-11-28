@@ -888,27 +888,21 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795904249.8544245,
-    "seen": 1795904366.0694242,
-    "ast_hash": "5e269ccec4f0e4160a7f7c7f6563f766",
-    "semantic_hash": ""
-  },
-  "AUDIT_REPO.md": {
-    "mtime": 1795714808.8298674,
-    "seen": 1795826408.713796,
-    "ast_hash": "08490eb82ac6e43c749a781d1f14187a",
+    "mtime": 1795905591.85259,
+    "seen": 1795906240.6836042,
+    "ast_hash": "9080f3238f09778ec371a5161cbc54ce",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795904249.8554287,
-    "seen": 1795904366.0694242,
-    "ast_hash": "6e5bfad23fd75243b4215222bf74f0fc",
+    "mtime": 1795905591.8515897,
+    "seen": 1795906240.6836042,
+    "ast_hash": "98cf2eb8582efc92565eac60fb63eb7d",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1795714569.77388,
-    "seen": 1795714722.4432125,
-    "ast_hash": "23851e673556c1b55e3d1d33df552f63",
+    "mtime": 1795905591.8545895,
+    "seen": 1795906240.6836042,
+    "ast_hash": "ed51312d267a77016dd280304595dd1b",
     "semantic_hash": ""
   },
   "src/central/compiler/VmContextSchema.cs": {
@@ -947,16 +941,10 @@
     "ast_hash": "2841725c3a1d7084ffbe2f2d8dfb3130",
     "semantic_hash": ""
   },
-  "EGM_CORRECTIONS.md": {
-    "mtime": 1795714809.1617157,
-    "seen": 1795826408.713796,
-    "ast_hash": "00c4c85230966cb3edf146dc2146ff88",
-    "semantic_hash": ""
-  },
   "docs/STATIC_VALIDATION.md": {
-    "mtime": 1795904249.8564293,
-    "seen": 1795904366.0694242,
-    "ast_hash": "4795f88c668bc862ea563ce81ac3be77",
+    "mtime": 1795905591.8555896,
+    "seen": 1795906240.6836042,
+    "ast_hash": "5d6a4cc8415d34c2fdb7608a62a36594",
     "semantic_hash": ""
   },
   "src/central/compiler/VmPreparationResult.cs": {
@@ -1002,9 +990,9 @@
     "semantic_hash": ""
   },
   "docs/EVENT_INSPECTION.md": {
-    "mtime": 1795904249.8564293,
-    "seen": 1795904366.0694242,
-    "ast_hash": "2dd551efa383a30d977c7d41f40ac100",
+    "mtime": 1795905668.6674466,
+    "seen": 1795906240.6836042,
+    "ast_hash": "770a84556830af74bb1d78667b201cd9",
     "semantic_hash": ""
   },
   "tools/trace-viewer/angular.json": {
@@ -1077,12 +1065,6 @@
     "mtime": 1795904249.9061434,
     "seen": 1795904366.0694242,
     "ast_hash": "ffc25b8c67dd07476a47dfac69edb251",
-    "semantic_hash": ""
-  },
-  "2026-11-28_DRIFT_REPORT.md": {
-    "mtime": 1795904249.8544245,
-    "seen": 1795904366.0694242,
-    "ast_hash": "a6fdab1bb78b8c12499885208d6e76b0",
     "semantic_hash": ""
   },
   "tools/trace-viewer/README.md": {
@@ -1164,9 +1146,9 @@
     "semantic_hash": ""
   },
   "docs/reviews/README.md": {
-    "mtime": 1795904249.8614278,
-    "seen": 1795904366.0694242,
-    "ast_hash": "ba7073f85485b6bbc612a7796fd64c4c",
+    "mtime": 1795906218.098656,
+    "seen": 1795906240.6836042,
+    "ast_hash": "b55980145d4047018d8baa86888a4aa1",
     "semantic_hash": ""
   },
   "tools/trace-viewer/desktop/files.cjs": {
@@ -1233,6 +1215,102 @@
     "mtime": 1795903837.1311252,
     "seen": 1795904366.0694242,
     "ast_hash": "751a1a4a84906e0e86401e09a4ece7a3",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1795905591.85259,
+    "seen": 1795906240.6836042,
+    "ast_hash": "4329c4fb17489bdea995903cb39ab0e6",
+    "semantic_hash": ""
+  },
+  "docs/CONTRIBUTING.md": {
+    "mtime": 1795905092.8129513,
+    "seen": 1795906240.6836042,
+    "ast_hash": "fc49d4dae697864f743b7dca7d44e6ea",
+    "semantic_hash": ""
+  },
+  "docs/DIAGNOSTICS.md": {
+    "mtime": 1795905092.8174574,
+    "seen": 1795906240.6836042,
+    "ast_hash": "13c094150b3ac7479b993e126ca01d14",
+    "semantic_hash": ""
+  },
+  "docs/DISTRIBUTION.md": {
+    "mtime": 1795905092.8129513,
+    "seen": 1795906240.6836042,
+    "ast_hash": "422599d09c104b50dee78645325be0a4",
+    "semantic_hash": ""
+  },
+  "docs/EXTENSIONS.md": {
+    "mtime": 1795905092.8159528,
+    "seen": 1795906240.6836042,
+    "ast_hash": "c8a653d66855a804bfd66525510de5d5",
+    "semantic_hash": ""
+  },
+  "docs/INTEGRATION.md": {
+    "mtime": 1795906084.5767295,
+    "seen": 1795906240.6836042,
+    "ast_hash": "9eb7c5d1130f2eb9a962075483a0a013",
+    "semantic_hash": ""
+  },
+  "docs/LANGUAGE.md": {
+    "mtime": 1795906084.5777304,
+    "seen": 1795906240.6836042,
+    "ast_hash": "1a2fe88fe81ae4a8fcd40a477a4ffaef",
+    "semantic_hash": ""
+  },
+  "docs/MAINTENANCE.md": {
+    "mtime": 1795906218.098656,
+    "seen": 1795906240.6836042,
+    "ast_hash": "214d9a47cdcc5068026d48578727faec",
+    "semantic_hash": ""
+  },
+  "docs/README.md": {
+    "mtime": 1795905092.8109517,
+    "seen": 1795906240.6836042,
+    "ast_hash": "794f7c45db0270d2567a4cd5f42789aa",
+    "semantic_hash": ""
+  },
+  "docs/RUNTIME.md": {
+    "mtime": 1795906084.5777304,
+    "seen": 1795906240.6836042,
+    "ast_hash": "1de8ed4b8b545914c1691237c74d1f94",
+    "semantic_hash": ""
+  },
+  "docs/SECURITY.md": {
+    "mtime": 1795906084.5767295,
+    "seen": 1795906240.6836042,
+    "ast_hash": "32fee8d367eb8b27eb16fbb8fe975396",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-26_REPOSITORY_AUDIT.md": {
+    "mtime": 1795905668.6649375,
+    "seen": 1795906240.6836042,
+    "ast_hash": "e5fe8a0e9b478627e3d030ba2960ab43",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-26_REPOSITORY_AUDIT_CORRECTIONS.md": {
+    "mtime": 1795905668.665943,
+    "seen": 1795906240.6836042,
+    "ast_hash": "90bec230cacdf38025db5cb39b8f79a5",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-28_DOCUMENTATION_CHANGELOG_DRIFT_REPORT.md": {
+    "mtime": 1795906218.0976555,
+    "seen": 1795906240.6836042,
+    "ast_hash": "60b7f174fce33852921bf43fe6b75db7",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-28_DOCUMENTATION_CHANGELOG_REVIEW.md": {
+    "mtime": 1795906272.0505133,
+    "seen": 1795906275.12209,
+    "ast_hash": "b9da746e82defc85d8e58a1eaeab63b2",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-28_EVENT_INSPECTION_DRIFT_REPORT.md": {
+    "mtime": 1795905668.665943,
+    "seen": 1795906240.6836042,
+    "ast_hash": "d80b128744d4ee17a6f66193afa4bf9f",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {

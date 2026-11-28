@@ -2,7 +2,7 @@
 
 > Suivi du 26 novembre 2026 : les constats A1 à A6 ont été traités. Le détail des
 > corrections, validations et de la nouvelle revue EGM est dans
-> [EGM_CORRECTIONS.md](EGM_CORRECTIONS.md). Le présent audit conserve ci-dessous
+> [EGM_CORRECTIONS.md](2026-11-26_REPOSITORY_AUDIT_CORRECTIONS.md). Le présent audit conserve ci-dessous
 > l’état initial et ses références de lignes.
 
 Date : **26 novembre 2026**. Référence examinée : branche `main`, commit `63143a21e30c9a09e53e1ba9790323844dbdb3b1`.
@@ -98,7 +98,7 @@ Priorités : **P1** = correction prioritaire d’un comportement public ; **P2**
 
 **Défaut reproduit.** Le registre enregistre des noms C# comme `Play`, `Stop`, `IsPlaying`, `Start`, `ApplyImpulse` ou `MoveAndSlide`. `GodotHostObjects.Call` vérifie ensuite le nom exact avec `HasMethod` et le transmet directement à Godot. Les méthodes natives attendent `play`, `stop`, `is_playing`, `start`, etc.
 
-Références : [DefaultExposedMethods.cs](src/central/security/DefaultExposedMethods.cs), lignes 61-63, 82-88 et 102-115 ; [GodotHostObjects.cs](src/godot/GodotHostObjects.cs), lignes 32-37. L’initialisation est active via `VmEngineNode.cs:23` et `Initializer.cs:17`.
+Références : [DefaultExposedMethods.cs](../../src/central/security/DefaultExposedMethods.cs), lignes 61-63, 82-88 et 102-115 ; [GodotHostObjects.cs](../../src/godot/GodotHostObjects.cs), lignes 32-37. L’initialisation est active via `VmEngineNode.cs:23` et `Initializer.cs:17`.
 
 Sur un `AnimatedSprite2D` neuf, l’audit a observé :
 
@@ -117,7 +117,7 @@ Le README donne déjà la bonne convention (`README.md:763-766`). Le défaut por
 
 **Écart de contrat reproduit.** `README.md:722-728` indique que `MaxCollectionItems` et `MaxStringLength` « limitent chaque collection et chaîne ». Les contrôles s’appliquent aux constantes copiées et à plusieurs opérations intégrées, mais une valeur injectée comme variable peut traverser le programme sans subir ces limites.
 
-Références : [VM.cs](src/central/runtime/VM.cs), `LoadVariable` lignes 159-161, appels hôtes lignes 163-183 et réservation des constantes lignes 215-230 ; [README](README.md), ligne 724.
+Références : [VM.cs](../../src/central/runtime/VM.cs), `LoadVariable` lignes 159-161, appels hôtes lignes 163-183 et réservation des constantes lignes 215-230 ; [README](README.md), ligne 724.
 
 Une expression `{"variable":"value"}` a été exécutée avec les limites abaissées :
 
@@ -138,7 +138,7 @@ Les limites fonctionnent donc sur les chemins contrôlés ; elles ne forment pas
 
 `GodotHostObjects.Get` et `Set` acceptent les propriétés présentes dans `GetPropertyList`, sans liste d’autorisation équivalente à celle des méthodes. `Free` appelle directement la destruction de la cible. Le catalogue expose bien les opérations correspondantes.
 
-Références : [GodotHostObjects.cs](src/godot/GodotHostObjects.cs), lignes 18-29 et 42-45 ; `src/central/opcode/list_opcodes/object/ObjectFreeOpcode.cs` ; section `README.md:760-787`.
+Références : [GodotHostObjects.cs](../../src/godot/GodotHostObjects.cs), lignes 18-29 et 42-45 ; `src/central/opcode/list_opcodes/object/ObjectFreeOpcode.cs` ; section `README.md:760-787`.
 
 **Impact :** fournir un objet du jeu à un mod lui accorde des capacités plus larges que quelques appels de méthodes autorisés. Une propriété peut aussi retourner une autre référence utilisable par le script. Une liste de méthodes réduite ne suffit pas à décrire toute la surface accessible.
 
@@ -148,7 +148,7 @@ Références : [GodotHostObjects.cs](src/godot/GodotHostObjects.cs), lignes 18-2
 
 **Décision restante, déjà reconnue par le README.** Aucun fichier de licence du projet ni métadonnée de licence n’a été identifié. Les paquets produits ne déclarent pas non plus d’URL de dépôt ; leur élément `repository` contient le type Git et le commit.
 
-Références : [Directory.Build.props](Directory.Build.props), lignes 3-8 ; inspection des `.nuspec` produits ; `README.md:82-83`.
+Références : [Directory.Build.props](../../Directory.Build.props), lignes 3-8 ; inspection des `.nuspec` produits ; `README.md:82-83`.
 
 **Impact :** les futurs utilisateurs ne disposent pas d’une autorisation de réutilisation clairement établie, et le lien vers les sources est moins facile à retrouver depuis NuGet. Cela n’empêche pas la compilation locale.
 

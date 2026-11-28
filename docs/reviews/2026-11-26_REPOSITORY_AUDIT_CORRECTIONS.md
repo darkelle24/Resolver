@@ -1,6 +1,6 @@
 # Corrections de l’audit et vérification EGM
 
-Date : 26 novembre 2026. Audit initial : [AUDIT_REPO.md](AUDIT_REPO.md).
+Date : 26 novembre 2026. Audit initial : [AUDIT_REPO.md](2026-11-26_REPOSITORY_AUDIT.md).
 
 ## Résultat
 
@@ -22,7 +22,7 @@ ni du cycle de revue d’un nouveau document de conception.
 | A5 : versions | Version de développement lue depuis Directory.Build.props par le packaging et la CI ; paramètres et tags restent prioritaires |
 | A6 : cache local | Instructions utilisant un cache unique à chaque vérification puis rétablissement de la variable précédente |
 
-Un sommaire et une [carte d’architecture pour contribuer](docs/ARCHITECTURE.md)
+Un sommaire et une [carte d’architecture pour contribuer](../ARCHITECTURE.md)
 ont été ajoutés. Les plafonds de compilation et les trois mécanismes d’extension
 sont documentés. La CI compare désormais le catalogue versionné avec un export frais.
 

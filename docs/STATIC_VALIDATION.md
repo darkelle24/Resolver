@@ -1,5 +1,7 @@
 # Static fragment validation
 
+[Documentation index](README.md) · [Consumer integration guide](INTEGRATION.md)
+
 ## Purpose and contract
 
 Mod authors need errors before an event runs, including misspelled variable names,

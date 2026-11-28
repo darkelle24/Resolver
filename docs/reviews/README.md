@@ -6,6 +6,10 @@ Les chemins de fichiers cités dans les rapports sont relatifs à la racine du d
 
 | Sujet | Rapport |
 | --- | --- |
+| Audit initial du dépôt — 26 novembre 2026 | [Audit archivé](2026-11-26_REPOSITORY_AUDIT.md) |
+| Corrections de l’audit du dépôt — 26 novembre 2026 | [Suivi archivé](2026-11-26_REPOSITORY_AUDIT_CORRECTIONS.md) |
+| Dérive de l’inspection des événements — 28 novembre 2026 | [Contrôle archivé](2026-11-28_EVENT_INSPECTION_DRIFT_REPORT.md) |
+| Documentation organisée et changelog consommateur — 28 novembre 2026 | [Revue EGM](2026-11-28_DOCUMENTATION_CHANGELOG_REVIEW.md) · [Dérive finale](2026-11-28_DOCUMENTATION_CHANGELOG_DRIFT_REPORT.md) |
 | Validation statique des fragments | [Revue EGM](EGM_STATIC_VALIDATION_REVIEW.md) |
 | Inspection des événements et application Angular | [Revue EGM](EGM_EVENT_INSPECTION_REVIEW.md) |
 | Comparaison des traces Before / After | [Revue EGM](EGM_COMPARISON_REVIEW.md) |

@@ -1,5 +1,7 @@
 # Architecture et contribution
 
+[Sommaire](README.md) · [Intégration](INTEGRATION.md) · [Vérification](CONTRIBUTING.md)
+
 Le chargeur de mods sélectionne un fragment JSON. `VmJsonCompiler` le transforme
 en `CompiledScript` réutilisable ; `VmEngine.Execute` crée une VM par appel avec
 ses variables, puis retourne une valeur ou une erreur typée et une trace optionnelle.
@@ -39,7 +41,7 @@ possible lors d’une prochaine évolution de cette frontière.
 
 ## Valider une modification
 
-Suivre les commandes de [vérification et packaging](../README.md#vérification),
+Suivre les commandes de [vérification](CONTRIBUTING.md) et de [packaging](DISTRIBUTION.md#construire-et-contrôler-les-paquets-locaux),
 puis tester le paquet dans un cache neuf et exécuter le smoke Godot.
 Le lanceur `tests/Program.cs` renvoie un code non nul si un contrôle échoue.
 Après changement des définitions de nœuds, exporter le catalogue :
@@ -50,4 +52,12 @@ dotnet run --project tests/Resolver.Tests.csproj -- --export-node-catalog docs/n
 
 La CI compare ce fichier avec un export frais. La version de développement vient
 de `Directory.Build.props` ; les publications utilisent la version du tag.
-Voir aussi le [modèle de confiance](../README.md#modèle-de-confiance).
+Voir aussi le [modèle de confiance](SECURITY.md).
+
+## Événement et outillage
+
+Le chemin courant est : données fusionnées par le jeu → fragment et schéma → validation → compilation/cache → handle conservé par le jeu → invocation avec ses variables → résultat et trace optionnelle → export d'inspection. Un ancien handle reste utilisable quand une nouvelle préparation échoue ; son maintien et son remplacement relèvent du jeu.
+
+`tools/trace-viewer/` porte l'Inspector Angular/Electron : il consomme les exports, édite les fichiers et compare les inspections sans exécuter les scripts importés. Le catalogue utilisé par l'éditeur est l'export intégré ; les nœuds spécifiques au projet inconnus y restent opaques.
+
+Les instructions de [maintenance documentaire](MAINTENANCE.md) relient chaque zone de code aux guides à revoir avant un commit. Les [archives de revue](reviews/README.md) conservent les preuves datées ; elles ne constituent pas la référence actuelle du runtime.
