@@ -1,0 +1,177 @@
+# Event preparation and local inspection
+
+## User workflow
+
+The game merges mod data and selects an event fragment. PrepareFragment validates
+that event against its context schema, then compiles it only if validation succeeds.
+The game retains the returned Script only on success. An invalid replacement does
+not expose a script; the caller may retain its previous working event.
+
+Preparation never executes the event. Custom compiler delegates remain trusted
+compilation code and may run after successful static validation. On invocation,
+the game explicitly executes its handle with Explain enabled, then exports the
+preparation and that actual invocation as one portable inspection document.
+
+The browser viewer opens this document, displays the result and actual evaluation
+tree, and lets the author select an expression or diagnostic. The source pane
+shows the corresponding fragment or original mod text when supplied. The viewer
+never executes JSON scripts or callbacks, reads arbitrary paths, or sends data to
+a service. It also opens standalone explanation, execution, validation and program
+exports; those cannot provide source text that was not exported.
+
+This repository does not own the game's merger/loader. The integration points are
+the new core/Godot preparation APIs and the packaged on_attack_loader.gd example.
+The example validates one selected onAttack field and preserves its previous
+working preparation if a reload fails. It must be closed by its owner to free its
+engine node. It includes explicit invocation and export-to-user-file methods.
+Godot conversion/argument failures that precede explanation creation are saved as
+standalone execution exports, retaining the typed diagnostic without attaching a
+trace to a script that did not run.
+
+## Core contract
+
+- VmEngine.PrepareFragment accepts JsonNode or JsonElement. PrepareFragmentJson
+  accepts JSON text. ContextSchema is required, Metadata optional.
+- Schema and metadata are copied. One registry snapshot is used for validation
+  and compilation, including custom compilation that changes the live registry.
+- Validation always runs before cache reuse, so an old compiled handle cannot
+  bypass a new event contract. Valid preparation reuses the existing fragment cache.
+- VmPreparationResult exposes Success, Validation, CompilationError and Script.
+  Script is present only after successful validation and compilation. A custom
+  compiler error remains separate from the static validation result.
+- Existing CompileFragment and Execute APIs remain available and unchanged.
+- Host schema errors remain argument exceptions in core and typed INVALID_ARGUMENT
+  diagnostics in Godot. Source and metadata failures retain typed diagnostics.
+
+## Inspection document, version 1
+
+ExportInspectionJson returns a JSON object with kind resolver_inspection and
+format_version 1. It contains script_id, source_file, root_path, source_hash,
+source_json (the exact text as a JSON string), metadata, context_schema, validation,
+compilation_error, program, execution and source_documents.
+
+Program is the existing program export as an object, not an encoded JSON string.
+Execution is optional and contains the actual typed result and explanation. An
+attached execution must have Explain enabled and match script ID, source filename,
+source hash, root path, metadata hash, registry hash and registry version. A mismatch
+throws an argument error; export never re-executes the script. Identity is checked
+against the explained compiled script, using an internal per-handle token as well
+as the exported identity fields. The token does not retain the compiled program
+and is never serialized. Arbitrary uninstrumented results cannot be attached.
+
+source_documents is an optional dictionary of original filenames to JSON text.
+These are supplied by the host; the exporter does not open files. The fragment's
+SHA-256 does not authenticate the original documents. The UI labels them as supplied
+or manually attached text and never invents unavailable source positions.
+
+The Godot VmPreparationResultObject exposes typed Script, Validation and
+CompilationError properties, GetSourceJson, ToJson and real-arity ExportInspectionJson
+overloads: no argument; one execution result; execution plus typed string dictionary
+of original source texts. The new wrapper and loader example are shipped in the
+Godot source package.
+
+## Angular application and desktop launch
+
+The English-language viewer is an Angular 22 application in tools/trace-viewer.
+Its standalone component, signals and templates own the interface; model.js is
+the shared, tested format and source-mapping library. The production build is
+bundled with Electron as a portable Windows x64 executable. Users double-click
+it without installing Node or starting a server. Electron loads packaged files
+directly, with a sandboxed renderer, context isolation and no Node/preload bridge.
+It blocks network requests, unexpected file resources, navigation, new windows
+and permissions. File inputs and download/save dialogs provide explicit file access.
+
+The same Angular build supports a browser through a loopback HTTP server.
+Direct file:// opening of the web build is not the supported launch method.
+No registration, hosting, external fonts or network service is required by the
+desktop application. Its content security policy blocks executable inline scripts
+and outbound connections; Angular styles may be applied inline.
+
+- Six examples are generated by real core invocations: 500-damage attack, unknown
+  variable, zero division, selected branch, repeated loop and truncated failure trace.
+- The tree shows individual execution occurrences, their input edges and typed
+  outputs. Static parameters are not mistaken for trace children. Missing program
+  nodes are marked unvisited only for a complete trace. A partial trace uses an
+  explicit unknown-visit label. Snapshot truncation is distinguished from trace
+  truncation. Search and error filters retain matched-node ancestors.
+  In a standalone trace, project-node inputs stay opaque with a notice because
+  unwrapped literal parameters can resemble child traces. A full inspection's
+  program metadata removes this ambiguity and allows those children to be explored.
+- Diagnostic selection uses its runtime logical path, or inverts merger metadata
+  for a validation diagnostic. Ambiguous provenance stays unlinked. JSON Pointers
+  handle escaped slash/tilde keys. Missing fields fall back to their existing parent.
+- Source highlighting indexes JSON tokens in the displayed text. Formatting changes
+  presentation only; the hash check uses the original source string. Unicode byte
+  columns are shown as metadata, not interpreted as JavaScript character offsets.
+  Formatting expansion is estimated before allocation; large output keeps indexed
+  raw text and displays an explicit notice instead of losing source correspondence.
+- The viewer accepts imports up to 32 MiB and source display up to 16 MiB, indexes
+  source depth up to 128, and limits trace traversal to 20,000 rows/depth 128.
+  200,000 values and 32 million pointer characters are indexed per source. Above
+  either ceiling the raw text remains viewable with an explicit unindexed notice.
+  At most 800 source lines are rendered near the selection and very long lines are clipped.
+  Expression details render at most 256 inputs with an explicit omission message.
+  Large unvisited-node lists can be narrowed with search. Every omitted view is labeled.
+- Bundle, program and explanation identities/versions must agree. The fragment
+  SHA-256 is checked using Web Crypto when available; otherwise a warning states
+  that it was not checked. Original sources can be attached to a known filename
+  through a file chooser, in memory only. Download includes attached originals for
+  bundle exports. Attachments are accepted only when the complete compact export
+  stays within the 32 MiB import limit; a rejected attachment preserves prior sources.
+  Downloads use compact JSON to preserve this round trip. Standalone exports retain
+  their original format.
+- UI content uses DOM text nodes rather than HTML interpolation. Imported operation
+  names, paths, messages and JSON values cannot become markup or executable code.
+- An import failure leaves the last usable inspection available with an error message.
+
+Validation remains advisory, as documented in STATIC_VALIDATION.md. The viewer is
+an inspector, not an editor, executor, native debugger or replacement for the merger.
+
+## Alternatives
+
+Embedding a second VM in JavaScript would duplicate language semantics and could
+execute game side effects incorrectly. The viewer instead consumes real invocations.
+An HTTP service for compilation would add an always-running backend and a file/data
+transport boundary; this version uses local files. Angular implements the requested
+maintainable UI, while Electron packages its browser runtime for a direct desktop
+launch. Electron increases the distribution size but avoids requiring a browser,
+web server or system webview setup. Sharing source text,
+program metadata and explanation in one document avoids pairing stale files manually.
+
+## Files and validation
+
+Create: src/central/compiler/VmPreparationResult.cs,
+src/godot/VmPreparationResultObject.cs and .uid, examples/on_attack_loader.gd and .uid,
+tests/InspectionTests.cs, tools/trace-viewer/{src/,desktop/,package.json,package-lock.json,
+angular.json,tsconfig.json,model.d.ts,examples.d.ts,README.md,viewer.css,model.js,
+examples.js,serve.cjs,model.test.cjs}, and this contract.
+
+Modify: src/central/runtime/VmEngine.cs, src/godot/VmEngineNode.cs,
+packaging/Resolver.Godot.csproj, tests/{Program.cs,Resolver.Tests.csproj,godot/smoke.gd},
+README.md, .github/workflows/nuget.yml, and generated graphify-out files.
+
+Core tests cover validate-before-compile, cached-contract rejection, source/schema
+snapshots, compiler diagnostics, registry consistency, no callback replay, export
+identity checks and real examples. Node tests exercise the model with those exports,
+provenance, escaping, loops, truncation, identity mismatch, filters and bounded data.
+Godot smoke exercises preparation, export, original sources and the packaged loader.
+The CI regenerates examples and compares them with the committed fixture before
+running the Node checks and Angular production build. Desktop policy tests cover
+packaged-file access and blocked external requests. Browser and native application
+checks cover navigation, import, source attachment, saving and responsive layout.
+
+Run:
+
+```text
+dotnet run --project tests/Resolver.Tests.csproj
+node --test tools/trace-viewer/model.test.cjs tools/trace-viewer/desktop/main.test.cjs
+dotnet build Resolver.csproj
+dotnet run --project tests/Resolver.Tests.csproj -- --export-inspection-examples tools/trace-viewer/examples.js
+node tools/trace-viewer/serve.cjs
+```
+
+From tools/trace-viewer, use `npm ci`, `npm test`, `npm run build`, `npm start`
+and `npm run package:win`. Build before using the optional production preview server.
+
+Package and test with a fresh NuGet cache and run the consuming Godot project's
+headless smoke as in the README. No packages are published by these local checks.

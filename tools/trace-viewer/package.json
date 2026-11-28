@@ -1,0 +1,44 @@
+{
+  "name": "resolver-inspector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline event inspection for Resolver mods.",
+  "author": "Darkelle",
+  "license": "MIT",
+  "main": "desktop/main.cjs",
+  "engines": { "node": "^22.22.3 || ^24.15.0 || >=26.0.0" },
+  "scripts": {
+    "start": "npm run build && electron .",
+    "dev": "ng serve --host 127.0.0.1",
+    "build": "ng build && node --test build.test.cjs",
+    "test": "node --test model.test.cjs desktop/main.test.cjs",
+    "package:win": "npm run build && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "typescript": "~6.0.0"
+  },
+  "build": {
+    "appId": "io.darkelle.resolver.inspector",
+    "productName": "Resolver Inspector",
+    "electronDist": "node_modules/electron/dist",
+    "directories": { "output": "../../artifacts/trace-viewer" },
+    "files": ["dist/browser/**/*", "desktop/main.cjs", "desktop/policy.cjs", "package.json"],
+    "asar": true,
+    "win": { "target": ["portable"], "signAndEditExecutable": false },
+    "portable": { "artifactName": "Resolver-Inspector-${version}-Windows-x64.exe", "useZip": true }
+  }
+}

@@ -1,0 +1,106 @@
+<header class="topbar">
+  <div class="brand" aria-label="Resolver Inspector"><span class="brand-mark">R</span><strong>resolver<span class="brand-dot">.</span></strong><span class="brand-section">inspector</span></div>
+  <span class="local-label"><span aria-hidden="true">◈</span> Your files stay on this device</span>
+  <button class="button primary" id="import-button" (click)="fileInput.click()">Open inspection</button>
+  <input #fileInput id="file-input" type="file" accept=".json,application/json" hidden (change)="importFile($event)">
+</header>
+<main>
+  <section class="intro">
+    <div><p class="eyebrow">THE CALCULATION, EXPLAINED</p><h1>Every result has a story.</h1><p class="subtitle">Explore an event, its values, and the mods that shaped it.</p></div>
+    <div class="demo-control"><label for="example-select">Explore an example</label><select id="example-select" aria-label="Explore an example" [ngModel]="example()" (ngModelChange)="chooseExample($event)">
+      <option value="">Imported file</option>
+      @for (item of examples; track $index) { <option [value]="$index.toString()">{{ item.label }}</option> }
+    </select></div>
+  </section>
+  @if (notice()) { <div id="notice" class="notice" [class.error]="noticeError()" role="status">{{ notice() }}</div> }
+  <section class="session-bar" aria-label="Inspected event">
+    <div class="session-icon" aria-hidden="true">&#123; &#125;</div>
+    <div class="session-title"><p id="script-name">{{ model()?.script || 'No event loaded' }}</p><span id="script-source">@if (model(); as item) { {{ item.sourceFile }} · {{ item.rootPath || '/' }} · {{ documentName() }} }</span></div>
+    <span id="session-status" class="badge" [class.error]="sessionError()">{{ sessionStatus() }}</span>
+    <button class="button subtle" id="download-button" [disabled]="!model()" (click)="download()">Save inspection</button>
+  </section>
+  <section class="metrics" aria-label="Inspection summary">
+    <article><span class="metric-label">Result</span><div id="result-value" class="metric-value">{{ snapshot(model()?.output) }}</div><span class="metric-foot">{{ model()?.output?.type || (hasExecution() ? 'No value returned' : 'Not executed') }}{{ model()?.output?.truncated ? ' · partial snapshot' : '' }}</span></article>
+    <article><span class="metric-label">Visited expressions</span><div class="metric-value">{{ model()?.rows?.length || 0 }}</div><span class="metric-foot">{{ model()?.explanation?.truncated || model()?.displayTruncated ? 'Partial history' : 'Recorded occurrences' }}</span></article>
+    <article><span class="metric-label">Diagnostics</span><div class="metric-value">{{ model()?.diagnostics?.length || 0 }}</div><span class="metric-foot">{{ model()?.validation?.truncated ? 'Partial validation list' : model()?.diagnostics?.length ? 'Select a diagnostic' : 'No errors reported' }}</span></article>
+    <article><span class="metric-label">Provenance</span><div class="metric-value">{{ sourceCount() }}</div><span class="metric-foot">identified sources</span></article>
+  </section>
+  <section class="workspace" aria-label="Script explorer">
+    <aside class="panel tree-panel">
+      <div class="panel-heading"><h2>Script journey</h2><span class="tiny-tag">JSON</span></div>
+      <div class="tabs" role="tablist" aria-label="Journey view">
+        <button id="trace-tab" role="tab" [class.active]="activeTab() === 'trace'" [attr.aria-selected]="activeTab() === 'trace'" aria-controls="trace-view" (click)="activeTab.set('trace')">Execution</button>
+        <button id="diagnostics-tab" role="tab" [class.active]="activeTab() === 'diagnostics'" [attr.aria-selected]="activeTab() === 'diagnostics'" aria-controls="diagnostics-view" (click)="activeTab.set('diagnostics')">Diagnostics <span>{{ model()?.diagnostics?.length || 0 }}</span></button>
+      </div>
+      <div id="trace-view" role="tabpanel" aria-labelledby="trace-tab" [hidden]="activeTab() !== 'trace'">
+        <div class="tree-tools"><input id="search-input" type="search" placeholder="Find an expression or path…" aria-label="Search expressions" [ngModel]="search()" (ngModelChange)="search.set($event); filterChanged()"><label class="check"><input type="checkbox" [ngModel]="errorsOnly()" (ngModelChange)="errorsOnly.set($event); filterChanged()"> Errors only</label></div>
+        <div id="tree" class="tree-list">
+          @for (row of visibleRows(); track row.id) {
+            <button class="tree-row" [class.selected]="selected()?.id === row.id" [class.failed]="rowFailed(row)" [style.padding-left.px]="8 + ((row.depth || 0) > 8 ? 8 : row.depth || 0) * 12" [attr.aria-pressed]="selected()?.id === row.id" [title]="(row.path || '/') + ' · ' + status(row.status)" (click)="choose(row)">
+              <span class="node-icon">{{ rowIcon(row) }}</span><span class="row-label"><span class="row-title">{{ row.operation }}</span><span class="row-edge">{{ row.edge }}</span></span><span class="row-value">{{ rowValue(row) }}</span>
+            </button>
+          } @empty {
+            <p class="empty">{{ model()?.rows?.length ? 'No expressions match these filters.' : model()?.diagnostics?.length ? 'Preparation stopped. Check the diagnostics to correct the fragment.' : 'No execution recorded. Enable Explain in the game before exporting.' }}</p>
+          }
+          @if (filteredRows().length > rowLimit()) { <button class="button more-button" (click)="more()">Show more expressions</button> }
+        </div>
+        @if (absentRows().length) {
+          <div class="absent-list"><p class="section-label">{{ model()?.explanation?.truncated || model()?.displayTruncated ? 'OTHER EXPRESSIONS · VISIT UNKNOWN' : model()?.explanation ? 'UNVISITED EXPRESSIONS' : 'UNEXECUTED PROGRAM' }}</p>
+            @for (row of absentRows().slice(0, 200); track row.id) {
+              <button class="tree-row absent" [class.selected]="selected()?.id === row.id" [attr.aria-pressed]="selected()?.id === row.id" (click)="choose(row)"><span class="node-icon">{{ rowIcon(row) }}</span><span class="row-label"><span class="row-title">{{ row.operation }}</span><span class="row-edge">{{ status(row.status) }}</span></span><span class="row-value">—</span></button>
+            }
+            @if (absentRows().length > 200) { <p class="help">{{ absentRows().length - 200 }} more expressions. Narrow the search to find them.</p> }
+          </div>
+        }
+      </div>
+      <div id="diagnostics-view" role="tabpanel" aria-labelledby="diagnostics-tab" [hidden]="activeTab() !== 'diagnostics'"><div class="diagnostics-list">
+        @for (item of model()?.diagnostics || []; track item.id) {
+          <button class="error-card" [class.selected]="selected()?.id === item.id" (click)="chooseDiagnostic(item)"><strong>{{ item.stage }} / {{ item.error?.code }}</strong><p>{{ item.error?.message }}</p><small>{{ item.source.file }}{{ item.source.path }}</small></button>
+        } @empty { <p class="empty">No diagnostics in this export. Value-dependent checks still run in the game.</p> }
+      </div></div>
+      <div class="panel-foot">Select an expression to follow its origin.</div>
+    </aside>
+    <section class="panel detail-panel" aria-labelledby="detail-heading">
+      <div class="panel-heading"><h2 id="detail-heading">Selected expression</h2><span class="badge" [class.error]="selected()?.error || rowFailed(selected() || {id:'', path:null, source:{file:'',path:''}})" [class.quiet]="selected()?.absent">{{ selected()?.error ? selected()?.stage : status(selected()?.status) }}</span></div>
+      <div class="node-details">
+        @if (selected(); as item) {
+          <h3 class="node-operation">{{ item.error?.code || item.operation }}</h3><code class="path">{{ selectionPath() || '/' }}</code>
+          @if (item.error) {
+            <div class="error-message">{{ item.error.message }}</div>
+          } @else {
+            <p class="detail-label">Output value</p>
+            @if (!item.absent && item.node.output) { <div class="output-box"><strong>{{ snapshot(item.node.output) }}</strong><span>{{ item.node.output.type }}{{ item.node.output.truncated ? ' · partial snapshot' : '' }}</span></div> }
+            @else { <p class="help">{{ item.status === 'not_recorded' ? 'This expression is missing from the trace. A partial trace does not prove it was not executed.' : 'No value was produced for this expression.' }}</p> }
+            @if (!item.absent && item.node.selected_branch) { <p class="help">Selected branch: {{ item.node.selected_branch }}</p> }
+            @if (!item.absent && item.node.error) { <div class="error-message">{{ item.node.error.code }}: {{ item.node.error.message }}</div> }
+          }
+          @if (detailEntries().length) { <p class="detail-label">{{ item.error ? 'Values at the time of failure' : 'Inputs and parameters' }}</p><dl class="value-list">
+            @for (entry of detailEntries(); track $index) { <div class="value-item"><dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd></div> }
+          </dl> }
+          @if (entryCount() > 256) { <p class="help">Showing the first 256 of {{ entryCount() }} inputs. Select a child expression for its details.</p> }
+          @if (!item.error && !item.absent) { <p class="help">Node {{ item.node.node_id }} · occurrence {{ item.node.execution_id }}</p> }
+          @if (item.source; as source) {
+            <p class="detail-label">Provenance</p><div class="provenance"><div>{{ source.file }}</div><div>{{ source.path || '/' }}</div><div>{{ source.line && source.byte_column ? 'Line ' + source.line + ' · UTF-8 column ' + source.byte_column : 'Line and column not supplied' }}</div></div>
+            <button class="button attach" (click)="showOriginal()">View original mod</button>
+          }
+        } @else { <p class="empty">Open an inspection or choose an example.</p> }
+      </div>
+    </section>
+    <section class="panel source-panel" aria-labelledby="source-heading">
+      <div class="panel-heading"><h2 id="source-heading">At the source</h2><label class="check compact"><input type="checkbox" [ngModel]="formatSource()" (ngModelChange)="formatSource.set($event)"> Format</label></div>
+      <div class="tabs" role="tablist" aria-label="Source type">
+        <button role="tab" [class.active]="sourceTab() === 'fragment'" [attr.aria-selected]="sourceTab() === 'fragment'" aria-controls="source-code" (click)="sourceTab.set('fragment')">Merged fragment</button>
+        <button role="tab" [class.active]="sourceTab() === 'origin'" [attr.aria-selected]="sourceTab() === 'origin'" aria-controls="source-code" (click)="sourceTab.set('origin')">Original mod</button>
+      </div>
+      <div class="source-location"><span>{{ sourceView().file }}</span><code>{{ sourceView().pointer }}</code></div>
+      <div class="source-note">{{ sourceView().note }}</div>
+      <div #sourceCode id="source-code" class="code-view" role="region" aria-label="JSON source text" tabindex="0">
+        @if (sourceView().message) { <p class="empty">{{ sourceView().message }}</p> }
+        @for (line of sourceView().lines; track line.number) { <div class="code-line" [class.highlight]="line.highlight"><span class="line-number">{{ line.number }}</span><span class="line-text">{{ line.text }}</span></div> }
+      </div>
+      @if (sourceView().attachTarget) { <button class="button attach" (click)="sourceInput.click()">Attach this source file</button> }
+      <input #sourceInput type="file" accept=".json,application/json,text/plain" hidden (change)="attachFile($event)">
+    </section>
+  </section>
+  <footer><span>RESOLVER / MODDING TOOLS</span><span>Local inspection · no game scripts are executed here</span></footer>
+</main>

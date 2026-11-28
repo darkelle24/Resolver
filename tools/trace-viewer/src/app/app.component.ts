@@ -1,0 +1,166 @@
+import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, afterRenderEffect, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import M from '../../model.js';
+import '../../examples.js';
+import type { Inspection, Selection, ValueSnapshot } from './inspection.types';
+import { SourcePresenter } from './source-presenter';
+
+@Component({
+  selector: 'resolver-inspector',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AppComponent {
+  @ViewChild('sourceCode') private sourceCode?: ElementRef<HTMLElement>;
+  readonly examples = globalThis.ResolverExamples ?? [];
+  readonly model = signal<Inspection | null>(null);
+  readonly selected = signal<Selection | null>(null);
+  readonly activeTab = signal<'trace' | 'diagnostics'>('trace');
+  readonly sourceTab = signal<'fragment' | 'origin'>('fragment');
+  readonly formatSource = signal(true);
+  readonly example = signal('0');
+  readonly documentName = signal('');
+  readonly search = signal('');
+  readonly errorsOnly = signal(false);
+  readonly rowLimit = signal(400);
+  readonly notice = signal('');
+  readonly noticeError = signal(false);
+  private ticket = 0;
+  private presenter = new SourcePresenter();
+
+  readonly filteredRows = computed(() => M.filterRows(this.model()?.rows ?? [], this.search(), this.errorsOnly()));
+  readonly visibleRows = computed(() => this.filteredRows().slice(0, this.rowLimit()));
+  readonly absentRows = computed(() => M.filterRows(this.model()?.absent ?? [], this.search(), this.errorsOnly()));
+  readonly sourceView = computed(() => this.presenter.present(this.model(), this.selected(), this.sourceTab(), this.formatSource()));
+  readonly hasExecution = computed(() => !!(this.model()?.execution || this.model()?.explanation));
+  readonly sessionError = computed(() => !!this.model()?.diagnostics.length || this.hasExecution() && !this.model()?.success);
+  readonly sessionStatus = computed(() => this.sessionError() ? 'Needs attention' : this.hasExecution() ? 'Execution succeeded' : this.model()?.success ? 'Ready, not executed' : 'Ready to inspect');
+  readonly sourceCount = computed(() => new Set([...(this.model()?.rows ?? []), ...(this.model()?.absent ?? []), ...(this.model()?.diagnostics ?? [])]
+    .map(row => row.source?.file).filter(file => file && !file.startsWith('<'))).size);
+  readonly selectionPath = computed(() => {
+    const model = this.model(), selected = this.selected();
+    if (!model || !selected) return '';
+    try { return M.logicalPath(model, selected) ?? 'Unknown location in fragment'; } catch { return 'Unknown location in fragment'; }
+  });
+  readonly detailEntries = computed((): [string, string][] => {
+    const selected = this.selected(), model = this.model();
+    if (!selected || !model) return [];
+    if (selected.error) return Object.entries(selected.error.json_instruction?.inputs ?? {}).slice(0, 256)
+      .map(([key, value]) => [key, `${this.snapshot(value)} · ${value.type}`]);
+    const node = selected.node;
+    const children = new Set(selected.absent ? [] : M.traceChildren(node, model.programNodes.get(node.node_id)).map(child => child.input));
+    return Object.entries(selected.absent ? node.parameters ?? {} : node.inputs ?? {}).slice(0, 256).map(([key, value]: [string, any]) => {
+      if (selected.absent) return [key, this.snapshot(value)];
+      if (children.has(key)) return [key, Array.isArray(value) ? `${value.length} recorded occurrences` : `${this.snapshot(value.output)}${value.output ? ` · ${value.output.type}` : ''}`];
+      return [key, M.preview(value)];
+    });
+  });
+  readonly entryCount = computed(() => {
+    const item = this.selected();
+    return Object.keys(item?.error ? item.error.json_instruction?.inputs ?? {} : item?.absent ? item.node?.parameters ?? {} : item?.node?.inputs ?? {}).length;
+  });
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.sourceView();
+      const code = this.sourceCode?.nativeElement;
+      const highlight = code?.querySelector<HTMLElement>('.highlight');
+      if (code && highlight) code.scrollTop += highlight.getBoundingClientRect().top - code.getBoundingClientRect().top - 30;
+    });
+    if (this.examples.length) void this.chooseExample('0');
+    else this.notice.set('Open a Resolver inspection export to get started.');
+  }
+
+  status(value?: string): string {
+    const states: Record<string, string> = { completed: 'Computed', failed: 'Failed', aborted: 'Interrupted', running: 'Running',
+      not_visited: 'Not visited', not_recorded: 'Not recorded', not_executed: 'Not executed' };
+    return states[value ?? ''] ?? value ?? '—';
+  }
+  snapshot(value?: ValueSnapshot | null): string { return value ? M.preview(value.value) : '—'; }
+  rowIcon(row: Selection): string { return ({ multiply: '×', add: '+', read_variable: '$', constant: '#' } as Record<string, string>)[row.operation ?? ''] ?? '{ }'; }
+  rowValue(row: Selection): string { return row.absent ? '—' : row.node?.error ? 'error' : this.snapshot(row.node?.output); }
+  rowFailed(row: Selection): boolean { return row.status === 'failed' || row.status === 'aborted'; }
+  choose(row: Selection): void { this.selected.set(row); }
+  chooseDiagnostic(row: Selection): void { this.sourceTab.set('fragment'); this.selected.set(row); }
+  filterChanged(): void { this.rowLimit.set(400); }
+  more(): void { this.rowLimit.update(limit => limit + 400); }
+  showOriginal(): void { this.sourceTab.set('origin'); }
+
+  async chooseExample(value: string): Promise<void> {
+    if (value === '') return;
+    const example = this.examples[Number(value)];
+    if (!example) return;
+    const ticket = ++this.ticket;
+    try { if (await this.load(example.document, example.label, ticket)) this.example.set(value); }
+    catch (error) { if (ticket === this.ticket) this.fail(error); }
+  }
+
+  async importFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement, file = input.files?.[0];
+    if (!file) return;
+    const ticket = ++this.ticket;
+    try {
+      if (file.size > M.MAX_BYTES) throw new Error('The export exceeds the 32 MiB import limit.');
+      const document = JSON.parse(await file.text());
+      if (await this.load(document, file.name, ticket)) this.example.set('');
+    } catch (error) { if (ticket === this.ticket) this.fail(error); }
+    finally { input.value = ''; }
+  }
+
+  async attachFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement, file = input.files?.[0];
+    const model = this.model(), target = this.sourceView().attachTarget;
+    if (!file || !model || !target) return;
+    try {
+      if (file.size > 16 * 1024 * 1024) throw new Error('The source file exceeds 16 MiB.');
+      const content = await file.text();
+      if (this.model() !== model) return;
+      M.attachSource(model, target, content);
+      this.presenter.clear();
+      this.model.set({ ...model, sources: new Map(model.sources) });
+    } catch (error) { this.fail(error); }
+    finally { input.value = ''; }
+  }
+
+  download(): void {
+    const model = this.model();
+    if (!model) return;
+    try {
+      const url = URL.createObjectURL(new Blob([M.serializeDocument(model)], { type: 'application/json' }));
+      const link = document.createElement('a'); link.href = url; link.download = 'resolver-inspection.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) { this.fail(error); }
+  }
+
+  private async load(input: unknown, name: string, ticket: number): Promise<boolean> {
+    const next = M.normalize(input);
+    let hashWarning = '';
+    if (next.sourceJson !== null && next.sourceHash) {
+      if (globalThis.crypto?.subtle) {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(next.sourceJson));
+        const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (hash !== next.sourceHash.toLowerCase()) throw new Error('The source text does not match its hash. This export may have been changed or mixed with another script.');
+      } else hashWarning = 'This browser cannot verify the source-text hash in the current context.';
+    }
+    if (ticket !== this.ticket) return false;
+    const selected = next.rows[0] ?? next.diagnostics[0] ?? next.absent[0] ?? null;
+    // Prepare source presentation before replacing the usable inspection.
+    this.presenter.clear(); this.presenter.present(next, selected, 'fragment', this.formatSource());
+    const warnings = [hashWarning];
+    if (next.explanation?.truncated) warnings.push('Partial trace: a missing expression may still have been executed.');
+    if (next.displayTruncated) warnings.push('The view is limited to 20,000 expressions and a depth of 128.');
+    if (next.opaqueProjectInputs) warnings.push('Project-node inputs remain opaque in a standalone trace. Open a complete inspection to explore their expressions.');
+    if (next.validation?.truncated) warnings.push('Validation reached its diagnostic limit. More errors may be present.');
+    this.model.set(next); this.selected.set(selected); this.documentName.set(name);
+    this.search.set(''); this.errorsOnly.set(false); this.rowLimit.set(400);
+    this.activeTab.set(!next.rows.length && next.diagnostics.length ? 'diagnostics' : 'trace');
+    this.sourceTab.set('fragment'); this.noticeError.set(false); this.notice.set(warnings.filter(Boolean).join(' '));
+    return true;
+  }
+  private fail(error: unknown): void {
+    this.notice.set(error instanceof Error ? error.message : 'This export could not be opened.');
+    this.noticeError.set(true);
+  }
+}

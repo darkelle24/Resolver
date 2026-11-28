@@ -329,6 +329,77 @@ Une erreur de parsing arrête l'analyse du document. En C#, un schéma invalide 
 une erreur d'argument ; dans Godot, il produit un diagnostic `INVALID_ARGUMENT`.
 La validation est facultative et ne change pas les API de compilation existantes.
 
+## Préparer un événement et inspecter son calcul
+
+Au chargement des mods, utiliser `PrepareFragment` pour valider le contexte de
+l'événement puis le compiler. Le résultat n'expose un `Script` que si les deux
+étapes réussissent. Le jeu conserve son ancien handle si le nouveau chargement échoue.
+Le chargeur et le fusionneur du jeu restent responsables de sélectionner `onAttack`.
+
+```csharp
+var preparation = engine.PrepareFragment(item["onAttack"], schema, metadata);
+if (!preparation.Success)
+{
+    File.WriteAllText("onAttack.inspection.json", preparation.ExportInspectionJson());
+    return; // consulter Validation.Diagnostics et CompilationError
+}
+var attackScript = preparation.Script!;
+var execution = engine.Execute(attackScript,
+    new Dictionary<string, DynValue> { ["hp_max_target"] = DynValue.FromInt(50) },
+    new VmExecutionOptions { Explain = true });
+File.WriteAllText("onAttack.inspection.json", preparation.ExportInspectionJson(execution));
+```
+
+Depuis GDScript, les méthodes portent les mêmes noms :
+
+```gdscript
+var preparation = engine.PrepareFragment(item["onAttack"], schema, metadata)
+if not preparation.Success:
+    print(preparation.Validation.ToJson())
+    if preparation.CompilationError:
+        print(preparation.CompilationError.ToJson())
+    return
+var options = load("res://addons/resolver/src/godot/VmExecutionOptionsObject.cs").new()
+options.Explain = true
+var execution = engine.Execute(preparation.Script, {"hp_max_target": 50}, options)
+var inspection_json = preparation.ExportInspectionJson(execution)
+```
+
+[Exemple complet de chargement](examples/on_attack_loader.gd), aussi livré dans
+`res://addons/resolver/examples/on_attack_loader.gd` : validation au chargement,
+conservation de l'événement précédent après échec, exécution et export dans `user://`.
+
+L'[inspecteur Angular en anglais](tools/trace-viewer/README.md) est aussi livré comme
+application Windows portable. Double-cliquer sur
+`artifacts/trace-viewer/Resolver-Inspector-0.1.0-Windows-x64.exe`, puis utiliser
+**Open inspection** pour choisir le JSON. L'application fonctionne hors ligne,
+sans Node installé ni serveur à lancer. Pour la construire depuis les sources :
+
+```text
+cd tools/trace-viewer
+npm ci
+npm run package:win
+```
+
+Pour développer, `npm start` compile puis ouvre directement l'application ;
+`npm run dev` reste disponible pour un aperçu dans le navigateur.
+Les six exemples inclus proviennent de vraies
+exécutions. Sélectionner une expression affiche ses entrées et son résultat ;
+sélectionner une erreur retrouve son fragment et sa provenance. Le panneau
+**Original mod** affiche le fichier original s'il est joint, ou permet de le
+charger localement. Les fichiers restent sur l'appareil.
+
+En C#, `ExportInspectionJson(execution, sourceDocuments)` accepte un dictionnaire
+`nom du fichier -> texte JSON original`. Depuis GDScript, fournir un
+`Dictionary[String, String]` comme second argument. Sans texte original, le nom,
+le pointeur et les positions connus restent consultables. L'export n'ouvre aucun
+fichier et ne réexécute jamais l'événement. Une exécution jointe doit avoir `Explain`
+activé et correspondre exactement au script préparé ; sinon l'export la refuse.
+
+Les traces partielles et les instantanés tronqués sont signalés. Une expression
+absente d'une trace partielle n'est pas déclarée « non exécutée ».
+[Contrat d'inspection, limites et vérifications](docs/EVENT_INSPECTION.md).
+
 ## Métadonnées et provenance après fusion
 
 Les métadonnées sont une classe typée, pas des champs à ajouter au langage JSON :

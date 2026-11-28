@@ -2,6 +2,9 @@ bin/
 obj/
 .godot/
 artifacts/
+tools/trace-viewer/node_modules/
+tools/trace-viewer/dist/
+tools/trace-viewer/.angular/
 tests/godot-project/addons/resolver/
 *.user
 
