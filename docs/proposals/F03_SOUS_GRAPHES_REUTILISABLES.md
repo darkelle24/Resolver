@@ -1,16 +1,18 @@
 # F03 — Bibliothèque de sous-graphes paramétrés
 
+[Nomenclature des termes](<../NOMENCLATURE.md>)
+
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
 
 [Sommaire des propositions](README.md) · [Documentation de l'existant](../README.md)
 
 ## Résumé
 
-Permettre au jeu de définir une formule ou une règle une seule fois, puis de la réutiliser avec des paramètres dans plusieurs événements. La première piste envisagée est une composition résolue pendant la préparation, avant l'exécution.
+Permettre au jeu de définir une formule ou une règle une seule fois, puis de la réutiliser avec des paramètres dans plusieurs événements. La première piste envisagée est une composition résolue pendant la [préparation](../NOMENCLATURE.md#preparation), avant l'exécution.
 
 ## Situation actuelle vérifiée
 
-Le langage comporte expressions, séquences, boucles et variables locales par invocation. Les extensions peuvent être écrites en C# ou GDScript avec des nœuds et callbacks. Le catalogue intégré ne fournit pas de bibliothèque de sous-graphes JSON paramétrés avec résolution de dépendances et provenance des définitions.
+Le langage comporte expressions, séquences, boucles et [variables locales](../NOMENCLATURE.md#variables) par invocation. Les extensions peuvent être écrites en [C#](../NOMENCLATURE.md#csharp-lua) ou [GDScript](../NOMENCLATURE.md#godot-gdscript) avec des [nœuds](../NOMENCLATURE.md#noeud) et callbacks. Le [catalogue](../NOMENCLATURE.md#catalogue) intégré ne fournit pas de bibliothèque de [sous-graphes](../NOMENCLATURE.md#sous-graphe) [JSON](../NOMENCLATURE.md#json) paramétrés avec résolution de dépendances et [provenance](../NOMENCLATURE.md#provenance) des définitions.
 
 - [Langage et variables locales](../LANGUAGE.md).
 - [Compilation des expressions](../../src/central/compiler/VmJsonCompiler.cs).
@@ -18,15 +20,15 @@ Le langage comporte expressions, séquences, boucles et variables locales par in
 
 ## Pourquoi l'envisager et ce qu'elle apporterait
 
-Cette fonction réduirait la duplication de grandes formules entre événements et faciliterait les corrections communes. Elle deviendrait intéressante lorsque plusieurs mods ou contenus répètent réellement les mêmes structures. Si quelques opérations hôtes suffisent, un nœud de projet existant reste plus simple et peut éviter de créer un second système de composition.
+Cette fonction réduirait la duplication de grandes formules entre événements et faciliterait les corrections communes. Elle deviendrait intéressante lorsque plusieurs [mods](../NOMENCLATURE.md#mod) ou contenus répètent réellement les mêmes structures. Si quelques opérations hôtes suffisent, un nœud de projet existant reste plus simple et peut éviter de créer un second système de composition.
 
 ## Possibilités et alternatives
 
 | Option | Avantage | Inconvénient | Position proposée |
 | --- | --- | --- | --- |
-| Copier le JSON ou proposer des modèles d'éditeur | Très peu de changement dans le moteur ; chaque événement reste autonome. | Une correction commune doit être répercutée dans les copies. | Alternative à garder si la duplication est occasionnelle. |
-| Résoudre et développer des sous-graphes à la préparation | Réutilisation de formules JSON avec dépendances connues avant l'invocation. | Expansion, cache, diagnostics et portée des paramètres deviennent plus complexes. | Option privilégiée pour une première version sans récursion. |
-| Ajouter des appels de fonctions utilisateur à l'exécution | Évite certaines expansions et permettrait des appels plus élaborés. | Introduit cadres d'appel, portée, récursion et nouveaux budgets runtime. | Non retenu au départ : changement de langage beaucoup plus large. |
+| Copier le JSON ou proposer des modèles d'éditeur | Très peu de changement dans le moteur ; chaque [événement](../NOMENCLATURE.md#fragment) reste autonome. | Une correction commune doit être répercutée dans les copies. | Alternative à garder si la duplication est occasionnelle. |
+| Résoudre et développer des sous-graphes à la préparation | Réutilisation de formules JSON avec dépendances connues avant l'invocation. | Expansion, [cache](../NOMENCLATURE.md#cache), [diagnostics](../NOMENCLATURE.md#diagnostic) et portée des paramètres deviennent plus complexes. | Option privilégiée pour une première version sans récursion. |
+| Ajouter des appels de fonctions utilisateur à l'exécution | Évite certaines expansions et permettrait des appels plus élaborés. | Introduit cadres d'appel, portée, récursion et nouveaux [budgets](../NOMENCLATURE.md#budgets) runtime. | Non retenu au départ : changement de langage beaucoup plus large. |
 
 Ces positions sont des recommandations de cette fiche, pas des décisions déjà prises par le mainteneur.
 
@@ -43,7 +45,7 @@ Ces positions sont des recommandations de cette fiche, pas des décisions déjà
 
 Le chargeur du jeu choisirait les définitions disponibles. La préparation résoudrait les identifiants, vérifierait les cycles et les paramètres, puis construirait un programme développé que la VM existante pourrait exécuter. L'identité des dépendances devrait participer au cache. Une erreur devrait permettre de retrouver à la fois la définition fautive et son utilisation, sans faire passer le texte développé pour le fichier original.
 
-Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom d'API, format nouveau ou résultat de performance n'est garanti par cette proposition.
+Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom d'[API](../NOMENCLATURE.md#api), format nouveau ou résultat de performance n'est garanti par cette proposition.
 
 ## Avantages
 
@@ -55,10 +57,10 @@ Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom
 
 | Risque ou coût | Limite ou mesure proposée |
 | --- | --- |
-| Explosion du programme développé | Borner taille totale, profondeur et nombre d'expansions avant allocation ; refuser une préparation trop grande avec diagnostic localisé. |
+| Explosion du programme développé | Borner taille totale, profondeur et nombre d'expansions avant [allocation](../NOMENCLATURE.md#allocation) ; refuser une préparation trop grande avec diagnostic localisé. |
 | Captures et collisions de variables | Séparer les noms internes de chaque expansion ; spécifier l'usage des variables hôtes et préserver l'isolation de chaque invocation. |
-| Références de collections et effets | Conserver la sémantique de référence existante des arguments ; ne pas promettre que la composition clone les objets ou annule leurs mutations. |
-| Diagnostic et compatibilité des exports | Définir comment représenter définition et appel ; tester un nouveau contrat d'export ou une extension compatible, sans réinterpréter les champs actuels de source. |
+| Références de [collections](../NOMENCLATURE.md#collections) et effets | Conserver la sémantique de référence existante des arguments ; ne pas promettre que la composition clone les objets ou annule leurs mutations. |
+| Diagnostic et [compatibilité](../NOMENCLATURE.md#migration) des exports | Définir comment représenter définition et appel ; tester un nouveau contrat d'export ou une extension compatible, sans réinterpréter les champs actuels de source. |
 
 ## Compatibilité et impact pour les projets consommateurs
 
@@ -85,18 +87,18 @@ Les trois situations ci-dessus illustrent un comportement futur proposé ; elles
 - Une définition utilisée deux fois ne partage pas accidentellement ses locales internes entre ses deux expansions.
 - Chaque argument avec effet observable est évalué une seule fois, dans l'ordre documenté.
 - Un cycle, une définition absente ou un budget de développement dépassé bloque la préparation avec une localisation exploitable.
-- Changer une dépendance produit un nouveau handle pour les événements concernés, sans modifier ceux déjà retournés.
+- Changer une dépendance produit un nouveau [handle](../NOMENCLATURE.md#handle) pour les événements concernés, sans modifier ceux déjà retournés.
 - Une erreur permet de retrouver définition et utilisation sans inventer de position dans les fichiers originaux.
 - Les événements existants sans sous-graphe conservent résultats, erreurs et ordre d'évaluation.
 
 ## Dépendances et étapes
 
-F02 est un préalable recommandé pour établir des tests de sémantique et de non-régression avant d'étendre le langage. F01 pourrait ensuite fournir l'édition guidée. Un stockage de bibliothèques ne doit pas dépendre de F05 ni d'un réseau. Charge relative : très élevée, car la proposition touche compilation, cache, portée des noms et formats d'inspection.
+F02 est un préalable recommandé pour établir des tests de sémantique et de non-régression avant d'étendre le langage. F01 pourrait ensuite fournir l'édition guidée. Un stockage de bibliothèques ne doit pas dépendre de F05 ni d'un réseau. Charge relative : très élevée, car la proposition touche [compilation](../NOMENCLATURE.md#compilation), cache, portée des noms et formats d'inspection.
 
 Ces pistes ne constituent pas un calendrier ni une estimation de charge chiffrée. Un prototype et des usages réels sont nécessaires avant de choisir un périmètre définitif.
 
 ## Questions à trancher avant implémentation
 
-- Une bibliothèque doit-elle être figée par version explicite, par empreinte de contenu ou par les deux ?
+- Une bibliothèque doit-elle être figée par version explicite, par [empreinte](../NOMENCLATURE.md#empreinte) de contenu ou par les deux ?
 - Les variables hôtes doivent-elles être obligatoirement passées comme paramètres pour éviter les dépendances cachées ?
 - Quelle représentation de la provenance permettra aux anciens outils de refuser ou d'afficher honnêtement les nouveaux exports ?

@@ -1,16 +1,18 @@
 # F09 — Plans d'actions et effets différés
 
+[Nomenclature des termes](<../NOMENCLATURE.md>)
+
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
 
 [Sommaire des propositions](README.md) · [Documentation de l'existant](../README.md)
 
 ## Résumé
 
-Ajouter un mode qui calcule un plan d'actions sans appliquer immédiatement ces actions au monde du jeu. Le jeu pourrait examiner ce plan, vérifier ses cibles et décider de son application. Cette séparation n'apporterait pas automatiquement une transaction ou un rollback.
+Ajouter un mode qui calcule un [plan d'actions](../NOMENCLATURE.md#effets-differes) sans appliquer immédiatement ces actions au monde du jeu. Le jeu pourrait examiner ce plan, vérifier ses cibles et décider de son application. Cette séparation n'apporterait pas automatiquement une [transaction](../NOMENCLATURE.md#effet-transaction) ou un rollback.
 
 ## Situation actuelle vérifiée
 
-Aujourd'hui, les appels hôtes et les écritures sur objets peuvent agir pendant l'exécution. Une erreur ultérieure n'annule pas les effets déjà produits. Le jeu contrôle les fonctions et objets exposés, mais il n'existe pas de contrat générique de plan d'actions, de validation puis de reçu d'application.
+Aujourd'hui, les appels hôtes et les écritures sur objets peuvent agir pendant l'exécution. Une erreur ultérieure n'annule pas les effets déjà produits. Le jeu contrôle les fonctions et objets exposés, mais il n'existe pas de [contrat](../NOMENCLATURE.md#api) générique de plan d'actions, de validation puis de reçu d'application.
 
 - [Effets déjà produits en cas d'échec](../RUNTIME.md#effets-déjà-produits-en-cas-déchec).
 - [Autorisation de l'adaptateur hôte](../SECURITY.md).
@@ -18,33 +20,33 @@ Aujourd'hui, les appels hôtes et les écritures sur objets peuvent agir pendant
 
 ## Pourquoi l'envisager et ce qu'elle apporterait
 
-Cette piste aiderait les projets qui souhaitent prévisualiser une règle, valider des actions avant de toucher au monde ou tester les intentions d'un événement. Elle ne serait pas utile pour tous les événements, notamment ceux qui dépendent de lectures après chaque mutation immédiate. Elle demande une adaptation explicite des scripts et de l'hôte plutôt qu'une conversion automatique des callbacks existants.
+Cette piste aiderait les projets qui souhaitent prévisualiser une règle, valider des actions avant de toucher au monde ou tester les intentions d'un événement. Elle ne serait pas utile pour tous les événements, notamment ceux qui dépendent de lectures après chaque mutation immédiate. Elle demande une adaptation explicite des scripts et de l'hôte plutôt qu'une [conversion](../NOMENCLATURE.md#conversion) automatique des [callbacks](../NOMENCLATURE.md#callback) existants.
 
 ## Possibilités et alternatives
 
 | Option | Avantage | Inconvénient | Position proposée |
 | --- | --- | --- | --- |
 | Conserver les effets immédiats | Intégration directe et comportement actuel préservé. | Un calcul interrompu peut avoir déjà modifié le monde. | Mode à conserver pour les usages qui en ont besoin. |
-| Collecter un plan avec un adaptateur de commandes | Prévisualisation et contrôle avant l'application ; tests sur les intentions. | Nouveau protocole métier et gestion des cibles devenues périmées. | Option privilégiée pour un mode distinct et volontaire. |
-| Fournir une transaction générique ou annuler tous les callbacks | Promesse d'atomicité attractive. | La VM ne connaît pas toutes les ressources et opérations du jeu ; une compensation peut être impossible. | Non retenue comme garantie du cœur. Une transaction reste une responsabilité explicite de l'hôte. |
+| Collecter un plan avec un [adaptateur](../NOMENCLATURE.md#facade) de commandes | Prévisualisation et contrôle avant l'application ; tests sur les intentions. | Nouveau protocole métier et gestion des cibles devenues périmées. | Option privilégiée pour un mode distinct et volontaire. |
+| Fournir une transaction générique ou annuler tous les callbacks | Promesse d'atomicité attractive. | La [VM](../NOMENCLATURE.md#vm) ne connaît pas toutes les ressources et opérations du jeu ; une compensation peut être impossible. | Non retenue comme garantie du cœur. Une transaction reste une responsabilité explicite de l'hôte. |
 
 Ces positions sont des recommandations de cette fiche, pas des décisions déjà prises par le mainteneur.
 
 ## Périmètre d'une première version
 
-- Définir un mode séparé de collecte et un catalogue d'actions autorisées par le jeu, avec types de paramètres et limites de taille.
+- Définir un mode séparé de collecte et un [catalogue](../NOMENCLATURE.md#catalogue) d'actions autorisées par le jeu, avec types de paramètres et limites de taille.
 - Ne fournir au calcul que des données de lecture appropriées et des fonctions de collecte contrôlées ; aucun objet brut du jeu ni callback d'effet immédiat dans la surface autorisée du script.
-- Employer des identifiants de cibles et révisions du monde définis par l'hôte, sans sérialiser de références CLR comme preuves de validité.
-- Capturer les paramètres de chaque intention comme des données complètes, détachées et bornées au moment de sa collecte. Une valeur non représentable ou une capture tronquée serait refusée, sans devenir un paramètre exécutable incomplet.
+- Employer des identifiants de cibles et révisions du monde définis par l'hôte, sans sérialiser de références [CLR](../NOMENCLATURE.md#dotnet-clr) comme preuves de validité.
+- Capturer les paramètres de chaque intention comme des données complètes, détachées et bornées au moment de sa collecte. Une valeur non représentable ou une capture [tronquée](../NOMENCLATURE.md#troncature) serait refusée, sans devenir un paramètre exécutable incomplet.
 - Limiter nombre d'actions, volume de paramètres et coût du calcul ; jeter le plan incomplet si le calcul échoue.
-- Livrer d'abord calcul, affichage et validation d'un plan. L'application réelle resterait une opération explicitement fournie et déclenchée par le jeu.
+- Livrer d'abord calcul, affichage et validation d'un plan. L'application réelle resterait une [opération](../NOMENCLATURE.md#noeud) explicitement fournie et déclenchée par le jeu.
 - Décrire un résultat d'application par action avant tout ajout d'application intégrée, avec états appliquée, refusée, non tentée ou résultat inconnu.
 
 ## Fonctionnement envisagé
 
-Le jeu construirait un contexte de lecture cohérent pour sa règle et autoriserait une surface de collecte. L'événement produirait une valeur et des intentions, sans appliquer ces intentions. L'hôte vérifierait les capacités, paramètres, cibles et révisions du plan avant de choisir son point d'application. Il pourrait refuser un plan périmé. Les lectures et objets de son contexte exigeraient une politique d'isolement bornée : une copie superficielle d'un dictionnaire C# ne rend pas ses objets imbriqués immuables.
+Le jeu construirait un contexte de lecture cohérent pour sa règle et autoriserait une surface de collecte. L'événement produirait une valeur et des intentions, sans appliquer ces intentions. L'hôte vérifierait les [capacités](../NOMENCLATURE.md#capacite), paramètres, cibles et révisions du plan avant de choisir son point d'application. Il pourrait refuser un plan périmé. Les lectures et objets de son contexte exigeraient une politique d'isolement bornée : une [copie superficielle](../NOMENCLATURE.md#snapshot) d'un [dictionnaire](../NOMENCLATURE.md#collections) [C#](../NOMENCLATURE.md#csharp-lua) ne rend pas ses objets imbriqués immuables.
 
-Un plan finalisé resterait stable pendant sa prévisualisation, sa validation et son application. Une mutation ultérieure d'une collection source ne changerait pas les paramètres déjà collectés. Modifier une intention produirait un nouveau plan à identifier et vérifier ; un instantané de diagnostic partiel ne suffirait pas comme contenu d'une action à appliquer.
+Un plan finalisé resterait stable pendant sa prévisualisation, sa validation et son application. Une mutation ultérieure d'une collection source ne changerait pas les paramètres déjà collectés. Modifier une intention produirait un nouveau plan à identifier et vérifier ; un [instantané](../NOMENCLATURE.md#instantane-valeur) de [diagnostic](../NOMENCLATURE.md#diagnostic) partiel ne suffirait pas comme contenu d'une action à appliquer.
 
 Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom d'API, format nouveau ou résultat de performance n'est garanti par cette proposition.
 
@@ -52,7 +54,7 @@ Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom
 
 - Prévisualiser ce que la règle souhaite faire et expliquer les actions proposées.
 - Tester des intentions sans lancer les actions correspondantes dans une partie.
-- Laisser le jeu contrôler ses invariants et son point de synchronisation avant les mutations.
+- Laisser le jeu contrôler ses invariants et son point de [synchronisation](../NOMENCLATURE.md#concurrence) avant les mutations.
 
 ## Inconvénients et risques
 

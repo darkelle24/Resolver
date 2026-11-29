@@ -1,16 +1,18 @@
 # F10 — Diagnostic de compatibilité et migration assistée des mods
 
+[Nomenclature des termes](<../NOMENCLATURE.md>)
+
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
 
 [Sommaire des propositions](README.md) · [Documentation de l'existant](../README.md)
 
 ## Résumé
 
-Aider un projet à adopter une nouvelle version du moteur ou de ses contrats en repérant les usages incompatibles et en préparant des corrections explicables dans des copies de fichiers. L'outil commencerait par un rapport et une prévisualisation, avec les cas ambigus laissés à une décision humaine.
+Aider un projet à adopter une nouvelle version du moteur ou de ses [contrats](../NOMENCLATURE.md#api) en repérant les usages incompatibles et en préparant des corrections explicables dans des copies de fichiers. L'outil commencerait par un rapport et une prévisualisation, avec les cas ambigus laissés à une décision humaine.
 
 ## Situation actuelle vérifiée
 
-Le moteur exporte un catalogue de nœuds, valide des fragments fournis par le jeu et conserve une provenance quand elle lui est donnée. L'Inspector sait éditer les fichiers et comparer des diagnostics ou des inspections. Ces mécanismes ne constituent pas encore un système de règles de migration entre versions ou de transformation d'un ensemble de mods.
+Le moteur exporte un [catalogue](../NOMENCLATURE.md#catalogue) de [nœuds](../NOMENCLATURE.md#noeud), valide des [fragments](../NOMENCLATURE.md#fragment) fournis par le jeu et conserve une [provenance](../NOMENCLATURE.md#provenance) quand elle lui est donnée. L'[Inspector](../NOMENCLATURE.md#inspector) sait éditer les fichiers et comparer des [diagnostics](../NOMENCLATURE.md#diagnostic) ou des inspections. Ces mécanismes ne constituent pas encore un système de règles de [migration](../NOMENCLATURE.md#migration) entre versions ou de transformation d'un ensemble de mods.
 
 - [Catalogue et contrats existants](../EXTENSIONS.md).
 - [Sélection des fragments par l'hôte](../INTEGRATION.md).
@@ -27,7 +29,7 @@ Cette fonction aiderait les jeux qui font évoluer leurs nœuds et schémas sans
 | --- | --- | --- | --- |
 | Guide de migration et corrections manuelles | Peu de développement et décision humaine directe. | Oublis et répétitions lorsque les contenus sont nombreux. | Suffisant pour des changements peu fréquents. |
 | Rapport de compatibilité et propositions de transformations | Revue des modifications, cas ambigus explicites, copies contrôlables. | Nécessite contrats de versions et règles maintenues par le projet. | Approche privilégiée, en commençant par le diagnostic. |
-| Réécriture automatique de tous les JSON | Peu d'intervention en apparence. | Risque de toucher des métadonnées, changer des nombres ou inventer une équivalence de comportement. | Non retenue par défaut : le moteur ne possède ni la fusion ni la sémantique métier de chaque champ. |
+| Réécriture automatique de tous les [JSON](../NOMENCLATURE.md#json) | Peu d'intervention en apparence. | Risque de toucher des métadonnées, changer des nombres ou inventer une équivalence de comportement. | Non retenue par défaut : le moteur ne possède ni la fusion ni la sémantique métier de chaque champ. |
 
 Ces positions sont des recommandations de cette fiche, pas des décisions déjà prises par le mainteneur.
 
@@ -38,11 +40,11 @@ Ces positions sont des recommandations de cette fiche, pas des décisions déjà
 - Accepter des règles de migration déclaratives choisies par le développeur, avec préconditions et versions applicables, sans exécuter du code embarqué dans une règle importée.
 - Prévisualiser des modifications de plages source précises et leur justification ; commencer par des transformations simples et non ambiguës.
 - Écrire uniquement dans un nouveau dossier de copies choisi, sans écraser les originaux. Détecter une source modifiée depuis le diagnostic avant de produire sa copie.
-- Valider les fragments cibles avec un moteur et un registre de confiance compatibles ; ne pas charger automatiquement des compilateurs natifs depuis le profil ou la règle.
+- Valider les fragments cibles avec un moteur et un [registre](../NOMENCLATURE.md#registre) de confiance compatibles ; ne pas charger automatiquement des compilateurs natifs depuis le profil ou la règle.
 
 ## Fonctionnement envisagé
 
-Le jeu ou son outil indiquerait les documents et chemins d'événements concernés, car Resolver ne peut pas découvrir universellement tous les champs exécutables après fusion. L'outil comparerait les contrats puis construirait un plan de transformation lié aux empreintes des sources. Il afficherait les cas sûrs, conflictuels, non couverts ou incomplets. Après confirmation de l'utilisateur, il produirait les copies et un rapport de validation cible. Sans moteur cible disponible, il annoncerait seulement un contrôle de compatibilité incomplet.
+Le jeu ou son outil indiquerait les documents et chemins d'événements concernés, car [Resolver](../NOMENCLATURE.md#resolver) ne peut pas découvrir universellement tous les champs exécutables après fusion. L'outil comparerait les contrats puis construirait un plan de transformation lié aux empreintes des sources. Il afficherait les cas sûrs, conflictuels, non couverts ou incomplets. Après confirmation de l'utilisateur, il produirait les copies et un rapport de validation cible. Sans moteur cible disponible, il annoncerait seulement un contrôle de compatibilité incomplet.
 
 Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom d'API, format nouveau ou résultat de performance n'est garanti par cette proposition.
 
@@ -56,10 +58,10 @@ Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom
 
 | Risque ou coût | Limite ou mesure proposée |
 | --- | --- |
-| Confusion entre données et expressions | Utiliser les chemins sélectionnés par l'hôte ; ne pas parcourir les dictionnaires littéraux ou métadonnées comme du code. |
-| Perte de texte ou de valeurs numériques | Préserver les segments non modifiés et les tokens, notamment grands nombres de métadonnées, Float32 écrits en JSON et zéro signé ; ne pas resérialiser tout le mod via les nombres JavaScript. |
-| Règle périmée ou destructrice | Vérifier versions, préconditions et empreintes ; refuser une application ambiguë. Une empreinte identifie un contenu, sans authentifier son auteur. |
-| Validation assimilée à une preuve d'équivalence | Distinguer compatibilité statique, préparation et résultats de scénarios. Aucun de ces contrôles ne prouve tous les effets réels d'une partie. |
+| Confusion entre données et expressions | Utiliser les chemins sélectionnés par l'hôte ; ne pas parcourir les [dictionnaires](../NOMENCLATURE.md#collections) [littéraux](../NOMENCLATURE.md#constante) ou métadonnées comme du code. |
+| Perte de texte ou de valeurs numériques | Préserver les segments non modifiés et les tokens, notamment grands nombres de métadonnées, [Float32](../NOMENCLATURE.md#nombres) écrits en JSON et zéro signé ; ne pas resérialiser tout le mod via les nombres JavaScript. |
+| Règle périmée ou destructrice | Vérifier versions, préconditions et empreintes ; refuser une application ambiguë. Une [empreinte](../NOMENCLATURE.md#empreinte) identifie un contenu, sans authentifier son auteur. |
+| Validation assimilée à une preuve d'équivalence | Distinguer compatibilité statique, [préparation](../NOMENCLATURE.md#preparation) et résultats de scénarios. Aucun de ces contrôles ne prouve tous les effets réels d'une partie. |
 | Copies partielles ou accès excessif | Limiter taille, profondeur, nombre de fichiers et sortie à un dossier autorisé ; rendre les échecs par document explicites et ne jamais présenter le dossier partiel comme une migration complète. |
 | Chargement de code via un contrat cible | Lire catalogues et règles comme des données ; les éventuels composants natifs du validateur cible sont installés séparément et choisis comme code de confiance. |
 
@@ -75,7 +77,7 @@ Une règle applicable à deux versions connues proposerait de renommer un param�
 
 ### Exemple 2 — Variable supprimée sans remplacement évident
 
-Le rapport retrouverait les événements qui utilisent cette variable. Il les laisserait en adaptation manuelle, au lieu de substituer null ou une valeur inventée.
+Le rapport retrouverait les événements qui utilisent cette variable. Il les laisserait en adaptation manuelle, au lieu de substituer [null](../NOMENCLATURE.md#null-any-unavailable) ou une valeur inventée.
 
 ### Exemple 3 — Fichier modifié après le diagnostic
 

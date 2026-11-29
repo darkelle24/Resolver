@@ -1,34 +1,36 @@
 # Static fragment validation
 
+[Nomenclature des termes](<NOMENCLATURE.md>)
+
 [Documentation index](README.md) · [Consumer integration guide](INTEGRATION.md)
 
 ## Purpose and contract
 
-Mod authors need errors before an event runs, including misspelled variable names,
-incompatible inputs and incompatible event results. Existing compilation APIs stay
-unchanged. The optional validation API takes a fragment and an event context schema.
-The schema maps case-sensitive variable names to nonempty sets of VM type names;
-`any` can only appear alone. An empty variable map declares no available variables.
+[Mod](NOMENCLATURE.md#mod) authors need errors before an event runs, including misspelled variable names,
+incompatible [inputs](NOMENCLATURE.md#entrees-parametres) and incompatible event results. Existing [compilation](NOMENCLATURE.md#compilation) APIs stay
+unchanged. The optional validation [API](NOMENCLATURE.md#api) takes a [fragment](NOMENCLATURE.md#fragment) and an event context schema.
+The schema maps case-sensitive variable names to nonempty sets of [VM](NOMENCLATURE.md#vm) type names;
+[`any`](NOMENCLATURE.md#null-any-unavailable) can only appear alone. An empty variable map declares no available variables.
 Result types default to `any`.
 
-`VmEngine.ValidateFragment` accepts JsonNode or JsonElement. `ValidateFragmentJson`
+`VmEngine.ValidateFragment` accepts [JsonNode](NOMENCLATURE.md#json) or JsonElement. [`ValidateFragmentJson`](NOMENCLATURE.md#validation)
 accepts JSON text. Both take a required VmContextSchema and optional compilation
-metadata. Results expose Success, Diagnostics, InferredTypes and Truncated. Errors
+metadata. Results expose Success, [Diagnostics](NOMENCLATURE.md#diagnostic), [InferredTypes](NOMENCLATURE.md#inference) and Truncated. Errors
 are existing VmCompilationError objects with source locations and existing JSON
 serialization, including specialized missing-field information.
 
 Validation is a separate optional analysis, not proof that compilation or execution
-will succeed. It does not execute scripts, callbacks, custom compiler delegates,
-host methods, or constant-fold values. It does not modify the compilation cache.
-Every invocation snapshots the context schema and the current node registry.
+will succeed. It does not [execute](NOMENCLATURE.md#invocation) scripts, [callbacks](NOMENCLATURE.md#callback), custom compiler delegates,
+[host methods](NOMENCLATURE.md#hote), or constant-fold values. It does not modify the compilation cache.
+Every invocation [snapshots](NOMENCLATURE.md#snapshot) the context schema and the current [node](NOMENCLATURE.md#noeud) registry.
 
 ## Analysis and error handling
 
-LocatedJson supplies the existing parser, 16 MiB input limit, maximum depth of 128,
+LocatedJson supplies the existing parser, 16 [MiB](NOMENCLATURE.md#mib) input limit, maximum depth of 128,
 duplicate key detection, numeric policy and source mapping. VmJsonSyntax shares
-field lookup, literal decoding and tagged vector/color syntax with the compiler.
-The visitor uses actual registry registrations for aliases, required fields,
-variadic inputs, defaults, parameter types, enums and string length constraints.
+field lookup, [literal](NOMENCLATURE.md#constante) decoding and tagged vector/color syntax with the compiler.
+The visitor uses actual registry registrations for [aliases](NOMENCLATURE.md#alias), required fields,
+[variadic](NOMENCLATURE.md#variadique) inputs, defaults, parameter types, enums and string length constraints.
 Independent parameter and input errors are collected across sibling expressions.
 Unknown operations cannot be traversed because their input layout is unknown.
 Malformed JSON cannot be recovered, and produces one parser diagnostic.
@@ -51,26 +53,26 @@ promise; ValidateFragment does not validate future injected variable values.
 The visitor has the compiler's 100,000-expression limit. It retains at most 256
 ordinary diagnostics; an additional diagnostic stops traversal and sets Truncated.
 A node-limit diagnostic stops traversal globally. No validation diagnostics are
-automatically logged, so callers can display the returned collection once.
+automatically logged, so callers can display the returned [collection](NOMENCLATURE.md#collections) once.
 Expression expansion also stops at depth 128 with JSON_DEPTH_LIMIT, including
-recursive defaults registered by extensions. The fatal budget diagnostic never
+recursive defaults registered by extensions. The fatal [budget](NOMENCLATURE.md#budgets) diagnostic never
 increases the returned collection beyond 256 entries.
 
 Invalid host schemas throw ArgumentException in the core. Invalid metadata produces
-INVALID_METADATA. Godot catches boundary argument/conversion failures and returns
+INVALID_METADATA. [Godot](NOMENCLATURE.md#godot-gdscript) catches boundary argument/conversion failures and returns
 INVALID_ARGUMENT; parsed fragments and JSON text have separate overloads, and
 metadata is optional through real arity overloads.
 
 ## Alternatives and limits
 
-- Executing sample scripts would invoke game side effects and miss unvisited
+- Executing sample scripts would invoke game [side effects](NOMENCLATURE.md#effet-transaction) and miss unvisited
   branches. A definition-based visitor gives predictable, side-effect-free checks.
 - Calling the compiler for each subtree would repeatedly compile large trees and
   invoke project compiler delegates. Sharing syntax helpers avoids that work.
-- Full abstract interpretation and host function signatures would detect more
+- Full abstract interpretation and host function [signatures](NOMENCLATURE.md#contrat-fonction) would detect more
   errors but add new language contracts. This first version uses declared types
   and conservative built-in inference. A successful result remains advisory.
-- A separate external schema format could drift from the active node registry.
+- A separate external schema format could [drift](NOMENCLATURE.md#drift) from the active node registry.
   Registry snapshots keep extensions and aliases aligned with compilation.
 
 ## Changed files
@@ -100,15 +102,15 @@ Core tests cover promotion, event result types, independent diagnostics, mod
 provenance, type errors, literal data, all branches, unknown types, sequence and
 loop outputs, extension defaults/aliases, no callback execution, registry replacement,
 compiler/parser compatibility, JsonNode/JsonElement, invalid host schemas,
-diagnostic/node caps, serialization, and every built-in catalogue example.
+diagnostic/node caps, serialization, and every built-in [catalogue](NOMENCLATURE.md#catalogue) example.
 Existing execution tests cover unchanged compiler behavior after syntax extraction.
 
 Run `dotnet run --project tests/Resolver.Tests.csproj`, `dotnet build Resolver.csproj`,
-then package and repeat tests against the packages in a fresh NuGet cache. Build
-the Godot consuming project and run its packaged GDScript smoke with the installed
-Godot .NET executable when available. Re-export the node catalogue and compare it
+then package and repeat tests against the packages in a fresh [NuGet](NOMENCLATURE.md#nuget) cache. [Build](NOMENCLATURE.md#build-msbuild)
+the Godot consuming project and run its packaged GDScript [smoke](NOMENCLATURE.md#ci-smoke) with the installed
+Godot [.NET](NOMENCLATURE.md#dotnet-clr) executable when available. Re-export the node catalogue and compare it
 with docs/node_catalog.json; node definitions have not changed.
 
-EGM reviewers must audit this contract against the current code and diff. Focus
+[EGM](NOMENCLATURE.md#egm) reviewers must audit this contract against the current code and diff. Focus
 on reproducible behavior, false claims, regressions, side effects, bounds and
 Godot interoperability. Report missing verification as unverified, never passed.

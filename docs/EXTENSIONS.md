@@ -1,14 +1,16 @@
 # Catalogue et extensions du jeu
 
+[Nomenclature des termes](<NOMENCLATURE.md>)
+
 [Sommaire](README.md) · [Langage](LANGUAGE.md) · [Sécurité](SECURITY.md)
 
 ## Catalogue JSON des nœuds disponibles
 
-Le catalogue est produit par le registre qui sert à compiler les scripts.
-Il contient les 43 nœuds intégrés et les nœuds du projet enregistrés sur cette
+Le [catalogue](NOMENCLATURE.md#catalogue) est produit par le [registre](NOMENCLATURE.md#registre) qui sert à [compiler](NOMENCLATURE.md#compilation) les scripts.
+Il contient les 43 [nœuds](NOMENCLATURE.md#noeud) intégrés et les nœuds du projet enregistrés sur cette
 instance de moteur. La définition d'un nœud fournit aussi sa documentation.
 
-Depuis GDScript :
+Depuis [GDScript](NOMENCLATURE.md#godot-gdscript) :
 
 ~~~gdscript
 var catalog_json = engine.GetNodeCatalogJson()
@@ -19,7 +21,7 @@ for node in catalog.Nodes:
     print(node.Operation, " ", node.Description, " ", node.Output.Types)
 ~~~
 
-Depuis C# :
+Depuis [C#](NOMENCLATURE.md#csharp-lua) :
 
 ~~~csharp
 VmNodeCatalog catalog = engine.GetNodeCatalog();
@@ -27,18 +29,18 @@ string json = engine.GetNodeCatalogJson();
 ~~~
 
 [Catalogue JSON intégré prêt à consommer](node_catalog.json).
-Ce fichier est un export du registre par défaut ; l'API du moteur exporte aussi
+Ce fichier est un export du registre par défaut ; l'[API](NOMENCLATURE.md#api) du moteur exporte aussi
 les extensions effectivement enregistrées dans votre jeu.
 
 ### Contrat du catalogue, format_version = 1
 
 | Champ racine | Contenu |
 |---|---|
-| format_version | Version du contrat JSON du catalogue. |
-| registry_version | Révision du registre dans cette instance du moteur. |
-| registry_hash | Empreinte de ses définitions, types littéraux et conventions de syntaxe. |
-| syntax | Champs operation/type, conteneur inputs, placement des paramètres, ordre d'évaluation et formes abrégées. |
-| value_types | Identifiants des types VM acceptés dans les contrats. |
+| [format_version](NOMENCLATURE.md#format-version) | Version du contrat [JSON](NOMENCLATURE.md#json) du catalogue. |
+| [registry_version](NOMENCLATURE.md#versions-registre) | Révision du registre dans cette instance du moteur. |
+| registry_hash | [Empreinte](NOMENCLATURE.md#empreinte) de ses définitions, types [littéraux](NOMENCLATURE.md#constante) et conventions de syntaxe. |
+| syntax | Champs operation/type, conteneur [inputs](NOMENCLATURE.md#entrees-parametres), placement des paramètres, ordre d'évaluation et formes abrégées. |
+| value_types | Identifiants des [types VM](NOMENCLATURE.md#dynvalue) acceptés dans les contrats. |
 | literal_types | Tags $type disponibles et définition de leurs composantes. |
 | nodes | Liste triée des définitions disponibles. |
 
@@ -46,19 +48,19 @@ Chaque entrée nodes est une VmNodeDefinition :
 
 | Champ | Contenu |
 |---|---|
-| operation | Identifiant canonique, par exemple multiply ou project:deal_damage. |
+| operation | Identifiant [canonique](NOMENCLATURE.md#alias), par exemple multiply ou project:deal_damage. |
 | title, category, description | Texte affiché et regroupement pour l'éditeur. |
 | version | Version du contrat propre à ce nœud. |
 | aliases | Autres noms reconnus par le compilateur. |
-| inputs | Expressions enfants, avec nom, description, accepted_types, required, variadic, min_items, null_as_empty, has_default et default_value. |
+| inputs | Expressions enfants, avec nom, description, accepted_types, required, [variadic](NOMENCLATURE.md#variadique), min_items, null_as_empty, has_default et default_value. |
 | parameters | Valeurs littérales de compilation : nom, description, accepted_types, required, min_length, enum_values, has_default et default_value. |
 | output | Types possibles, description et règle d'inférence. |
 | examples | Exemples JSON de la forme attendue. |
-| evaluation | eager, literal, variable, conditional, short_circuit, loop, sequence ou custom. |
+| evaluation | [eager](NOMENCLATURE.md#evaluation), literal, variable, conditional, short_circuit, loop, sequence ou custom. |
 | deprecated | Indication destinée à l'éditeur. |
 | origin | builtin ou project. |
 
-Les types sont les identifiants en minuscules de la VM, ou any. Une entrée
+Les types sont les identifiants en minuscules de la [VM](NOMENCLATURE.md#vm), ou any. Une entrée
 variadic représente un tableau d'expressions, ordonné comme dans le JSON.
 L'ordre des entrées scalaires est celui de la définition du nœud.
 
@@ -71,12 +73,12 @@ Un tableau JSON littéral est une constante. Pour évaluer ses éléments comme
 des expressions, utiliser le nœud array ou une entrée variadic.
 
 has_default distingue une absence de défaut d'un défaut JSON explicitement null.
-Une entrée scalaire facultative omise produit Null ; une entrée variadique
+Une entrée [scalaire](NOMENCLATURE.md#collections) facultative omise produit Null ; une entrée variadique
 facultative omise produit une liste vide. Fournir un défaut compatible avec les
 types acceptés si la valeur Null ne convient pas.
 
-Les types des callbacks et compilateurs de projet sont vérifiés à l'exécution.
-Les opérateurs intégrés conservent les règles de promotion de la VM ; certaines
+Les types des [callbacks](NOMENCLATURE.md#callback) et compilateurs de projet sont vérifiés à l'exécution.
+Les opérateurs intégrés conservent les règles de [promotion](NOMENCLATURE.md#conversion) de la VM ; certaines
 combinaisons de types restent des erreurs même lorsque chaque type isolé est
 listé comme entrée possible.
 
@@ -90,11 +92,11 @@ dotnet run --project tests/Resolver.Tests.csproj -- --export-node-catalog docs/n
 ~~~
 
 Le jeu peut sauvegarder GetNodeCatalogJson() après ses enregistrements pour
-produire un catalogue contenant ses nœuds spécifiques. Le transport HTTP vers
+produire un catalogue contenant ses nœuds spécifiques. Le transport [HTTP](NOMENCLATURE.md#http) vers
 le futur éditeur peut utiliser directement cette chaîne JSON.
 
-Un handle compilé expose aussi GetNodeCatalogJson() : il conserve le catalogue
-exact de sa compilation, même après une mise à jour du registre. Ce snapshot
+Un [handle](NOMENCLATURE.md#handle) compilé expose aussi GetNodeCatalogJson() : il conserve le catalogue
+exact de sa compilation, même après une mise à jour du registre. Ce [snapshot](NOMENCLATURE.md#snapshot)
 correspond aux champs registry_version/registry_hash de son explication.
 
 ## Ajouter un nœud en C#
@@ -157,12 +159,12 @@ engine.RegisterNode(new AddPercentNode());
 Le nœud devient compilable immédiatement et apparaît dans GetNodeCatalogJson().
 Un callback direct est aussi possible avec RegisterNode(definition, implementation).
 
-Dans un contrôleur C# utilisant VmEngineNode, CoreEngine donne accès à ce même
+Dans un contrôleur C# utilisant [VmEngineNode](NOMENCLATURE.md#moteur), CoreEngine donne accès à ce même
 moteur pour enregistrer les classes C#. Cette propriété est réservée à C#.
 
 VmNodeArguments expose GetInput(name), GetInputs(name) pour les entrées
 variadiques, et GetParameter(name) pour les paramètres littéraux. Les paramètres
-de type collection sont copiés par invocation ; les entrées conservent les
+de type collection sont copiés par [invocation](NOMENCLATURE.md#invocation) ; les entrées conservent les
 références fournies au moteur.
 
 ## Ajouter un nœud depuis GDScript
@@ -212,7 +214,7 @@ canonique dans l'explication, même si le script utilise un alias.
 
 Un callback ordinaire est eager : toutes ses entrées sont évaluées avant son
 appel. Pour un nœud à branches ou une autre stratégie d'évaluation, implémenter
-IVmJsonNodeCompiler et appeler RegisterCompilerNode(instance).
+[IVmJsonNodeCompiler](NOMENCLATURE.md#register-compiler-node) et appeler RegisterCompilerNode(instance).
 
 La définition décrit les entrées, les paramètres et le champ Evaluation.
 La méthode Compile reçoit un VmNodeCompilationContext :
@@ -221,9 +223,9 @@ La méthode Compile reçoit un VmNodeCompilationContext :
 - CompileAllInputs() compile toutes les entrées en ordre de définition.
 - PushConstant(value) ajoute et charge une constante.
 - AddConstant(value) retourne un index de constante pour les opérandes immédiats.
-- Emit(opcode, a, b, c) émet une instruction associée au nœud JSON courant.
+- Emit([opcode](NOMENCLATURE.md#bytecode), a, b, c) émet une instruction associée au nœud JSON courant.
 - Position et PatchJump permettent de construire des branches.
-- Fail(message, field) retourne un diagnostic de compilation localisé.
+- Fail(message, field) retourne un [diagnostic](NOMENCLATURE.md#diagnostic) de compilation localisé.
 
 Les sauts conditionnels immédiats utilisent b: 1, comme les opcodes existants.
 Le cadre du nœud et la correspondance source sont ajoutés automatiquement.
@@ -256,18 +258,18 @@ sont capturées avant ses éventuelles mutations.
 
 ## Objets Godot et fonctions C#/Lua
 
-IVmHostObjects est l'unique accès aux objets du jeu dans le cœur.
-GodotHostObjects vérifie la validité des objets et utilise ExposedMethodRegistry
+[IVmHostObjects](NOMENCLATURE.md#hote) est l'unique accès aux objets du jeu dans le cœur.
+GodotHostObjects vérifie la validité des objets et utilise [ExposedMethodRegistry](NOMENCLATURE.md#exposed-method-registry)
 pour les appels de méthodes. Les noms des méthodes natives Godot sont en
 snake_case, par exemple get_name. Les méthodes C# personnalisées conservent
 leur nom réellement exposé. Les exclusions du registre sont prioritaires.
 
-Les conversions explicites ToScript()/ToGodot() conservent une seule DLL Core
+Les conversions explicites ToScript()/ToGodot() conservent une seule [DLL](NOMENCLATURE.md#nuget) Core
 identique dans les tests et le jeu. Des opérateurs implicites entre les types
-Godot et les shims ne peuvent pas être ajoutés par un troisième assembly.
-Godot Int64 vers VM Int32 est vérifié ; StringName devient String.
+Godot et les [shims](NOMENCLATURE.md#shim) ne peuvent pas être ajoutés par un troisième assembly.
+Godot [Int64](NOMENCLATURE.md#nombres) vers VM Int32 est vérifié ; StringName devient String.
 
-RegisterFunction expose explicitement un callback C# :
+[RegisterFunction](NOMENCLATURE.md#register-function) expose explicitement un callback C# :
 
 ~~~csharp
 engine.RegisterFunction("double", args =>
@@ -277,8 +279,8 @@ engine.RegisterFunction("double", args =>
 Depuis GDScript, RegisterFunction accepte un Callable. Un appel de fonction est
 effectué une seule fois ; Explain n'entraîne aucune réexécution. La trace montre
 les arguments et le résultat de l'appel. Les calculs internes C#/Lua nécessitent
-une instrumentation propre à ce langage.
+une [instrumentation](NOMENCLATURE.md#profilage) propre à ce langage.
 
 Aucun interpréteur Lua n'est embarqué : un hôte peut raccorder sa bibliothèque
-Lua via RegisterFunction. Les accès Godot doivent être effectués sur un thread
+Lua via RegisterFunction. Les accès Godot doivent être effectués sur un [thread](NOMENCLATURE.md#concurrence)
 autorisé par Godot.

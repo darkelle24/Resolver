@@ -1,23 +1,25 @@
 # Event preparation and local inspection
 
+[Nomenclature des termes](<NOMENCLATURE.md>)
+
 [Documentation index](README.md) · [Consumer diagnostics guide](DIAGNOSTICS.md)
 
 ## User workflow
 
-The game merges mod data and selects an event fragment. PrepareFragment validates
-that event against its context schema, then compiles it only if validation succeeds.
+The game merges [mod](NOMENCLATURE.md#mod) data and selects an event fragment. [PrepareFragment](NOMENCLATURE.md#preparation) validates
+that event against its [context schema](NOMENCLATURE.md#schema), then compiles it only if validation succeeds.
 The game retains the returned Script only on success. An invalid replacement does
 not expose a script; the caller may retain its previous working event.
 
-Preparation never executes the event. Custom compiler delegates remain trusted
-compilation code and may run after successful static validation. On invocation,
-the game explicitly executes its handle with Explain enabled, then exports the
-preparation and that actual invocation as one portable inspection document.
+Preparation never executes the event. Custom [compiler](NOMENCLATURE.md#compilation) [delegates](NOMENCLATURE.md#callback) remain trusted
+compilation code and may run after successful static validation. On [invocation](NOMENCLATURE.md#invocation),
+the game explicitly executes its [handle](NOMENCLATURE.md#handle) with [Explain](NOMENCLATURE.md#explain) enabled, then exports the
+preparation and that actual invocation as one portable [inspection](NOMENCLATURE.md#inspection) document.
 
-The browser viewer opens this document, displays the result and actual evaluation
+The browser [viewer](NOMENCLATURE.md#inspector) opens this document, displays the result and actual evaluation
 tree, and lets the author select an expression or diagnostic. The source pane
 shows the corresponding fragment or original mod text when supplied. The viewer
-never executes JSON scripts or callbacks, reads arbitrary paths, or sends data to
+never executes [JSON](NOMENCLATURE.md#json) scripts or callbacks, reads arbitrary paths, or sends data to
 a service. It also opens standalone explanation, execution, validation and program
 exports; those cannot provide source text that was not exported.
 
@@ -26,17 +28,17 @@ the new core/Godot preparation APIs and the packaged on_attack_loader.gd example
 The example validates one selected onAttack field and preserves its previous
 working preparation if a reload fails. It must be closed by its owner to free its
 engine node. It includes explicit invocation and export-to-user-file methods.
-Godot conversion/argument failures that precede explanation creation are saved as
+[Godot](NOMENCLATURE.md#godot-gdscript) conversion/argument failures that precede explanation creation are saved as
 standalone execution exports, retaining the typed diagnostic without attaching a
 trace to a script that did not run.
 
 ## Core contract
 
 - VmEngine.PrepareFragment accepts JsonNode or JsonElement. PrepareFragmentJson
-  accepts JSON text. ContextSchema is required, Metadata optional.
-- Schema and metadata are copied. One registry snapshot is used for validation
+  accepts JSON text. ContextSchema is required, [Metadata](NOMENCLATURE.md#metadonnees) optional.
+- Schema and metadata are copied. One [registry](NOMENCLATURE.md#registre) [snapshot](NOMENCLATURE.md#snapshot) is used for validation
   and compilation, including custom compilation that changes the live registry.
-- Validation always runs before cache reuse, so an old compiled handle cannot
+- Validation always runs before [cache](NOMENCLATURE.md#cache) reuse, so an old compiled handle cannot
   bypass a new event contract. Valid preparation reuses the existing fragment cache.
 - VmPreparationResult exposes Success, Validation, CompilationError and Script.
   Script is present only after successful validation and compilation. A custom
@@ -48,68 +50,68 @@ trace to a script that did not run.
 ## Inspection document, version 1
 
 ExportInspectionJson returns a JSON object with kind resolver_inspection and
-format_version 1. It contains script_id, source_file, root_path, source_hash,
-source_json (the exact text as a JSON string), metadata, context_schema, validation,
+[format_version](NOMENCLATURE.md#format-version) 1. It contains script_id, source_file, [root_path](NOMENCLATURE.md#json-pointer), [source_hash](NOMENCLATURE.md#identite-source),
+[source_json](NOMENCLATURE.md#source-documents) (the exact text as a JSON string), metadata, context_schema, validation,
 compilation_error, program, execution and source_documents.
 
 Program is the existing program export as an object, not an encoded JSON string.
 Execution is optional and contains the actual typed result and explanation. An
 attached execution must have Explain enabled and match script ID, source filename,
-source hash, root path, metadata hash, registry hash and registry version. A mismatch
+source [hash](NOMENCLATURE.md#empreinte), root path, metadata hash, registry hash and registry version. A mismatch
 throws an argument error; export never re-executes the script. Identity is checked
 against the explained compiled script, using an internal per-handle token as well
 as the exported identity fields. The token does not retain the compiled program
 and is never serialized. Arbitrary uninstrumented results cannot be attached.
 
-source_documents is an optional dictionary of original filenames to JSON text.
+source_documents is an optional [dictionary](NOMENCLATURE.md#collections) of original filenames to JSON text.
 These are supplied by the host; the exporter does not open files. The fragment's
 SHA-256 does not authenticate the original documents. The UI labels them as supplied
-or manually attached text and never invents unavailable source positions.
+or manually attached text and never invents [unavailable](NOMENCLATURE.md#null-any-unavailable) source positions.
 
 The Godot VmPreparationResultObject exposes typed Script, Validation and
 CompilationError properties, GetSourceJson, ToJson and real-arity ExportInspectionJson
 overloads: no argument; one execution result; execution plus typed string dictionary
-of original source texts. The new wrapper and loader example are shipped in the
+of original source texts. The new [wrapper](NOMENCLATURE.md#facade) and loader example are shipped in the
 Godot source package.
 
 ## Angular application and desktop launch
 
-The English-language viewer is an Angular 22 application in tools/trace-viewer.
+The English-language viewer is an [Angular](NOMENCLATURE.md#angular-electron) 22 application in tools/trace-viewer.
 Its standalone component, signals and templates own the interface; model.js is
-the shared, tested format and source-mapping library. The production build is
+the shared, tested format and source-mapping library. The production [build](NOMENCLATURE.md#build-msbuild) is
 bundled with Electron as a portable Windows x64 executable. Users double-click
 it without installing Node or starting a server. Electron loads packaged files
-directly, with a sandboxed renderer, context isolation and no Node access in the renderer.
+directly, with a [sandboxed](NOMENCLATURE.md#capacite) renderer, context isolation and no Node access in the renderer.
 A narrow isolated preload bridge delegates user-selected project/file reads and native
 saves to the main process. It does not expose general filesystem access to the renderer.
 Network requests, unexpected resources, navigation, new windows and permissions remain
 blocked. Dialogs and explicit file selections provide file capabilities.
 
-The same Angular build supports a browser through a loopback HTTP server.
+The same Angular build supports a browser through a [loopback](NOMENCLATURE.md#csp-dom) [HTTP](NOMENCLATURE.md#http) server.
 Direct file:// opening of the web build is not the supported launch method.
 No registration, hosting, external fonts or network service is required by the
 desktop application. Its content security policy blocks executable inline scripts
 and outbound connections; Angular styles may be applied inline.
 
 - Six examples are generated by real core invocations: 500-damage attack, unknown
-  variable, zero division, selected branch, repeated loop and truncated failure trace.
-- The tree shows individual execution occurrences, their input edges and typed
-  outputs. Static parameters are not mistaken for trace children. Missing program
+  variable, zero division, selected branch, repeated loop and [truncated](NOMENCLATURE.md#troncature) failure trace.
+- The tree shows individual execution [occurrences](NOMENCLATURE.md#occurrence), their input edges and typed
+  outputs. Static [parameters](NOMENCLATURE.md#entrees-parametres) are not mistaken for trace children. Missing program
   nodes are marked unvisited only for a complete trace. A partial trace uses an
-  explicit unknown-visit label. Snapshot truncation is distinguished from trace
+  explicit unknown-visit label. [Snapshot truncation](NOMENCLATURE.md#instantane-valeur) is distinguished from trace
   truncation. Search and error filters retain matched-node ancestors.
   In a standalone trace, project-node inputs stay opaque with a notice because
-  unwrapped literal parameters can resemble child traces. A full inspection's
+  unwrapped [literal](NOMENCLATURE.md#constante) parameters can resemble child traces. A full inspection's
   program metadata removes this ambiguity and allows those children to be explored.
-- Diagnostic selection uses its runtime logical path, or inverts merger metadata
+- Diagnostic selection uses its [runtime](NOMENCLATURE.md#vm) logical path, or inverts merger metadata
   for a validation diagnostic. Ambiguous provenance stays unlinked. JSON Pointers
   handle escaped slash/tilde keys. Missing fields fall back to their existing parent.
 - Source highlighting indexes JSON tokens in the displayed text. Formatting changes
   presentation only; the hash check uses the original source string. Unicode byte
   columns are shown as metadata, not interpreted as JavaScript character offsets.
-  Formatting expansion is estimated before allocation; large output keeps indexed
+  Formatting expansion is estimated before [allocation](NOMENCLATURE.md#allocation); large output keeps indexed
   raw text and displays an explicit notice instead of losing source correspondence.
-- The viewer accepts imports up to 32 MiB and source display up to 16 MiB, indexes
+- The viewer accepts imports up to 32 [MiB](NOMENCLATURE.md#mib) and source display up to 16 MiB, indexes
   source depth up to 128, and limits trace traversal to 20,000 rows/depth 128.
   200,000 values and 32 million pointer characters are indexed per source. Above
   either ceiling the raw text remains viewable with an explicit unindexed notice.
@@ -134,7 +136,7 @@ traces, it aligns expressions by logical path and recorded
 occurrence order, compares their typed outputs, static inputs, states, branches,
 errors and provenance, and opens either side in the existing detail/source panels.
 It requires the same script ID and root path. Partial histories, truncated values
-and exhausted comparison budgets remain explicitly unknown. Static parameter
+and exhausted comparison [budgets](NOMENCLATURE.md#budgets) remain explicitly unknown. Static parameter
 types and truncation flags come from program metadata; when that metadata is
 unavailable, static parameter comparisons remain unknown. In-memory Before
 snapshots retain attached original texts, including standalone exports, and
@@ -163,7 +165,7 @@ alignment limits are documented in [the Inspector guide](../tools/trace-viewer/R
 
 Validation remains advisory, as documented in [static validation](STATIC_VALIDATION.md). The application also includes a JSON/node editor for mod files and selected event
 expressions. Editing checks JSON syntax, preserves unrelated source text and supports
-undo/redo and native saves; it does not compile or execute an event. The application
+[undo/redo](NOMENCLATURE.md#workspace) and native saves; it does not compile or execute an event. The application
 is not an executor, native debugger or replacement for the merger.
 See [the workspace and editor contract](../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 for file, history, discovery and conflict limits.
@@ -171,7 +173,7 @@ for file, history, discovery and conflict limits.
 ## Alternatives
 
 Embedding a second VM in JavaScript would duplicate language semantics and could
-execute game side effects incorrectly. The viewer instead consumes real invocations.
+execute game [side effects](NOMENCLATURE.md#effet-transaction) incorrectly. The viewer instead consumes real invocations.
 An HTTP service for compilation would add an always-running backend and a file/data
 transport boundary; this version uses local files. Angular implements the requested
 maintainable UI, while Electron packages its browser runtime for a direct desktop
@@ -195,8 +197,8 @@ Core tests cover validate-before-compile, cached-contract rejection, source/sche
 snapshots, compiler diagnostics, registry consistency, no callback replay, export
 identity checks and real examples. Node tests exercise the model with those exports,
 provenance, escaping, loops, truncation, identity mismatch, filters and bounded data.
-Godot smoke exercises preparation, export, original sources and the packaged loader.
-The CI regenerates examples and compares them with the committed fixture before
+Godot [smoke](NOMENCLATURE.md#ci-smoke) exercises preparation, export, original sources and the packaged loader.
+The CI regenerates examples and compares them with the committed [fixture](NOMENCLATURE.md#runner-scenario) before
 running the Node checks and Angular production build. Desktop policy tests cover
 packaged-file access and blocked external requests. Browser and native application
 checks cover navigation, import, source attachment, saving and responsive layout.
@@ -214,5 +216,5 @@ node tools/trace-viewer/serve.cjs
 From tools/trace-viewer, use `npm ci`, `npm test`, `npm run build`, `npm start`
 and `npm run package:win`. Build before using the optional production preview server.
 
-Package and test with a fresh NuGet cache and run the consuming Godot project's
+Package and test with a fresh [NuGet](NOMENCLATURE.md#nuget) cache and run the consuming Godot project's
 headless smoke as in [the contribution guide](CONTRIBUTING.md). No packages are published by these local checks.

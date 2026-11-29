@@ -1,38 +1,40 @@
 # Grandes fonctionnalités envisagées pour Resolver
 
-**Statut : propositions, pas fonctionnalités disponibles.** Préparées le 29 novembre 2026 à partir de l'état actuel du dépôt. Aucune de ces fiches ne constitue une décision de développement, une API publiée ou une promesse de délai.
+[Nomenclature des termes](<../NOMENCLATURE.md>)
 
-Ce dossier rassemble dix fiches : neuf fonctionnalités et une bibliothèque de nœuds utilitaires, chacune dans son fichier `.md`. Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier ; la [documentation de l'existant](../README.md) reste séparée.
+**Statut : propositions, pas fonctionnalités disponibles.** Préparées le 29 novembre 2026 à partir de l'état actuel du dépôt. Aucune de ces fiches ne constitue une décision de développement, une [API](../NOMENCLATURE.md#api) publiée ou une promesse de délai.
+
+Ce dossier rassemble dix fiches : neuf fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires), chacune dans son fichier `.md`. Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier ; la [documentation de l'existant](../README.md) reste séparée.
 
 ## Les dix fiches
 
 | Fiche | Apport principal | Priorité indicative | Complexité relative |
 | --- | --- | --- | --- |
-| [F01 — Profil de projet](F01_PROFIL_PROJET.md) | Adapter la palette et les formulaires aux vrais contrats du jeu. | Première piste d'ergonomie si le jeu possède des nœuds personnalisés. | Moyenne à élevée |
-| [F02 — Tests de scénarios](F02_TESTS_SCENARIOS.md) | Tester les règles et conserver leurs cas de régression hors du jeu complet. | Premier socle d'exécution pour les tests de mods. | Élevée |
+| [F01 — Profil de projet](F01_PROFIL_PROJET.md) | Adapter la palette et les formulaires aux vrais contrats du jeu. | Première piste d'ergonomie si le jeu possède des [nœuds](../NOMENCLATURE.md#noeud) personnalisés. | Moyenne à élevée |
+| [F02 — Tests de scénarios](F02_TESTS_SCENARIOS.md) | Tester les règles et conserver leurs cas de [régression](../NOMENCLATURE.md#ci-smoke) hors du jeu complet. | Premier socle d'exécution pour les tests de mods. | Élevée |
 | [F03 — Sous-graphes réutilisables](F03_SOUS_GRAPHES_REUTILISABLES.md) | Partager des formules paramétrées entre événements. | Après confirmation d'une duplication importante et mise en place de tests. | Très élevée |
-| [F04 — Profilage VM](F04_PROFILAGE_VM.md) | Mesurer instructions, allocations VM et répétitions pour trouver les règles coûteuses. | Quand les budgets ou les performances deviennent un problème observé. | Élevée |
-| [F05 — Liaison de diagnostic](F05_LIAISON_JEU_DIAGNOSTIC.md) | Récupérer les inspections et assister les rechargements pendant le développement. | Après validation d'un besoin interactif et revue de sécurité du canal. | Très élevée |
+| [F04 — Profilage VM](F04_PROFILAGE_VM.md) | Mesurer instructions, [allocations](../NOMENCLATURE.md#allocation) [VM](../NOMENCLATURE.md#vm) et répétitions pour trouver les règles coûteuses. | Quand les [budgets](../NOMENCLATURE.md#budgets) ou les performances deviennent un problème observé. | Élevée |
+| [F05 — Liaison de diagnostic](F05_LIAISON_JEU_DIAGNOSTIC.md) | Récupérer les [inspections](../NOMENCLATURE.md#inspection) et assister les rechargements pendant le développement. | Après validation d'un besoin interactif et revue de sécurité du canal. | Très élevée |
 | [F06 — Contrats de fonctions hôtes](F06_CONTRATS_FONCTIONS_HOTES.md) | Mieux vérifier et documenter les appels nommés vers le jeu. | Si le jeu expose beaucoup de fonctions qui ne sont pas déjà des nœuds documentés. | Élevée |
-| [F07 — Nœuds utilitaires](F07_NOEUDS_UTILITAIRES.md) | Ajouter progressivement dictionnaires, parcours, null, calculs et autres primitives génériques. | Commencer par les dictionnaires ; choisir les autres familles selon les besoins. | Moyenne par petit lot à élevée pour l'ensemble |
+| [F07 — Nœuds utilitaires](F07_NOEUDS_UTILITAIRES.md) | Ajouter progressivement [dictionnaires](../NOMENCLATURE.md#collections), parcours, [null](../NOMENCLATURE.md#null-any-unavailable), calculs et autres primitives génériques. | Commencer par les dictionnaires ; choisir les autres familles selon les besoins. | Moyenne par petit lot à élevée pour l'ensemble |
 | [F08 — Analyse statique avancée](F08_ANALYSE_STATIQUE_AVANCEE.md) | Détecter certains défauts de valeurs et de flux avant l'exécution. | Commencer par quelques règles qui trouvent des erreurs avérées. | Élevée |
-| [F09 — Effets différés](F09_EFFETS_DIFFERES.md) | Calculer et examiner un plan d'actions avant application par le jeu. | Si le jeu demande prévisualisation ou contrôle explicite des intentions. | Très élevée en solution générique |
+| [F09 — Effets différés](F09_EFFETS_DIFFERES.md) | Calculer et examiner un [plan d'actions](../NOMENCLATURE.md#effets-differes) avant application par le jeu. | Si le jeu demande prévisualisation ou contrôle explicite des intentions. | Très élevée en solution générique |
 | [F10 — Migration assistée](F10_MIGRATION_MODS.md) | Préparer les changements de contrats et des corrections dans des copies de mods. | Quand les évolutions de version touchent régulièrement beaucoup de contenus. | Élevée pour une portée limitée |
 
 Les priorités supposent un jeu avec plusieurs événements et extensions de modding. Elles doivent être réévaluées selon les problèmes réellement rencontrés ; aucun gain chiffré ou délai n'a été mesuré. Les catégories de complexité décrivent la surface touchée, pas des semaines de travail.
 
 ## Ordre de travail proposé et dépendances
 
-- F01 peut commencer par un profil descriptif, sans runner ni connexion au jeu.
-- F02 peut commencer par un runner console indépendant, sans interface Inspector ni profil F01.
-- Une validation officielle dans l'éditeur F01 pourrait ensuite réutiliser F02 ; importer un catalogue ne suffit pas à exécuter ou valider tous les compilateurs du jeu.
-- F06 peut être développé séparément si l'usage des fonctions nommées le justifie ; F01 et F02 pourraient ensuite exploiter ses contrats.
+- F01 peut commencer par un profil descriptif, sans [runner](../NOMENCLATURE.md#runner-scenario) ni connexion au jeu.
+- F02 peut commencer par un runner console indépendant, sans interface [Inspector](../NOMENCLATURE.md#inspector) ni profil F01.
+- Une validation officielle dans l'éditeur F01 pourrait ensuite réutiliser F02 ; importer un [catalogue](../NOMENCLATURE.md#catalogue) ne suffit pas à exécuter ou valider tous les compilateurs du jeu.
+- F06 peut être développé séparément si l'usage des [fonctions nommées](../NOMENCLATURE.md#register-function) le justifie ; F01 et F02 pourraient ensuite exploiter ses contrats.
 - F04 devrait d'abord mesurer des compteurs, avant de multiplier les chronométrages. Les scénarios F02 rendraient les comparaisons plus utiles.
-- F03 demande une vérification préalable des règles de portée, de cache et de provenance. Les tests F02 sont un préalable recommandé, sans imposer une nouvelle dépendance runtime entre paquets.
+- F03 demande une vérification préalable des règles de portée, de [cache](../NOMENCLATURE.md#cache) et de provenance. Les tests F02 sont un préalable recommandé, sans imposer une nouvelle dépendance runtime entre paquets.
 - F05 peut débuter par la réception d'inspections. Commander un rechargement exige un adaptateur du chargeur du jeu et une revue propre à cette nouvelle frontière de sécurité.
 - F07 peut avancer par petits lots avec les tests existants du cœur, sans attendre l'atelier F02. La fiche regroupe les nœuds candidats et distingue leurs coûts.
 - F08 peut compléter la validation actuelle sans changer les résultats d'exécution ; les domaines inconnus doivent rester explicites.
-- F09 demande une intégration métier du jeu et ne promet pas de transaction universelle. Un contrat de type F06 ne prouve pas la pureté d'un callback.
+- F09 demande une intégration métier du jeu et ne promet pas de [transaction](../NOMENCLATURE.md#effet-transaction) universelle. Un contrat de type F06 ne prouve pas la pureté d'un callback.
 - F10 peut d'abord produire un rapport indépendant ; F01, F02 et F08 l'enrichiraient sans devenir des garanties d'équivalence des comportements.
 
 Il n'est pas nécessaire de réaliser toutes les pistes. Une extension native, les tests du jeu ou les exports manuels actuels peuvent être une solution suffisante ; chaque fiche indique quand ne pas élargir le périmètre.

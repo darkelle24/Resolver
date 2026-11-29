@@ -1,8 +1,10 @@
 # Resolver
 
-Resolver compile des fragments JSON de mods en scripts réutilisables, puis les exécute dans une VM .NET avec les variables fournies par le jeu. Le cœur fonctionne sans Godot ; un adaptateur expose les API à C# et GDScript dans un jeu Godot .NET.
+[Nomenclature des termes](<docs/NOMENCLATURE.md>)
 
-Le jeu reste responsable de la fusion des mods, de la sélection des événements et de leurs effets hôtes. Resolver fournit la compilation, la validation statique facultative, les erreurs typées, les traces et les exports d'inspection.
+[Resolver](docs/NOMENCLATURE.md#resolver) compile des [fragments](docs/NOMENCLATURE.md#fragment) [JSON](docs/NOMENCLATURE.md#json) de [mods](docs/NOMENCLATURE.md#mod) en scripts réutilisables, puis les exécute dans une [VM](docs/NOMENCLATURE.md#vm) [.NET](docs/NOMENCLATURE.md#dotnet-clr) avec les variables fournies par le jeu. Le cœur fonctionne sans [Godot](docs/NOMENCLATURE.md#godot-gdscript) ; un [adaptateur](docs/NOMENCLATURE.md#facade) expose les [API](docs/NOMENCLATURE.md#api) à [C#](docs/NOMENCLATURE.md#csharp-lua) et GDScript dans un jeu Godot .NET.
+
+Le jeu reste responsable de la fusion des mods, de la sélection des événements et de leurs effets hôtes. Resolver fournit la [compilation](docs/NOMENCLATURE.md#compilation), la [validation statique](docs/NOMENCLATURE.md#validation) facultative, les erreurs typées, les [traces](docs/NOMENCLATURE.md#explain) et les exports d'inspection.
 
 ## Commencer
 
@@ -16,11 +18,12 @@ Le dépôt cible .NET 10 et utilise Godot 4.7.2 .NET pour l'adaptateur. `Directo
 
 | Besoin | Guide |
 | --- | --- |
+| Comprendre un terme ou un nom technique | [Nomenclature](docs/NOMENCLATURE.md) |
 | Parcourir toute la documentation | [Index](docs/README.md) |
 | Intégrer les API C# et GDScript | [Intégration](docs/INTEGRATION.md) |
-| Écrire du JSON et utiliser les variables locales | [Langage et types](docs/LANGUAGE.md) |
-| Comprendre cache, références et budgets | [Exécution](docs/RUNTIME.md) |
-| Ajouter un nœud ou un callback du jeu | [Catalogue et extensions](docs/EXTENSIONS.md) |
+| Écrire du JSON et utiliser les [variables locales](docs/NOMENCLATURE.md#variables) | [Langage et types](docs/LANGUAGE.md) |
+| Comprendre [cache](docs/NOMENCLATURE.md#cache), références et [budgets](docs/NOMENCLATURE.md#budgets) | [Exécution](docs/RUNTIME.md) |
+| Ajouter un [nœud](docs/NOMENCLATURE.md#noeud) ou un [callback](docs/NOMENCLATURE.md#callback) du jeu | [Catalogue et extensions](docs/EXTENSIONS.md) |
 | Comprendre erreurs, traces et sources | [Diagnostics et provenance](docs/DIAGNOSTICS.md) |
 | Examiner les composants et contribuer | [Architecture](docs/ARCHITECTURE.md) |
 | Ouvrir, éditer et comparer des fichiers | [Resolver Inspector](tools/trace-viewer/README.md) |
@@ -35,15 +38,15 @@ Les paquets définis sont `Darkelle.Resolver.Core` et `Darkelle.Resolver.Godot`.
 
 ## Catalogue JSON des nœuds disponibles
 
-Le [catalogue intégré](docs/node_catalog.json) est produit par le registre réel du moteur. Le catalogue d'une instance inclut les extensions du jeu. [Contrats et création de nœuds](docs/EXTENSIONS.md).
+Le [catalogue intégré](docs/node_catalog.json) est produit par le [registre](docs/NOMENCLATURE.md#registre) réel du moteur. Le [catalogue](docs/NOMENCLATURE.md#catalogue) d'une instance inclut les extensions du jeu. [Contrats et création de nœuds](docs/EXTENSIONS.md).
 
 ## Modèle de confiance
 
-Les objets et fonctions exposés par le jeu accordent des capacités aux scripts. Les budgets VM et le registre des méthodes Godot ne constituent pas un confinement complet. Lire le [modèle de confiance et ses limites](docs/SECURITY.md) avant d'exposer des objets du jeu.
+Les objets et fonctions exposés par le jeu accordent des [capacités](docs/NOMENCLATURE.md#capacite) aux scripts. Les budgets VM et le registre des méthodes Godot ne constituent pas un confinement complet. Lire le [modèle de confiance et ses limites](docs/SECURITY.md) avant d'exposer des objets du jeu.
 
 ## Vérification
 
-Les commandes des tests du cœur, de l'Inspector et du paquet Godot sont dans le [guide de contribution](docs/CONTRIBUTING.md). Les artefacts générés concernés doivent être comparés à un export frais.
+Les commandes des tests du cœur, de l'[Inspector](docs/NOMENCLATURE.md#inspector) et du paquet Godot sont dans le [guide de contribution](docs/CONTRIBUTING.md). Les [artefacts](docs/NOMENCLATURE.md#artefact) générés concernés doivent être comparés à un export frais.
 
 ## Maintenance documentaire
 
