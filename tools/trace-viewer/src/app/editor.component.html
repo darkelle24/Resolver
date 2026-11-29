@@ -1,20 +1,63 @@
-<div class="page-heading"><div><p class="eyebrow">MAKE SOMETHING YOURS</p><h1>Files & nodes</h1><p class="subtitle">Build event expressions visually, or edit the full JSON. Your inspection is a separate recording.</p></div><div class="editor-actions"><button class="button" [disabled]="busy()" (click)="openProject(projectInput)">Open project folder</button><button class="button primary" [disabled]="busy()" (click)="open(jsonInput)">Open JSON file</button></div></div>
-<input #jsonInput type="file" accept=".json,application/json" hidden (change)="importFile($event)">
-<input #projectInput type="file" webkitdirectory multiple hidden (change)="browserProject($event)">
-<section class="new-file-bar" aria-label="Create a file"><label>Filename<input aria-label="New filename" [ngModel]="newName()" (ngModelChange)="newName.set($event)" placeholder="event.json"></label><label>Template<select [ngModel]="template()" (ngModelChange)="template.set($event)"><option value="event">Event with local variables</option><option value="mod">Mod item with an event</option><option value="empty">Empty JSON object</option></select></label><button class="button" id="create-file" [disabled]="busy()" (click)="create()">Create file</button><span class="help">JSON files up to 2 MiB · 12 open documents</span></section>
+@if (creating()) {
+  <form class="new-file-bar" aria-label="Create a file" (ngSubmit)="create()">
+    <label>Filename<input id="new-filename" [ngModel]="newName()" (ngModelChange)="newName.set($event)" name="filename" required placeholder="event.json"></label>
+    <label>Template<select name="template" [ngModel]="template()" (ngModelChange)="template.set($event)"><option value="event">Event with local variables</option><option value="mod">Mod item with an event</option><option value="empty">Empty JSON object</option></select></label>
+    <button class="button primary" id="create-file" type="submit" [disabled]="busy()">Create file</button>
+    <button class="button subtle" type="button" (click)="creating.set(false)">Cancel</button>
+    <span class="help">Choose a destination when saving or downloading.</span>
+  </form>
+}
 @if (message()) { <p class="notice" [class.error]="error()" role="status">{{ message() }}</p> }
 @if (closing() !== null) { <section class="discard-prompt" role="alert"><p><strong>{{ closingName() }}</strong> has unsaved changes. Discard them and close this document?</p><button class="button" (click)="closing.set(null)">Keep editing</button><button class="button danger" [disabled]="busy()" (click)="close(closing()!)">Discard changes</button></section> }
-<div class="file-workspace">
-  <aside class="panel file-sidebar" aria-label="Project and open documents">
-    <div class="panel-heading"><h2>Open documents</h2><span class="tiny-tag">{{ drafts().length }} / 12</span></div>
-    <div class="document-list">@for (file of drafts(); track file.id) { <div class="document-row"><button class="document-name" [class.selected]="file.id === current()" [attr.aria-pressed]="file.id === current()" (click)="activate(file.id)">{{ file.name }}{{ dirty(file) ? ' •' : '' }}</button><button class="close-document" [attr.aria-label]="'Close ' + file.name" [disabled]="busy()" (click)="requestClose(file.id)">×</button></div> } @empty { <p class="empty">Create or open a JSON file to begin.</p> }</div>
+<div class="editor-navigation">
+  <button class="button subtle explorer-toggle" [attr.aria-expanded]="!explorerCollapsed()" aria-controls="project-explorer" (click)="explorerCollapsed.update(toggleExplorer)">{{ explorerCollapsed() ? 'Show project files' : 'Hide project files' }}</button>
+  @if (showDocument()) { <button class="button subtle back-to-files" (click)="focusProjectSearch()">← Project files</button> }
+  @else if (draft() || preview()) { <button class="button subtle back-to-files" (click)="returnToDocument()">Back to document →</button> }
+  @if (drafts().length) {
+    <div class="document-list" role="group" aria-label="Open documents">
+      @for (file of drafts(); track file.id) {
+        <div class="document-row" [class.selected]="file.id === current()">
+          <button class="document-name" [disabled]="busy()" [title]="file.relativePath ?? file.name" [attr.aria-current]="file.id === current() ? 'true' : null" [attr.aria-label]="(file.relativePath ?? file.name) + (isDirty(file) ? ', unsaved changes' : '')" (click)="activate(file.id); returnToDocument()"><span>{{ file.name }}{{ isDirty(file) ? ' •' : '' }}</span>@if (file.relativePath && file.relativePath !== file.name) { <small>{{ file.relativePath }}</small> }</button>
+          <button class="close-document" [attr.aria-label]="'Close ' + (file.relativePath ?? file.name)" [disabled]="busy()" (click)="requestClose(file.id)">×</button>
+        </div>
+      }
+    </div>
+  }
+</div>
+<div class="file-workspace" [class.document-visible]="showDocument()" [class.explorer-collapsed]="explorerCollapsed()">
+  <aside class="panel file-sidebar" id="project-explorer" aria-label="Project files">
     <div class="panel-heading"><h2>{{ projectName() || 'Project files' }}</h2></div>
-    @if (projectName()) { <div class="tree-tools"><input type="search" aria-label="Filter project files" placeholder="Find a JSON file…" [ngModel]="projectSearch()" (ngModelChange)="projectSearch.set($event)"></div><div class="project-list">@for (file of filteredFiles().slice(0, 200); track file.id) { <button class="project-file" [disabled]="busy()" [title]="file.relativePath" (click)="openProjectFile(file)">{{ file.relativePath }}</button> } @empty { <p class="empty">No JSON files match this folder or filter.</p> }</div>@if (filteredFiles().length > 200) { <p class="help">Showing 200 files. Refine the filter to find the others.</p> } }
-    @else { <p class="empty">Choose a project folder to browse its JSON files. Files are read when you open them.</p> }
+    @if (projectName()) {
+      <div class="tree-tools">
+        <label for="project-search">Find a file</label>
+        <input id="project-search" type="search" placeholder="Name or path" [ngModel]="projectSearch()" (ngModelChange)="searchChanged($event)" (keydown)="searchKey($event)">
+        <p class="help" role="status">{{ filteredFiles().length }} {{ projectSearch().trim() ? 'matches' : 'files' }}</p>
+        @if (projectTruncated()) { <p class="help">Partial index. Some folders could not be read or the scan limit was reached.</p> }
+      </div>
+      <div class="project-list" (keydown)="projectListKey($event)">
+        @for (file of filteredFiles().slice(0, projectLimit()); track file.id) {
+          <button class="project-file" [class.selected]="selectedFileId() === file.id" [attr.aria-current]="selectedFileId() === file.id ? 'true' : null" [disabled]="busy()" [title]="file.relativePath" (click)="selectProjectFile(file)"><strong>{{ file.name }}</strong>@if (file.relativePath !== file.name) { <small>{{ file.relativePath }}</small> }</button>
+        } @empty { <p class="empty">No files match this folder or filter.</p> }
+        @if (filteredFiles().length > projectLimit()) { <button class="button more-button" (click)="projectLimit.update(moreFiles)">Show more files</button> }
+      </div>
+    } @else { <p class="empty">Use Open → Project folder to browse the files in a local repository.</p> }
   </aside>
-  <section class="panel editor-panel" aria-label="File editor">
-    @if (draft(); as file) {
-      <div class="editor-toolbar"><label class="filename-label">Filename<input aria-label="Current filename" [ngModel]="file.name" (ngModelChange)="rename($event)"></label><span class="badge" [class.warning]="dirty(file)">{{ dirty(file) ? 'Unsaved changes' : 'Unchanged' }}</span><div class="editor-actions"><button class="button subtle" [disabled]="!file.past.length || busy()" (click)="history('undo')">Undo</button><button class="button subtle" [disabled]="!file.future.length || busy()" (click)="history('redo')">Redo</button><button class="button primary" id="save-file" [disabled]="busy()" (click)="save()">{{ busy() ? 'Working…' : native ? 'Save file' : 'Download JSON' }}</button>@if (native) { <button class="button" [disabled]="busy()" (click)="save(true)">Save as…</button> }</div></div>
+  <section class="panel editor-panel" aria-label="Active document">
+    @if (preview() || draft()) {
+      <header class="document-heading">
+        <div>
+          <h1 id="active-document" tabindex="-1">{{ draft()?.name ?? preview()?.file?.name }}</h1>
+          <p><code>{{ draft()?.relativePath ?? preview()?.file?.relativePath ?? draft()?.name }}</code> · {{ jsonDocument() ? 'JSON' : documentText() !== null ? 'Text' : 'Binary or unsupported encoding' }}</p>
+        </div>
+        <div class="editor-actions">
+          <span class="badge" [class.warning]="draft() && isDirty(draft()!)">{{ draft() && isDirty(draft()!) ? 'Unsaved changes' : editing() ? 'Editing' : 'Read only' }}</span>
+          @if (inspectionDocument()) { <button class="button" [disabled]="busy()" (click)="inspectDocument()">Open in Inspect</button> }
+          @if (!editing() && jsonDocument()) { <button class="button primary" [disabled]="busy()" (click)="editDocument()">Edit</button> }
+        </div>
+      </header>
+    }
+    @if (editing() && draft(); as file) {
+      <div class="editor-toolbar"><label class="filename-label">Filename<input aria-label="Current filename" [ngModel]="file.name" (ngModelChange)="rename($event)"></label><div class="editor-actions"><button class="button subtle" [disabled]="!file.past.length || busy()" (click)="history('undo')">Undo</button><button class="button subtle" [disabled]="!file.future.length || busy()" (click)="history('redo')">Redo</button><button class="button primary" id="save-file" [disabled]="busy()" (click)="save()">{{ busy() ? 'Working…' : native ? 'Save file' : 'Download JSON' }}</button>@if (native) { <button class="button" [disabled]="busy()" (click)="save(true)">Save as…</button> }</div></div>
       <div class="editor-mode-bar"><div class="segmented" role="group" aria-label="Editor mode"><button id="nodes-mode" [class.active]="mode() === 'nodes'" [attr.aria-pressed]="mode() === 'nodes'" (click)="changeMode('nodes')">Nodes</button><button id="json-mode" [class.active]="mode() === 'json'" [attr.aria-pressed]="mode() === 'json'" (click)="changeMode('json')">JSON</button></div><span class="help" [class.error-text]="!!parsed().error">{{ parsed().error ? 'JSON syntax needs attention' : 'JSON syntax valid · not executed or compiled here' }}</span><button class="button subtle" [disabled]="!!parsed().error" (click)="format()">Format JSON</button></div>
       @if (mode() === 'json') { <label class="sr-only" for="json-editor">Full JSON document</label><textarea id="json-editor" class="json-editor" spellcheck="false" autocomplete="off" autocapitalize="off" [value]="file.text" (input)="updateJson($event)"></textarea>@if (parsed().error) { <p class="notice error" role="status">{{ parsed().error }}</p> } }
       @else if (parsed().error) { <div class="empty"><h2>Fix the JSON to show nodes</h2><p>{{ parsed().error }}</p><button class="button" (click)="changeMode('json')">Open JSON editor</button></div> }
@@ -37,6 +80,35 @@
           </div></div>
         }
       }
-    } @else { <div class="editor-empty"><span class="brand-mark">&#123; &#125;</span><h2>A place for your next mod.</h2><p>Create an event, open a JSON file, or choose a project folder.<br>Switch between Nodes and JSON at any time.</p></div> }
+    } @else if (preview() || draft()) {
+      @if (documentText() === null) {
+        <p class="empty">This file has no text preview. Open it with an application that supports its format.</p>
+      } @else {
+        @if (jsonDocument()) {
+          <div class="editor-mode-bar">
+            @if (targets().length) {
+              <div class="segmented" role="group" aria-label="Read mode">
+                <button [class.active]="mode() === 'nodes'" [attr.aria-pressed]="mode() === 'nodes'" (click)="changeMode('nodes')">Nodes</button>
+                <button [class.active]="mode() === 'json'" [attr.aria-pressed]="mode() === 'json'" (click)="changeMode('json')">JSON</button>
+              </div>
+            }
+            <span class="help" [class.error-text]="!!parsed().error">{{ parsed().error ? 'Invalid JSON. ' + parsed().error : 'JSON syntax valid' }}</span>
+          </div>
+        }
+        @if (mode() === 'nodes' && targets().length) {
+          <div class="event-toolbar"><label>Event expression<select [ngModel]="target()" (ngModelChange)="chooseTarget($event)">@for (path of targets(); track path) { <option [value]="path">{{ path || '/ (whole file)' }}</option> }</select></label></div>
+          @if (targetDiscovery().truncated) { <p class="empty">Event list is partial. Open the JSON view to see the full file.</p> }
+          <div class="node-workspace">
+            <div class="node-map" aria-label="Expression nodes">
+              @for (row of graph().rows; track row.path) { <button class="visual-node" [class.selected]="nodePath() === row.path" [attr.aria-pressed]="nodePath() === row.path" (click)="selectNode(row.path)"><span><strong>{{ row.operation }}</strong><code>{{ row.path || '/' }}</code></span></button> }
+              @if (graph().truncated) { <p class="help">Node view limited to 500 nodes and depth 64.</p> }
+            </div>
+            <div class="node-properties"><h2>{{ definition()?.title ?? 'Selected expression' }}</h2><code class="path">{{ nodePath() || '/' }}</code><pre class="document-preview">{{ selectedSource() }}</pre></div>
+          </div>
+        } @else {
+          <pre class="document-preview" aria-label="File contents" tabindex="0">{{ documentText() }}</pre>
+        }
+      }
+    } @else { <div class="editor-empty"><h1>{{ projectName() ? 'Select a file' : 'Open a project' }}</h1><p>{{ projectName() ? 'Choose a file in the explorer to view its contents.' : 'Choose a local repository, open a JSON file or create a draft from a template.' }}</p></div> }
   </section>
 </div>

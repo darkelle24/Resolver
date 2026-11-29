@@ -10,6 +10,7 @@ Ce journal s'adresse aux jeux et bibliothèques qui utilisent Resolver. Il décr
 
 ### Ajouts
 
+- **F12 — Atelier et explorateur de projet dans l'Inspector.** Choisir **Open → Project folder** pour ouvrir le dossier local d'un dépôt. **Ctrl+P** ou **⌘P** recherche les fichiers par nom ou chemin relatif. L'index affiche jusqu'à 5 000 fichiers et les aperçus texte/JSON jusqu'à 2 Mio sont chargés à la demande. **Edit** ouvre un brouillon JSON, conservé pendant les changements de fichier ou d'outil. Les formats d'export et les API du jeu restent identiques. [Guide de l'Atelier](tools/trace-viewer/README.md#tabbed-workspace-and-authoring).
 - **F05 — Réception locale d'une inspection dans l'Inspector de bureau.** Le chargeur Godot d'exemple peut armer une capture en build de débogage. La prochaine invocation éligible produit un export existant limité à 8 Mio pour l'échange. Pour l'utiliser, appeler `start_inspection_exchange()` et sélectionner le dossier retourné avec **Receive from game**. Les intégrations qui utilisent l'import manuel continuent à l'utiliser. [Mode d'emploi](tools/trace-viewer/README.md#receive-the-next-game-inspection).
 
 ### Documentation

@@ -6,7 +6,7 @@
 
 ## Besoin et situation actuelle
 
-Créer un événement ou un objet de [mod](../NOMENCLATURE.md#mod) sans chercher la commande dans l'éditeur. **Files & nodes** propose déjà des modèles d'événement, d'objet de mod et d'objet JSON vide. Les documents créés commencent en [brouillon](../NOMENCLATURE.md#workspace). [Guide de l'éditeur actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+Créer un événement ou un objet de [mod](../NOMENCLATURE.md#mod) sans chercher la commande dans l'éditeur. Depuis F12, **Create** ouvre le formulaire de création avec les modèles d'événement, d'objet de mod et d'objet JSON vide. Les documents créés commencent en [brouillon](../NOMENCLATURE.md#workspace). [Guide de l'éditeur actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 
 ## Première version proposée
 

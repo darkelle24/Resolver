@@ -1,12 +1,12 @@
 # F12 — Interface de l'Atelier Resolver
 
-**Statut — Proposition à discuter.** 29 novembre 2026.
+**Statut — Première livraison disponible dans les sources.** 29 novembre 2026.
 
 [Sommaire des propositions](README.md) · [Nomenclature](../NOMENCLATURE.md)
 
 ## Besoin
 
-L'[Inspector](../NOMENCLATURE.md#inspector) doit devenir un point d'entrée pour lire, créer et modifier les documents du projet et utiliser plusieurs outils spécialisés. L'interface doit rester lisible à mesure que ces outils s'ajoutent. Aujourd'hui, les parcours passent par **Overview**, **Files & nodes**, **Inspect** et **Compare**. L'ouverture d'une inspection dispose de son propre bouton, tandis que l'ouverture et la création de fichiers JSON se trouvent dans **Files & nodes**. [Guide de l'Inspector actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+L'[Inspector](../NOMENCLATURE.md#inspector) doit devenir un point d'entrée pour lire, créer et modifier les documents du projet et utiliser plusieurs outils spécialisés. L'interface doit rester lisible à mesure que ces outils s'ajoutent. Avant F12, les parcours passaient par **Overview**, **Files & nodes**, **Inspect** et **Compare**, avec des points d'entrée séparés pour le projet et les inspections. [Guide de l'Inspector actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 
 ## Trois propositions illustrées
 
@@ -16,7 +16,7 @@ L'[Inspector](../NOMENCLATURE.md#inspector) doit devenir un point d'entrée pour
 | [Accueil par actions](interface/ACCUEIL_PAR_ACTIONS.md) | Ouvrir, créer ou consulter une inspection, puis reprendre un document | Évident pour une première visite ou un fichier isolé | Le projet est à une étape de l'accueil |
 | [Document au centre](interface/DOCUMENT_AU_CENTRE.md) | Dernier document actif, avec onglets et actions selon le contexte | La plus grande surface est consacrée à la lecture et à l'édition | La navigation entre fichiers dépend davantage du sélecteur |
 
-Je recommande **Explorateur de projet** pour commencer. On peut emprunter à **Accueil par actions** l'état d'accueil quand aucun projet n'est ouvert, et à **Document au centre** un mode qui replie les panneaux en édition. Le choix de la présentation est à valider sur un projet qui contient plusieurs fichiers et plusieurs inspections.
+**Explorateur de projet** convient à une navigation fréquente entre fichiers. Il emprunte à **Accueil par actions** l'état d'accueil sans dossier, et à **Document au centre** un panneau repliable. Les parcours de référence utilisent plusieurs fichiers et inspections.
 
 ## Règles communes
 
@@ -29,7 +29,9 @@ Je recommande **Explorateur de projet** pour commencer. On peut emprunter à **A
 
 Brancher la navigation sur les éditeurs et lecteurs actuels. Mettre en place le parcours [ouverture et lecture](F13_LECTURE_DOCUMENTS.md), les entrées [création](F14_CREATION_DOCUMENTS.md) et [modification](F15_MODIFICATION_BROUILLONS.md), puis regrouper les outils disponibles dans le [catalogue](F16_CATALOGUE_OUTILS.md). Le navigateur conserve l'import et le téléchargement explicites. La réception d'une capture par dossier conserve son accès dans l'application de bureau. [Contrat F05](F05_LIAISON_JEU_DIAGNOSTIC.md)
 
-## Vérifier avant de retenir une variante
+La première livraison retient **Explorateur de projet** et l'accueil par actions lorsqu'aucun dossier n'est ouvert. Elle indexe les fichiers du dossier choisi, avec aperçus texte et JSON à la demande. La recherche par nom ou chemin, les onglets des brouillons et le retour à la liste sur écran étroit permettent de passer d'un fichier à l'autre. Les parcours de création, d'édition, d'inspection et de comparaison réutilisent les outils existants. [Parcours et limites livrés](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+
+## Parcours de référence
 
 1. Ouvrir un projet, retrouver `onAttack` et expliquer d'où vient la valeur lue.
 2. Créer un événement, en modifier un paramètre, ouvrir une inspection puis revenir au brouillon intact.

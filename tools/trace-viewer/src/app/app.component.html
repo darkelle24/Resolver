@@ -1,16 +1,28 @@
-<header class="topbar">
+<header class="topbar" (window:keydown)="workspaceShortcut($event)">
   <div class="brand" aria-label="Resolver Inspector"><span class="brand-mark">R</span><strong>resolver<span class="brand-dot">.</span></strong><span class="brand-section">inspector</span></div>
-  <span class="local-label"><span aria-hidden="true">◈</span> Your files stay on this device</span>
-  <button class="button subtle" id="tour-button" (click)="startTour()">Guided tour</button>
-  @if (exchange) {
-    <button class="button subtle" [disabled]="exchangeState()?.status === 'waiting' || exchangeState()?.status === 'received'" (click)="receiveInspection()">Receive from game</button>
-  }
-  <button class="button primary" id="import-button" (click)="fileInput.click()">Open inspection</button>
+  <div class="global-actions">
+    <button class="button subtle" id="tour-button" (click)="startTour()">Guided tour</button>
+    <details #openMenu class="open-menu" (keydown.escape)="openMenu.open = false; openSummary.focus()">
+      <summary #openSummary class="button primary">Open <span aria-hidden="true">▾</span></summary>
+      <div class="open-options">
+        <button class="button subtle" [disabled]="editorView.busy()" (click)="openMenu.open = false; openSummary.focus(); openProject(projectInput)">Project folder</button>
+        <button class="button subtle" [disabled]="editorView.busy()" (click)="openMenu.open = false; openSummary.focus(); openWorkingFile(jsonInput)">JSON file</button>
+        <button class="button subtle" id="import-button" (click)="openMenu.open = false; openSummary.focus(); fileInput.click()">Open inspection</button>
+        @if (exchange) {
+          <button class="button subtle" [disabled]="exchangeState()?.status === 'waiting' || exchangeState()?.status === 'received'" (click)="openMenu.open = false; openSummary.focus(); receiveInspection()">Receive from game</button>
+        }
+      </div>
+    </details>
+    <button class="button" (click)="createDocument()">Create</button>
+  </div>
   <input #fileInput id="file-input" type="file" accept=".json,application/json" hidden (change)="importFile($event)">
+  <input #jsonInput type="file" accept=".json,application/json" hidden (change)="editorView.importFile($event)">
+  <input #projectInput type="file" webkitdirectory multiple hidden (change)="editorView.browserProject($event)">
 </header>
+<div class="workbench">
 <nav class="workspace-navigation" aria-label="Workspace"><div class="workspace-tabs" role="tablist" aria-label="Workspace sections" (keydown)="tabKey($event)">
   @for (tab of workspaceTabs; track tab.id) { <button [id]="'workspace-' + tab.id" role="tab" [class.active]="workspaceTab() === tab.id" [attr.aria-selected]="workspaceTab() === tab.id" [attr.tabindex]="workspaceTab() === tab.id ? 0 : -1" [attr.aria-controls]="tab.id === 'inspect' || tab.id === 'compare' ? 'inspection-panel' : tab.id + '-panel'" (click)="navigate(tab.id)">{{ tab.title }}</button> }
-</div><span class="tiny-tag">YOUR LOCAL WORKSPACE</span></nav>
+</div></nav>
 <main>
   @if (notice()) { <div id="notice" class="notice" [class.error]="noticeError()" role="status">{{ notice() }}</div> }
   @if (exchangeState(); as capture) {
@@ -33,30 +45,34 @@
       <div class="tour-body"><div><h2 #tourHeading tabindex="-1">{{ step.title }}</h2><p>{{ step.text }}</p>@if (guide.done) { <span class="tour-done" role="status">Done. You can continue.</span> }</div><div class="tour-actions">@if (guide.index === 1) { <button class="button" (click)="chooseExample('0')">Load sample inspection</button> }<button class="button primary" [disabled]="!!step.action && !guide.done" (click)="nextTour()">{{ guide.index === 0 ? 'Start tour' : guide.index === tourSteps.length - 1 ? 'Finish tour' : 'Continue' }}</button><button class="button subtle" (click)="dismissTour()">Skip tour</button></div></div>
     </aside>
   } }
-  <section [hidden]="workspaceTab() === 'files'" class="session-bar" aria-label="Inspected event">
+  <section [hidden]="workspaceTab() === 'files' || workspaceTab() === 'overview'" class="session-bar" aria-label="Inspected event">
     <div class="session-icon" aria-hidden="true">&#123; &#125;</div>
     <div class="session-title"><p id="script-name">{{ model()?.script || 'No event loaded' }}</p><span id="script-source">@if (model(); as item) { {{ item.sourceFile }} · {{ item.rootPath || '/' }} · {{ documentName() }} }</span></div>
     <span id="session-status" class="badge" [class.error]="sessionError()">{{ sessionStatus() }}</span>
+    @if (workspaceTab() === 'inspect') { <button class="button subtle" [disabled]="!model()" (click)="navigate('compare')">Compare</button> }
     <button class="button subtle" id="download-button" [disabled]="!model()" (click)="download()">Save inspection</button>
   </section>
 <section id="overview-panel" role="tabpanel" aria-labelledby="workspace-overview" [hidden]="workspaceTab() !== 'overview'">
-  <section class="intro">
-    <div><p class="eyebrow">THE CALCULATION, EXPLAINED</p><h1>Every result has a story.</h1><p class="subtitle">Explore an event, its values, and the mods that shaped it.</p></div>
-    <div class="demo-control"><label for="example-select">Explore an example</label><select id="example-select" aria-label="Explore an example" [ngModel]="example()" (ngModelChange)="chooseExample($event)">
-      <option value="">Imported file</option>
-      @for (item of examples; track $index) { <option [value]="$index.toString()">{{ item.label }}</option> }
-    </select></div>
-  </section>
-  <div class="workflow-cards"><button class="workflow-card" (click)="navigate('files')"><span class="workflow-number">01 / CREATE</span><h2>Build your next event.</h2><p>Open a project, connect expressions and edit your JSON.</p><strong>Go to Files &amp; nodes &rarr;</strong></button><button class="workflow-card" (click)="navigate('inspect')"><span class="workflow-number">02 / UNDERSTAND</span><h2>Follow the calculation.</h2><p>Read values, diagnostics and the mod behind each expression.</p><strong>Inspect an execution &rarr;</strong></button><button class="workflow-card" (click)="navigate('compare')"><span class="workflow-number">03 / COMPARE</span><h2>See what changed.</h2><p>Pin a baseline and compare results or diagnostics.</p><strong>Compare inspections &rarr;</strong></button></div>
+  <h1>All tools</h1>
+  <div class="workflow-cards">
+    <button class="workflow-card" (click)="navigate('files')"><h2>Project explorer</h2><p>Browse a local folder, preview its files and edit Resolver JSON.</p></button>
+    <button class="workflow-card" (click)="navigate('inspect')"><h2>Inspect an event</h2><p>Open a Resolver export to read recorded values, diagnostics and original sources.</p></button>
+    <button class="workflow-card" (click)="navigate('compare')"><h2>Compare inspections</h2><p>Compare results and diagnostics from two exports of the same event.</p></button>
+    @if (exchange) {
+      <button class="workflow-card" [disabled]="exchangeState()?.status === 'waiting' || exchangeState()?.status === 'received'" (click)="receiveInspection()"><h2>Receive from game</h2><p>Choose a session folder from a game with inspection exchange enabled.</p></button>
+    }
+  </div>
+</section>
+<section id="inspection-panel" role="tabpanel" [attr.aria-labelledby]="'workspace-' + workspaceTab()" [hidden]="workspaceTab() !== 'inspect' && workspaceTab() !== 'compare'">
+<div class="page-heading"><div><h1>{{ workspaceTab() === 'compare' ? 'Compare inspections' : 'Inspect an event' }}</h1><p class="subtitle">{{ workspaceTab() === 'compare' ? 'Find changes in recorded values and diagnostics.' : 'Choose an expression to follow its values and origin.' }}</p></div><div class="demo-control"><label for="inspection-example">Sample inspection</label><select id="inspection-example" [ngModel]="example()" (ngModelChange)="chooseExample($event)"><option value="">Imported file</option>@for (item of examples; track $index) { <option [value]="$index.toString()">{{ item.label }}</option> }</select></div></div>
+  @if (workspaceTab() === 'inspect') {
   <section class="metrics" aria-label="Inspection summary">
     <article><span class="metric-label">Result</span><div id="result-value" class="metric-value">{{ snapshot(model()?.output) }}</div><span class="metric-foot">{{ model()?.output?.type || (hasExecution() ? 'No value returned' : 'Not executed') }}{{ model()?.output?.truncated ? ' · partial snapshot' : '' }}</span></article>
     <article><span class="metric-label">Visited expressions</span><div class="metric-value">{{ model()?.rows?.length || 0 }}</div><span class="metric-foot">{{ model()?.explanation?.truncated || model()?.displayTruncated ? 'Partial history' : 'Recorded occurrences' }}</span></article>
     <article><span class="metric-label">Diagnostics</span><div class="metric-value">{{ model()?.diagnostics?.length || 0 }}</div><span class="metric-foot">{{ diagnosticsPartial() ? 'Partial diagnostic list' : model()?.diagnostics?.length ? 'Select a diagnostic' : 'No errors reported' }}</span></article>
     <article><span class="metric-label">Provenance</span><div class="metric-value">{{ sourceCount() }}</div><span class="metric-foot">identified sources</span></article>
   </section>
-</section>
-<section id="inspection-panel" role="tabpanel" [attr.aria-labelledby]="'workspace-' + workspaceTab()" [hidden]="workspaceTab() !== 'inspect' && workspaceTab() !== 'compare'">
-<div class="page-heading"><div><p class="eyebrow">{{ workspaceTab() === 'compare' ? 'BEFORE MEETS AFTER' : 'FOLLOW THE CALCULATION' }}</p><h1>{{ workspaceTab() === 'compare' ? 'Compare inspections' : 'Inspect an event' }}</h1><p class="subtitle">{{ workspaceTab() === 'compare' ? 'Find changes in recorded values and diagnostics.' : 'Choose an expression to follow its values and origin.' }}</p></div><div class="demo-control"><label for="inspection-example">Sample inspection</label><select id="inspection-example" [ngModel]="example()" (ngModelChange)="chooseExample($event)"><option value="">Imported file</option>@for (item of examples; track $index) { <option [value]="$index.toString()">{{ item.label }}</option> }</select></div></div>
+  }
   <section [hidden]="workspaceTab() !== 'compare'" class="comparison-panel" aria-labelledby="comparison-heading">
     <div class="comparison-heading">
       <div><h2 id="comparison-heading">Before / After</h2><p class="help">Keep the current inspection as Before, then open another as After. Validation failures can be compared without execution.</p></div>
@@ -204,7 +220,7 @@
         <button role="tab" [class.active]="sourceTab() === 'fragment'" [attr.aria-selected]="sourceTab() === 'fragment'" aria-controls="source-code" (click)="sourceTab.set('fragment')">Merged fragment</button>
         <button role="tab" [class.active]="sourceTab() === 'origin'" [attr.aria-selected]="sourceTab() === 'origin'" aria-controls="source-code" (click)="sourceTab.set('origin')">Original mod</button>
       </div>
-      <button class="button attach" [disabled]="detailModel()?.sourceJson === null || !detailModel()" (click)="editFragment()">Edit a copy in Files</button>
+      <button class="button attach" [disabled]="detailModel()?.sourceJson === null || !detailModel()" (click)="editFragment()">Edit a copy in Project</button>
       <div class="source-location"><span>{{ sourceView().file }}</span><code>{{ sourceView().pointer }}</code></div>
       <div class="source-note">{{ sourceView().note }}</div>
       <div #sourceCode id="source-code" class="code-view" role="region" aria-label="JSON source text" tabindex="0">
@@ -216,6 +232,6 @@
     </section>
   </section>
 </section>
-<section id="files-panel" role="tabpanel" aria-labelledby="workspace-files" [hidden]="workspaceTab() !== 'files'"><resolver-editor (action)="tourAction($event)"></resolver-editor></section>
-<footer><span>RESOLVER / MODDING TOOLS</span><span>Local workspace &middot; no game scripts are executed here</span></footer>
+<section id="files-panel" role="tabpanel" aria-labelledby="workspace-files" [hidden]="workspaceTab() !== 'files'"><resolver-editor #editorView (action)="tourAction($event)" (inspect)="openProjectInspection($event)"></resolver-editor></section>
 </main>
+</div>

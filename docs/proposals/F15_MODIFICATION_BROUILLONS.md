@@ -6,7 +6,7 @@
 
 ## Besoin et situation actuelle
 
-Pouvoir lire un document, le corriger et revenir au brouillon après avoir consulté un outil. L'éditeur possède déjà des vues **Nodes** et **JSON**, un historique, une protection des modifications et un refus d'écraser un fichier modifié ailleurs. Il garde les brouillons en mémoire pendant la session. [Guide de l'éditeur actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+Pouvoir lire un document, le corriger et revenir au brouillon après avoir consulté un outil. Depuis F12, **Edit** ouvre les vues **Nodes** et **JSON** en édition. L'historique, la protection des modifications et la vérification des changements sur disque s'appliquent au brouillon. Les onglets conservent les brouillons de la session, y compris les paramètres saisis avant leur application. [Guide de l'éditeur actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 
 ## Première version proposée
 

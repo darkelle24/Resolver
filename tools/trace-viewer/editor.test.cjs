@@ -95,3 +95,42 @@ test('singular inputs beyond the outline depth cannot move selection outside the
   e.selectNode(child.path); assert.equal(e.nodePath(),last.path);
   assert.match(e.message(),/outside the node view/);
 });
+
+test('a project preview does not consume an editor tab and switching restores unapplied parameters',async()=>{
+  const first={id:'a',name:'event.json',relativePath:'first/event.json'};
+  const second={id:'b',name:'event.json',relativePath:'second/event.json'};
+  const raw={a:'{"onAttack":{"operation":"constant","value":1}}',b:'invalid JSON'};
+  const e=editor({
+    previewProjectFile:async id=>raw[id],
+    projectFile:async id=>({id:'native-'+id,name:'event.json',text:raw[id]})
+  });
+  await e.selectProjectFile(first);
+  assert.equal(e.editing(),false);
+  assert.equal(e.drafts().length,0);
+  assert.equal(e.target(),'/onAttack');
+  await e.editDocument();
+  e.parameterChanged('value','2');
+  await e.selectProjectFile(second);
+  assert.equal(e.documentText(),raw.b);
+  assert.ok(e.parsed().error);
+  assert.equal(e.isDirty(e.drafts()[0]),true);
+  await e.selectProjectFile(first);
+  assert.equal(e.editing(),true);
+  assert.equal(e.draft().relativePath,first.relativePath);
+  assert.equal(e.parameterText('value'),'2');
+  assert.equal(e.drafts().length,1);
+  e.applyParameter('value');
+  assert.equal(JSON.parse(e.draft().text).onAttack.value,2);
+});
+
+test('a read-only project preview stays available at draft capacity',async()=>{
+  const e=editor({previewProjectFile:async ()=>'notes'});
+  for(let index=0;index<W.MAX_DOCUMENTS;index++) e.create();
+  await e.selectProjectFile({id:'readme',name:'README.md',relativePath:'README.md'});
+  assert.equal(e.documentText(),'notes');
+  assert.equal(e.jsonDocument(),false);
+  assert.equal(e.editing(),false);
+  assert.equal(e.targets().length,0);
+  assert.equal(e.mode(),'json');
+  assert.equal(e.drafts().length,W.MAX_DOCUMENTS);
+});

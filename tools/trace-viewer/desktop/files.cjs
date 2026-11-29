@@ -4,7 +4,6 @@ const path = require('node:path');
 const { randomUUID, createHash } = require('node:crypto');
 const W = require('../workspace.js');
 const hash = text => createHash('sha256').update(text).digest('hex');
-const ignored = new Set(['.git', 'node_modules', 'bin', 'obj', 'artifacts', '.godot', '.angular', 'dist']);
 function createFileService(dialog, owner, fs = systemFs) {
   const documents = new Map(), projects = new Map();
   let busy = false;
@@ -34,6 +33,30 @@ function createFileService(dialog, owner, fs = systemFs) {
     }
     return { id: entry.id, name: path.basename(filename), text };
   }
+  async function selectedPath(id) {
+    const item = projects.get(id);
+    if (!item) throw new Error('Choose a file from the current project.');
+    const real = await fs.realpath(item.filename), relative = path.relative(item.root, real);
+    if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('The selected file is outside the project.');
+    return real;
+  }
+  async function preview(filename) {
+    // Read at most the preview limit, even if the file grows during the read.
+    const stat = await fs.stat(filename);
+    if (!stat.isFile()) throw new Error('Select a regular file to preview.');
+    if (stat.size > W.MAX_BYTES) throw new Error('File previews are limited to 2 MiB.');
+    const handle = await fs.open(filename, 'r');
+    try {
+      const bytes = Buffer.allocUnsafe(stat.size + 1);
+      let length = 0;
+      while (length < bytes.length) {
+        const { bytesRead } = await handle.read(bytes, length, bytes.length - length, length);
+        if (!bytesRead) return W.previewText(bytes.subarray(0, length));
+        length += bytesRead;
+      }
+      throw new Error('The file grew while being read. Select it again to retry.');
+    } finally { await handle.close(); }
+  }
   async function atomicWrite(filename, text, signature) {
     const temporary = path.join(path.dirname(filename), '.resolver-' + randomUUID() + '.tmp');
     let handle;
@@ -55,29 +78,27 @@ function createFileService(dialog, owner, fs = systemFs) {
     project: () => exclusive(async () => {
       const result = await dialog.showOpenDialog(owner(), { title: 'Open project folder', properties: ['openDirectory'] });
       if (result.canceled || !result.filePaths[0]) return null;
-      const root = await fs.realpath(result.filePaths[0]), files = []; let truncated = false, visited = 0;
+      const root = await fs.realpath(result.filePaths[0]), files = [];
+      const previousIds = new Map([...projects.values()].filter(item => item.root === root).map(item => [key(item.filename), item.id]));
+      let truncated = false, visited = 0;
       async function scan(directory, depth) {
-        if (depth > 12 || files.length >= 500 || visited >= 10000) { truncated = true; return; }
+        if (depth > W.MAX_PROJECT_DEPTH) { truncated = true; return; }
         for await (const entry of await fs.opendir(directory)) {
-          if (++visited > 10000 || files.length >= 500) { truncated = true; break; }
+          if (++visited > W.MAX_PROJECT_ENTRIES || files.length >= W.MAX_PROJECT_FILES) { truncated = true; break; }
           if (entry.isSymbolicLink()) continue;
           const filename = path.join(directory, entry.name);
-          if (entry.isDirectory() && !ignored.has(entry.name.toLowerCase())) {
+          if (entry.isDirectory() && !W.projectDirectoryIgnored(entry.name)) {
             try { await scan(filename, depth + 1); } catch { truncated = true; }
-          } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.json')) files.push({ id: randomUUID(), name: entry.name, relativePath: path.relative(root, filename), filename, root });
+          } else if (entry.isFile()) files.push({ id: previousIds.get(key(filename)) ?? randomUUID(), name: entry.name, relativePath: path.relative(root, filename).split(path.sep).join('/'), filename, root });
+          if (visited > W.MAX_PROJECT_ENTRIES || files.length >= W.MAX_PROJECT_FILES) { truncated = true; break; }
         }
       }
       await scan(root, 0);
       projects.clear(); for (const file of files) projects.set(file.id, file);
       return { name: path.basename(root), files: files.map(({ id, name, relativePath }) => ({ id, name, relativePath })), truncated };
     }),
-    projectFile: id => exclusive(async () => {
-      const item = projects.get(id);
-      if (!item) throw new Error('Choose a file from the current project.');
-      const real = await fs.realpath(item.filename), relative = path.relative(item.root, real);
-      if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('The selected file is outside the project.');
-      return openPath(real);
-    }),
+    previewProjectFile: id => exclusive(async () => preview(await selectedPath(id))),
+    projectFile: id => exclusive(async () => openPath(await selectedPath(id))),
     save: request => exclusive(async () => {
       if (!request || typeof request !== 'object') throw new Error('Invalid save request.');
       const name = W.fileName(request.name), text = W.checkText(request.text);

@@ -6,7 +6,7 @@
 
 ## Besoin et situation actuelle
 
-Consulter depuis un point d'entrée unique un fichier de mod, un [fragment](../NOMENCLATURE.md#fragment) d'événement ou un export d'[inspection](../NOMENCLATURE.md#inspection), puis retrouver son origine. Aujourd'hui l'éditeur ouvre les dossiers et les JSON de travail, tandis que l'inspecteur ouvre les exports d'exécution, de validation ou de programme. Il y a déjà une lecture de la source enregistrée et des sources originales lorsqu'elles sont fournies. [Guide de l'Inspector](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring) · [Contrat d'inspection](../EVENT_INSPECTION.md)
+Consulter depuis un point d'entrée unique un fichier de mod, un [fragment](../NOMENCLATURE.md#fragment) d'événement ou un export d'[inspection](../NOMENCLATURE.md#inspection), puis retrouver son origine. La première livraison de F12 regroupe les ouvertures dans **Open** et ajoute un aperçu du fichier de projet avec accès à **Open in Inspect** pour un export reconnu. L'inspection affiche la source enregistrée et les sources originales lorsqu'elles sont fournies. [Guide de l'Inspector](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring) · [Contrat d'inspection](../EVENT_INSPECTION.md)
 
 ## Première version proposée
 

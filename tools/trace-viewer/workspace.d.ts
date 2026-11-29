@@ -1,8 +1,10 @@
-export interface Draft { id: number; name: string; text: string; savedText: string | null; savedName: string | null; nativeId: string | null; sourceKey: string | null; past: string[]; future: string[]; }
+export interface Draft { id: number; name: string; text: string; savedText: string | null; savedName: string | null; nativeId: string | null; sourceKey: string | null; relativePath?: string; past: string[]; future: string[]; }
 export interface TourState { index: number; done: boolean; }
 export interface NodeRow { path: string; depth: number; edge: string; operation: string; known: boolean; }
 declare const W: {
   MAX_BYTES: number; MAX_DOCUMENTS: number; TOUR_KEY: string;
+  MAX_PROJECT_FILES: number; MAX_PROJECT_ENTRIES: number; MAX_PROJECT_DEPTH: number;
+  projectDirectoryIgnored(name: string): boolean; previewText(bytes: ArrayBuffer | Uint8Array): string | null;
   TOUR_STEPS: { title: string; text: string; tab: string; action: string | null }[];
   checkText(text: string): string; fileName(name: string): string;
   createDraft(id: number, name: string, text: string, saved?: boolean, nativeId?: string | null, sourceKey?: string | null): Draft;

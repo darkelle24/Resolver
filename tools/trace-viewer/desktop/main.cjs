@@ -14,7 +14,7 @@ function registerWindowAction(channel, handler) {
     return handler(request);
   });
 }
-for (const action of ['open', 'project', 'projectFile', 'save', 'release']) {
+for (const action of ['open', 'project', 'previewProjectFile', 'projectFile', 'save', 'release']) {
   registerWindowAction('files:' + action, files[action]);
 }
 registerWindowAction('inspections:receive', inspections.receive);

@@ -4,13 +4,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const MAX_BYTES = 2 * 1024 * 1024, MAX_DOCUMENTS = 12;
+  const MAX_PROJECT_FILES = 5000, MAX_PROJECT_ENTRIES = 10000, MAX_PROJECT_DEPTH = 12;
+  const IGNORED_PROJECT_DIRECTORIES = new Set(['.git', 'node_modules', 'bin', 'obj', 'artifacts', '.godot', '.angular', 'dist']);
   const TOUR_KEY = 'resolver.inspector.tour.v1';
   const TOUR_STEPS = [
     { title: 'Welcome to your workspace', text: 'Create a mod, follow an execution, or compare two inspections. This short tour uses the real tools. You can skip it at any time.', tab: 'overview', action: null },
     { title: 'Follow an expression', text: 'Choose an expression in the journey to see its recorded value and source. You can load the sample if you need one.', tab: 'inspect', action: 'expression' },
     { title: 'Keep a baseline', text: 'Click “Use current as Before”. Later, open a second inspection to see what changed.', tab: 'compare', action: 'baseline' },
-    { title: 'Create your first file', text: 'Choose a template and click “Create file”. You can also open a project folder or import a JSON file.', tab: 'files', action: 'create' },
-    { title: 'Make it yours', text: 'Select a node and apply a parameter change, add an input, or switch to JSON and edit the file. Undo is available.', tab: 'files', action: 'edit' },
+    { title: 'Create your first file', text: 'Choose Create in the header, select a template and click “Create file”. You can also open a project folder or a JSON file.', tab: 'files', action: 'create' },
+    { title: 'Make it yours', text: 'Choose Edit if the file opened in read mode. Edit an expression in Nodes or change the text in JSON. Undo is available.', tab: 'files', action: 'edit' },
     { title: 'Save when you are ready', text: 'Use Save file in the Windows app, or Download JSON in a browser. Your draft does not change a recorded inspection. Finish this tour whenever you are ready.', tab: 'files', action: null }
   ];
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -45,6 +47,13 @@
   function parse(text) {
     try { return { value: JSON.parse(checkText(text)), error: '' }; }
     catch (error) { return { value: undefined, error: error.message }; }
+  }
+  function projectDirectoryIgnored(name) { return IGNORED_PROJECT_DIRECTORIES.has(name.toLowerCase()); }
+  function previewText(bytes) {
+    if (bytes.byteLength > MAX_BYTES) throw new Error('File previews are limited to 2 MiB.');
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); } catch { return null; }
+    return /[\x00-\x08\x0b\x0e-\x1f]/u.test(text) ? null : text;
   }
   const escape = key => String(key).replace(/~/gu, '~0').replace(/\//gu, '~1');
   const child = (pointer, key) => pointer + '/' + escape(key);
@@ -167,5 +176,5 @@
     return state.index === TOUR_STEPS.length - 1 ? null : { index: state.index + 1, done: false };
   }
   function tourAction(state, action) { return state && TOUR_STEPS[state.index].action === action ? { ...state, done: true } : state; }
-  return { MAX_BYTES, MAX_DOCUMENTS, TOUR_KEY, TOUR_STEPS, checkText, fileName, createDraft, dirty, edit, undo, redo, saved, parse, child, get, put, patch, arrayEdit, definition, fieldPath, discoverTargets, targets, outline, makeNode, template, tourNext, tourAction };
+  return { MAX_BYTES, MAX_DOCUMENTS, MAX_PROJECT_FILES, MAX_PROJECT_ENTRIES, MAX_PROJECT_DEPTH, TOUR_KEY, TOUR_STEPS, checkText, fileName, createDraft, dirty, edit, undo, redo, saved, parse, projectDirectoryIgnored, previewText, child, get, put, patch, arrayEdit, definition, fieldPath, discoverTargets, targets, outline, makeNode, template, tourNext, tourAction };
 });

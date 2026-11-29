@@ -28,8 +28,8 @@ export class AppComponent {
   @ViewChild(EditorComponent) private editor?: EditorComponent;
   @ViewChild('tourHeading') private tourHeading?: ElementRef<HTMLElement>;
   private focusedTourIndex: number | null = null;
-  readonly workspaceTabs = [ { id: 'overview', title: 'Overview' }, { id: 'files', title: 'Files & nodes' }, { id: 'inspect', title: 'Inspect' }, { id: 'compare', title: 'Compare' } ];
-  readonly workspaceTab = signal('overview');
+  readonly workspaceTabs = [ { id: 'files', title: 'Project' }, { id: 'inspect', title: 'Inspect' }, { id: 'compare', title: 'Compare' }, { id: 'overview', title: 'All tools' } ];
+  readonly workspaceTab = signal('files');
   readonly tour = signal<TourState | null>(null);
   readonly tourSteps = W.TOUR_STEPS;
   readonly tourStep = computed(() => this.tour() ? W.TOUR_STEPS[this.tour()!.index] : null);
@@ -132,10 +132,21 @@ export class AppComponent {
   }
   tabKey(event: KeyboardEvent): void {
     const tabs = this.workspaceTabs, current = tabs.findIndex(tab => tab.id === this.workspaceTab());
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : -1;
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 :
+      ['ArrowRight', 'ArrowDown'].includes(event.key) ? (current + 1) % tabs.length :
+      ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (current + tabs.length - 1) % tabs.length : -1;
     if (index < 0) return;
     event.preventDefault(); this.navigate(tabs[index].id); document.getElementById('workspace-' + tabs[index].id)?.focus();
   }
+  workspaceShortcut(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'p' || !this.editor?.projectName()) return;
+    event.preventDefault();
+    this.navigate('files');
+    this.editor.focusProjectSearch();
+  }
+  openWorkingFile(input: HTMLInputElement): void { this.navigate('files'); void this.editor?.open(input); }
+  openProject(input: HTMLInputElement): void { this.navigate('files'); void this.editor?.openProject(input); }
+  createDocument(): void { this.navigate('files'); this.editor?.showCreate(); }
   tourAction(action: string): void { this.tour.update(state => W.tourAction(state, action)); }
   startTour(): void { this.tour.set({ index: 0, done: false }); this.navigate('overview'); }
   nextTour(): void {
@@ -246,6 +257,12 @@ export class AppComponent {
     this.exchangeState.set(null);
     const ticket = ++this.ticket;
     try { await this.openInspectionText(capture.text, 'Game inspection', ticket); }
+    catch (error) { if (ticket === this.ticket) this.fail(error); }
+  }
+
+  async openProjectInspection(file: { text: string; name: string }): Promise<void> {
+    const ticket = ++this.ticket;
+    try { await this.openInspectionText(file.text, file.name, ticket); }
     catch (error) { if (ticket === this.ticket) this.fail(error); }
   }
 

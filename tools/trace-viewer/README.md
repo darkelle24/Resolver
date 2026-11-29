@@ -11,8 +11,9 @@ editor for mod files and event expressions.
 Double-click **Resolver-Inspector-0.1.0-Windows-x64.exe** from the release/build
 output in `artifacts/trace-viewer/`. This is a portable application: it opens its
 own window, works offline and requires no installation, [Node.js](../../docs/NOMENCLATURE.md#nodejs), [.NET](../../docs/NOMENCLATURE.md#dotnet-clr) [runtime](../../docs/NOMENCLATURE.md#vm),
-web browser or separately started server. Use **Open [inspection](../../docs/NOMENCLATURE.md#inspection)** to select an
-export from the game, or explore one of the six included examples.
+web browser or separately started server. Choose **Open → Project folder** to browse
+a local repository, or **Open → Open [inspection](../../docs/NOMENCLATURE.md#inspection)** to select an
+export from the game. **Inspect** offers six included examples.
 
 The first launch of the portable executable extracts its runtime to a temporary
 folder. Keep the executable wherever you want to launch it from. The application
@@ -22,14 +23,14 @@ The desktop [wrapper](../../docs/NOMENCLATURE.md#facade) uses Electron to load t
 It starts no [HTTP](../../docs/NOMENCLATURE.md#http) server and denies outbound requests. Imported [JSON](../../docs/NOMENCLATURE.md#json) is data;
 it never executes game scripts or invokes host callbacks. The renderer has no
 Node access or general filesystem API. A narrow, isolated preload bridge opens
-user-selected JSON files/project folders and saves selected documents through
+user-selected JSON files and previews files from selected project folders. It saves JSON documents through
 the main process. Inspection exports use a save dialog.
 
 ## Receive the next game inspection
 
 In a Godot debug build, call `start_inspection_exchange()` on the bundled
 [onAttack loader](../../examples/on_attack_loader.gd). In the desktop Inspector,
-choose **Receive from game** and select the session folder returned by the loader.
+choose **Open → Receive from game** and select the session folder returned by the loader.
 Play the event normally. When the capture arrives, choose **Open received inspection**
 to view it or use it as After in a comparison.
 
@@ -44,16 +45,31 @@ local folder. The desktop reads only `inspection.v1.json` from that session.
 
 ## Tabbed workspace and authoring
 
-- **Overview** introduces the workflow and summarizes the current inspection.
-- **Files & nodes** opens a project folder, imports a JSON file or creates a new
-  event, mod item or empty object. Choose a file from the project list; its content
-  is read only when selected. The native app skips symbolic links and dependency
-  folders, and bounds scanning to 500 JSON files, 10,000 entries and depth 12.
-  Browser folder selection is supported through the directory chooser and bounded
-  to 500 JSON files/10,000 entries. Lists can be filtered.
-- **Inspect** shows the execution/diagnostic journey, selected [expression](../../docs/NOMENCLATURE.md#fragment) and
-  source. **Edit a copy in Files** starts an independent [draft](../../docs/NOMENCLATURE.md#workspace) of the fragment.
-- **Compare** contains the Before/After results and diagnostic comparison.
+- **Project** opens first. Choose **Open → Project folder** and filter by filename or
+  relative path. **Ctrl+P** (or **⌘P**) focuses the filter from any section when a
+  folder is open. Enter opens the first match and the arrow keys move through the
+  list. Files with the same name display their relative paths.
+- The index includes all file types, up to 5,000 files, 10,000 visited entries and
+  directory depth 12. The desktop skips symbolic links. Both builds exclude
+  common dependency, Git and build directories. The browser uses its directory
+  chooser. Partial indexes are marked in the explorer.
+- The explorer reads contents on selection. It previews UTF-8 text and JSON up to
+  2 MiB. Other files are listed with no text preview. JSON opens in read mode with
+  **Nodes** when expressions are available and **JSON** for the original text,
+  including syntax errors. Choose **Edit** to start editing. Browsing previews
+  does not consume an editing tab. The explorer can collapse on a wide screen.
+  On a narrow screen, **Project files** returns to the list and its filter.
+- **Create** is available in every section. Choose an event, mod item or empty
+  object template to start a draft. Open JSON documents have tabs. Switching
+  documents or tools keeps their edits, including unapplied node inputs, for the
+  current session.
+- **Inspect** shows the recorded evaluation, any diagnostics, the selected
+  [expression](../../docs/NOMENCLATURE.md#fragment) and its source. An export
+  recognized in the explorer offers **Open in Inspect**. **Open → Open inspection**
+  continues to accept exports up to 32 MiB. **Edit a copy in Project** starts an
+  independent [draft](../../docs/NOMENCLATURE.md#workspace) of the fragment.
+- **Compare** shows Before/After results and diagnostics. It is available from
+  **Inspect** and from **All tools**, which lists the tools available in the app.
 
 The editor switches between **Nodes** and **JSON** without changing the file.
 The node view uses the bundled Resolver [catalog](../../docs/NOMENCLATURE.md#catalogue): select an event expression,
@@ -66,7 +82,7 @@ bounded to 500 nodes and depth 64. Event discovery examines at most 10,000 entri
 and lists at most 500 expressions. Partial lists are indicated; the full document
 remains available in JSON mode.
 
-Files are bounded to 2 [MiB](../../docs/NOMENCLATURE.md#mib) and 12 open documents; filenames are limited to 120
+Editable files are bounded to 2 [MiB](../../docs/NOMENCLATURE.md#mib) and 12 open documents. Filenames are limited to 120
 characters without path separators or reserved Windows names. Changes stay in memory until
 saved. Undo/redo keeps at most 20 text revisions within a 4 MiB history budget per
 direction and document. JSON syntax checks do not compile or [execute](../../docs/NOMENCLATURE.md#invocation) scripts;

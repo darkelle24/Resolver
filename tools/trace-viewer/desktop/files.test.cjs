@@ -40,13 +40,30 @@ test('Save as cancellation preserves the source; copies remain separately select
   assert.equal(await fs.readFile(f.file,'utf8'),'1'); assert.equal(await fs.readFile(copy,'utf8'),'2');
   assert.notEqual((await f.service.open()).id,opened.id);
 });
-test('project browsing excludes dependencies and opens only listed JSON files',async t=>{
+test('project browsing lists text and JSON; previews do not grant save access',async t=>{
   const f=await fixture(t); await fs.mkdir(path.join(f.root,'mods')); await fs.mkdir(path.join(f.root,'node_modules'));
   await fs.writeFile(path.join(f.root,'mods','sword.json'),'{}'); await fs.writeFile(path.join(f.root,'node_modules','skip.json'),'{}'); await fs.writeFile(path.join(f.root,'readme.txt'),'text');
   f.dialog.open={canceled:false,filePaths:[f.root]}; const project=await f.service.project();
-  assert.equal(project.files.length,1); assert.equal(project.files[0].name,'sword.json');
-  assert.equal((await f.service.projectFile(project.files[0].id)).text,'{}');
+  assert.equal(project.files.length,2);
+  const json=project.files.find(file=>file.name==='sword.json'), readme=project.files.find(file=>file.name==='readme.txt');
+  assert.equal(json.relativePath,'mods/sword.json');
+  assert.equal(await f.service.previewProjectFile(readme.id),'text');
+  assert.equal(await f.service.previewProjectFile(json.id),'{}');
+  await assert.rejects(f.service.save({id:json.id,name:json.name,text:'{}'}),/no longer open/);
+  assert.equal((await f.service.projectFile(json.id)).text,'{}');
+  await assert.rejects(f.service.projectFile(readme.id),/Choose a JSON file/);
   await assert.rejects(f.service.projectFile('../private.json'),/current project/);
+  assert.equal((await f.service.project()).files.find(file=>file.name==='sword.json').id,json.id);
+});
+test('project preview rejects files above the read limit and returns no text for binary files',async t=>{
+  const f=await fixture(t);
+  await fs.writeFile(path.join(f.root,'binary.bin'),Buffer.from([0,255]));
+  await fs.writeFile(path.join(f.root,'large.txt'),Buffer.alloc(2*1024*1024+1));
+  f.dialog.open={canceled:false,filePaths:[f.root]};
+  const project=await f.service.project();
+  const id=name=>project.files.find(file=>file.name===name).id;
+  assert.equal(await f.service.previewProjectFile(id('binary.bin')),null);
+  await assert.rejects(f.service.previewProjectFile(id('large.txt')),/2 MiB/);
 });
 test('oversized files and invalid names are rejected; released capabilities cannot save',async t=>{
   const f=await fixture(t); await fs.writeFile(f.file,'x'.repeat(2*1024*1024+1)); f.dialog.open={canceled:false,filePaths:[f.file]};

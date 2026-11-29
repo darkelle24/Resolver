@@ -6,7 +6,7 @@
 
 ## Besoin et situation actuelle
 
-Regrouper dans la même interface la lecture, l'édition et les outils d'analyse sans multiplier les onglets principaux. Aujourd'hui la navigation expose séparément les fichiers, l'inspection et la comparaison. Le [catalogue de nœuds](../NOMENCLATURE.md#catalogue) sert déjà à l'éditeur. Le catalogue d'outils proposé décrit les fonctions disponibles dans l'application. [Guide actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
+Regrouper dans la même interface la lecture, l'édition et les outils d'analyse. F12 introduit **All tools** pour retrouver les parcours disponibles et ajoute **Compare** à l'inspection active. Le [catalogue de nœuds](../NOMENCLATURE.md#catalogue) sert à l'éditeur d'expressions. [Guide actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 
 ## Première version proposée
 
