@@ -6,6 +6,8 @@ Les chemins de fichiers cités dans les rapports sont relatifs à la racine du d
 
 | Sujet | Rapport |
 | --- | --- |
+| Nœuds utilitaires, analyse, effets différés et migration — 29 novembre 2026 | [Revue EGM complémentaire](2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md) |
+| Grandes fonctionnalités proposées — 29 novembre 2026 | [Revue EGM](2026-11-29_MAJOR_FEATURE_PROPOSALS_REVIEW.md) |
 | Audit initial du dépôt — 26 novembre 2026 | [Audit archivé](2026-11-26_REPOSITORY_AUDIT.md) |
 | Corrections de l’audit du dépôt — 26 novembre 2026 | [Suivi archivé](2026-11-26_REPOSITORY_AUDIT_CORRECTIONS.md) |
 | Dérive de l’inspection des événements — 28 novembre 2026 | [Contrôle archivé](2026-11-28_EVENT_INSPECTION_DRIFT_REPORT.md) |

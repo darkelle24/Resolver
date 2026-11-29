@@ -31,6 +31,13 @@ Resolver compile des expressions JSON sélectionnées par le jeu et les exécute
 
 Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, ainsi que le guide de l'Inspector, sont en anglais. Les guides d'intégration sont en français ; les noms d'API gardent leur casse d'origine.
 
+## Fonctionnalités envisagées
+
+Le [dossier des grandes propositions](proposals/README.md) présente une fonctionnalité
+par fichier, ses possibilités, avantages, inconvénients et exemples. Ces fiches
+décrivent des pistes non implémentées ; elles ne changent pas les contrats des
+guides ci-dessus et ne constituent pas un engagement de développement.
+
 ## État actuel et historique
 
 Les guides décrivent l'implémentation actuelle ; le catalogue du moteur reste la référence pour les extensions effectivement enregistrées par le jeu. Les [rapports de revue](reviews/README.md) conservent un périmètre et une date : ils expliquent les vérifications passées et ne remplacent pas ces guides. Une fonctionnalité seulement proposée dans une roadmap ne doit pas être présentée comme livrée.

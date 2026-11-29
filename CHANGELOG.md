@@ -8,6 +8,7 @@ Ce journal s'adresse aux jeux et bibliothèques qui utilisent Resolver. Il décr
 
 ### Documentation
 
+- Dix [fiches de propositions](docs/proposals/README.md), dont une bibliothèque de nœuds utilitaires, détaillent les possibilités, bénéfices, coûts et conditions d'adoption. Elles couvrent aussi l'analyse statique avancée, les effets différés et la migration assistée des mods. Ce sont des pistes non implémentées, sans nouvelle API ni modification de paquet. **Action :** aucune adaptation des projets consommateurs ; ces fiches servent à choisir les futurs chantiers.
 - Documentation répartie par besoin dans [`docs/`](docs/README.md) : installation, intégration C#/GDScript, langage JSON, exécution, extensions, diagnostics, sécurité et contribution. Les nuances de références, de callbacks et de validation y sont explicites. **Action :** utiliser ces guides pour intégrer Resolver et vérifier un changement de version.
 - Mise en place de ce changelog et d'une [vérification documentaire par commit](docs/MAINTENANCE.md), imposée aux agents par `AGENTS.md`. Les revues sont archivées dans `docs/reviews/`. **Action :** consulter ce fichier avant d'adopter une évolution ; aucune modification du JSON ou de l'API n'est introduite par cette réorganisation.
 

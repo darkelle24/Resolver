@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795905591.8515897,
-    "seen": 1795906240.6836042,
-    "ast_hash": "98cf2eb8582efc92565eac60fb63eb7d",
+    "mtime": 1795907723.9595952,
+    "seen": 1795908711.680709,
+    "ast_hash": "43d779b34e5f5203c844dd89eb3d28f2",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "docs/reviews/README.md": {
-    "mtime": 1795906218.098656,
-    "seen": 1795906240.6836042,
-    "ast_hash": "b55980145d4047018d8baa86888a4aa1",
+    "mtime": 1795909744.8300707,
+    "seen": 1795910245.0000713,
+    "ast_hash": "42d95bcf8b892e8612d13b0dd5f1af9a",
     "semantic_hash": ""
   },
   "tools/trace-viewer/desktop/files.cjs": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795905591.85259,
-    "seen": 1795906240.6836042,
-    "ast_hash": "4329c4fb17489bdea995903cb39ab0e6",
+    "mtime": 1795909744.1661522,
+    "seen": 1795910245.0000713,
+    "ast_hash": "6ad59e6934e285bbccdd100d96eaeec7",
     "semantic_hash": ""
   },
   "docs/CONTRIBUTING.md": {
@@ -1260,15 +1260,15 @@
     "semantic_hash": ""
   },
   "docs/MAINTENANCE.md": {
-    "mtime": 1795906218.098656,
-    "seen": 1795906240.6836042,
-    "ast_hash": "214d9a47cdcc5068026d48578727faec",
+    "mtime": 1795910225.5581338,
+    "seen": 1795910245.0000713,
+    "ast_hash": "a82657d81d307db7deac11db9c6bdf59",
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1795905092.8109517,
-    "seen": 1795906240.6836042,
-    "ast_hash": "794f7c45db0270d2567a4cd5f42789aa",
+    "mtime": 1795907723.77146,
+    "seen": 1795908711.680709,
+    "ast_hash": "2bc10db4e85ae47df21462325f9eca44",
     "semantic_hash": ""
   },
   "docs/RUNTIME.md": {
@@ -1311,6 +1311,84 @@
     "mtime": 1795905668.665943,
     "seen": 1795906240.6836042,
     "ast_hash": "d80b128744d4ee17a6f66193afa4bf9f",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F01_PROFIL_PROJET.md": {
+    "mtime": 1795907641.5206065,
+    "seen": 1795908711.680709,
+    "ast_hash": "2df5a3dfcc5764b0fc3364a5e3974808",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F02_TESTS_SCENARIOS.md": {
+    "mtime": 1795908272.2916718,
+    "seen": 1795908711.680709,
+    "ast_hash": "b4a2bd00a4d4799622f5556cc7717119",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F03_SOUS_GRAPHES_REUTILISABLES.md": {
+    "mtime": 1795907641.8965695,
+    "seen": 1795908711.680709,
+    "ast_hash": "ebe2b281d19aff5c1af04e16fb74965b",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F04_PROFILAGE_VM.md": {
+    "mtime": 1795907642.099334,
+    "seen": 1795908711.680709,
+    "ast_hash": "3a7b8453bf3bd87b69dd12202d89a857",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F05_LIAISON_JEU_DIAGNOSTIC.md": {
+    "mtime": 1795908272.4747465,
+    "seen": 1795908711.680709,
+    "ast_hash": "dda835581e0ff5b0516976d48e5f2fac",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F06_CONTRATS_FONCTIONS_HOTES.md": {
+    "mtime": 1795907642.4864624,
+    "seen": 1795908711.680709,
+    "ast_hash": "f1b13a5561f3f94540bdd3e7df68de15",
+    "semantic_hash": ""
+  },
+  "docs/proposals/README.md": {
+    "mtime": 1795909743.959581,
+    "seen": 1795910245.0000713,
+    "ast_hash": "10d1fcbd25b7dff6091b023ead415276",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-29_MAJOR_FEATURE_PROPOSALS_REVIEW.md": {
+    "mtime": 1795908707.680691,
+    "seen": 1795908711.680709,
+    "ast_hash": "37a31679e9b0c37ced5964c842e1dba3",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F07_NOEUDS_UTILITAIRES.md": {
+    "mtime": 1795909743.153688,
+    "seen": 1795910245.0000713,
+    "ast_hash": "bc4a104ed77594e928887ec530e2cb43",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F08_ANALYSE_STATIQUE_AVANCEE.md": {
+    "mtime": 1795909743.348645,
+    "seen": 1795910245.0000713,
+    "ast_hash": "7e123327029cafbaadd530b12b4faa7c",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F09_EFFETS_DIFFERES.md": {
+    "mtime": 1795910153.0852735,
+    "seen": 1795910245.0000713,
+    "ast_hash": "2e036a69b17bb2090e16b4b5cf67c8ac",
+    "semantic_hash": ""
+  },
+  "docs/proposals/F10_MIGRATION_MODS.md": {
+    "mtime": 1795909743.7392612,
+    "seen": 1795910245.0000713,
+    "ast_hash": "b45034ebc7f974d2da2230c0692e6d95",
+    "semantic_hash": ""
+  },
+  "docs/reviews/2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md": {
+    "mtime": 1795910241.0658975,
+    "seen": 1795910245.0000713,
+    "ast_hash": "fe50058035b5cec29307a4f706b2487c",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {
