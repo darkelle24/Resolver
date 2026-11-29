@@ -21,6 +21,11 @@ Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque d
 | [F09 — Effets différés](F09_EFFETS_DIFFERES.md) | Calculer et examiner un [plan d'actions](../NOMENCLATURE.md#effets-differes) avant application par le jeu. | Si le jeu demande prévisualisation ou contrôle explicite des intentions. | Très élevée en solution générique |
 | [F10 — Migration assistée](F10_MIGRATION_MODS.md) | Préparer les changements de contrats et des corrections dans des copies de mods. | Quand les évolutions de version touchent régulièrement beaucoup de contenus. | Élevée pour une portée limitée |
 | [F11 — Nœud de mémoïsation](F11_NOEUD_MEMOIZE.md) | Sauter les recalculs de sous-arbres déterministes et privilégier les entrées fréquentes. | Quand une règle coûteuse reçoit régulièrement les mêmes entrées. | Élevée pour la VM, les clés et les limites de mémoire. |
+| [F12 — Interface de l'Atelier](F12_INTERFACE_ATELIER.md) | Comparer trois dispositions illustrées pour l'interface et ses outils. | Choisir le parcours d'accueil et la navigation. | Moyenne pour une première réorganisation |
+| [F13 — Lecture des documents](F13_LECTURE_DOCUMENTS.md) | Ouvrir les fichiers du projet et les inspections depuis la même entrée. | Premier parcours à raccorder à l'Atelier. | Moyenne |
+| [F14 — Création guidée](F14_CREATION_DOCUMENTS.md) | Choisir un modèle et ouvrir son brouillon depuis **Créer**. | Réutiliser les modèles actuels dans l'Atelier. | Limitée avec les modèles livrés |
+| [F15 — Modification et brouillons](F15_MODIFICATION_BROUILLONS.md) | Conserver le document en cours entre l'édition et les outils. | Tester avec lecture et inspection dès le premier lot. | Moyenne |
+| [F16 — Catalogue d'outils](F16_CATALOGUE_OUTILS.md) | Retrouver les outils disponibles et les actions liées au document. | Dès que l'Atelier réunit plusieurs parcours. | Moyenne |
 
 Les priorités supposent un jeu avec plusieurs événements et extensions de modding. Elles doivent être réévaluées selon les problèmes réellement rencontrés ; aucun gain chiffré ou délai n'a été mesuré. Les catégories de complexité décrivent la surface touchée, pas des semaines de travail.
 
@@ -38,6 +43,7 @@ Les priorités supposent un jeu avec plusieurs événements et extensions de mod
 - F09 demande une intégration métier du jeu et ne promet pas de [transaction](../NOMENCLATURE.md#effet-transaction) universelle. Un contrat de type F06 ne prouve pas la pureté d'un callback.
 - F10 peut d'abord produire un rapport indépendant ; F01, F02 et F08 l'enrichiraient sans devenir des garanties d'équivalence des comportements.
 - F11 commence par la mesure d'une règle répétée. F02 et F04 peuvent aider à comparer les résultats et le coût à froid et à chaud.
+- F12 compare les dispositions de l'Atelier. F13 à F16 décrivent les parcours de lecture, de création, de modification et d'accès aux outils à raccorder à cette interface.
 
 Il n'est pas nécessaire de réaliser toutes les pistes. Une extension native, les tests du jeu ou les exports manuels actuels peuvent être une solution suffisante ; chaque fiche indique quand ne pas élargir le périmètre.
 

@@ -41,6 +41,8 @@ par fichier avec son état et ses choix ouverts. La première livraison de F05,
 la réception d'inspections par dossier, figure aussi dans le [guide du
 contrat d'inspection](EVENT_INSPECTION.md#receive-an-inspection-from-the-game).
 
+La [proposition d'interface de l'Atelier](proposals/F12_INTERFACE_ATELIER.md) compare trois maquettes et relie les fiches de lecture, de création, de modification et d'accès aux outils.
+
 ## État actuel et historique
 
 Les guides décrivent l'implémentation actuelle ; le [catalogue](NOMENCLATURE.md#catalogue) du moteur reste la référence pour les extensions effectivement enregistrées par le jeu. Les [rapports de revue](reviews/README.md) conservent un périmètre et une date : ils expliquent les vérifications passées et ne remplacent pas ces guides. Une fonctionnalité seulement proposée dans une roadmap ne doit pas être présentée comme livrée.
