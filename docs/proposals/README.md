@@ -4,9 +4,9 @@
 
 **Statut : propositions, pas fonctionnalités disponibles.** Préparées le 29 novembre 2026 à partir de l'état actuel du dépôt. Aucune de ces fiches ne constitue une décision de développement, une [API](../NOMENCLATURE.md#api) publiée ou une promesse de délai.
 
-Ce dossier rassemble dix fiches : neuf fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires), chacune dans son fichier `.md`. Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier ; la [documentation de l'existant](../README.md) reste séparée.
+Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires). Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier. Les guides décrivent le comportement actuel du moteur. [Documentation de l'existant](../README.md)
 
-## Les dix fiches
+## Fiches
 
 | Fiche | Apport principal | Priorité indicative | Complexité relative |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ Ce dossier rassemble dix fiches : neuf fonctionnalités et une bibliothèque de 
 | [F08 — Analyse statique avancée](F08_ANALYSE_STATIQUE_AVANCEE.md) | Détecter certains défauts de valeurs et de flux avant l'exécution. | Commencer par quelques règles qui trouvent des erreurs avérées. | Élevée |
 | [F09 — Effets différés](F09_EFFETS_DIFFERES.md) | Calculer et examiner un [plan d'actions](../NOMENCLATURE.md#effets-differes) avant application par le jeu. | Si le jeu demande prévisualisation ou contrôle explicite des intentions. | Très élevée en solution générique |
 | [F10 — Migration assistée](F10_MIGRATION_MODS.md) | Préparer les changements de contrats et des corrections dans des copies de mods. | Quand les évolutions de version touchent régulièrement beaucoup de contenus. | Élevée pour une portée limitée |
+| [F11 — Nœud de mémoïsation](F11_NOEUD_MEMOIZE.md) | Sauter les recalculs de sous-arbres déterministes et privilégier les entrées fréquentes. | Quand une règle coûteuse reçoit régulièrement les mêmes entrées. | Élevée pour la VM, les clés et les limites de mémoire. |
 
 Les priorités supposent un jeu avec plusieurs événements et extensions de modding. Elles doivent être réévaluées selon les problèmes réellement rencontrés ; aucun gain chiffré ou délai n'a été mesuré. Les catégories de complexité décrivent la surface touchée, pas des semaines de travail.
 
@@ -36,6 +37,7 @@ Les priorités supposent un jeu avec plusieurs événements et extensions de mod
 - F08 peut compléter la validation actuelle sans changer les résultats d'exécution ; les domaines inconnus doivent rester explicites.
 - F09 demande une intégration métier du jeu et ne promet pas de [transaction](../NOMENCLATURE.md#effet-transaction) universelle. Un contrat de type F06 ne prouve pas la pureté d'un callback.
 - F10 peut d'abord produire un rapport indépendant ; F01, F02 et F08 l'enrichiraient sans devenir des garanties d'équivalence des comportements.
+- F11 commence par la mesure d'une règle répétée. F02 et F04 peuvent aider à comparer les résultats et le coût à froid et à chaud.
 
 Il n'est pas nécessaire de réaliser toutes les pistes. Une extension native, les tests du jeu ou les exports manuels actuels peuvent être une solution suffisante ; chaque fiche indique quand ne pas élargir le périmètre.
 
