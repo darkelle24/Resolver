@@ -62,4 +62,6 @@ Le chemin courant est : données fusionnées par le jeu → fragment et schéma 
 
 `tools/trace-viewer/` porte l'[Inspector](NOMENCLATURE.md#inspector) Angular/Electron : il consomme les exports, édite les fichiers et compare les inspections sans exécuter les scripts importés. Le catalogue utilisé par l'éditeur est l'export intégré ; les nœuds spécifiques au projet inconnus y restent opaques.
 
+Dans le [mode de réception sur dossier](EVENT_INSPECTION.md#receive-an-inspection-from-the-game), le jeu produit l'export dans un dossier de session. Le processus principal d'Electron ouvre le dossier choisi dans un dialogue natif et transmet au renderer le contenu du seul fichier attendu. Le renderer applique les mêmes contrôles que pour un export ouvert manuellement.
+
 Les instructions de [maintenance documentaire](MAINTENANCE.md) relient chaque zone de code aux guides à revoir avant un commit. Les [archives de revue](reviews/README.md) conservent les preuves datées ; elles ne constituent pas la référence actuelle du runtime.

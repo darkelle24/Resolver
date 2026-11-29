@@ -2,6 +2,9 @@
   <div class="brand" aria-label="Resolver Inspector"><span class="brand-mark">R</span><strong>resolver<span class="brand-dot">.</span></strong><span class="brand-section">inspector</span></div>
   <span class="local-label"><span aria-hidden="true">◈</span> Your files stay on this device</span>
   <button class="button subtle" id="tour-button" (click)="startTour()">Guided tour</button>
+  @if (exchange) {
+    <button class="button subtle" [disabled]="exchangeState()?.status === 'waiting' || exchangeState()?.status === 'received'" (click)="receiveInspection()">Receive from game</button>
+  }
   <button class="button primary" id="import-button" (click)="fileInput.click()">Open inspection</button>
   <input #fileInput id="file-input" type="file" accept=".json,application/json" hidden (change)="importFile($event)">
 </header>
@@ -10,6 +13,20 @@
 </div><span class="tiny-tag">YOUR LOCAL WORKSPACE</span></nav>
 <main>
   @if (notice()) { <div id="notice" class="notice" [class.error]="noticeError()" role="status">{{ notice() }}</div> }
+  @if (exchangeState(); as capture) {
+    <div class="notice" [class.error]="capture.status === 'error'">
+      <span role="status">
+        @switch (capture.status) {
+          @case ('waiting') { Waiting for a game inspection. }
+          @case ('received') { Game inspection received. }
+          @case ('expired') { No inspection received within two minutes. }
+          @case ('error') { {{ capture.message }} }
+        }
+      </span>
+      @if (capture.status === 'received') { <button class="button" (click)="openReceivedInspection()">Open received inspection</button> }
+      <button class="button subtle" (click)="dismissExchange()">{{ capture.status === 'waiting' ? 'Stop waiting' : 'Dismiss' }}</button>
+    </div>
+  }
   @if (tour(); as guide) { @if (tourStep(); as step) {
     <aside class="tour-card" aria-label="Guided tour">
       <div class="tour-progress" aria-live="polite"><span class="eyebrow">QUICK TOUR</span><span>Step {{ guide.index + 1 }} of {{ tourSteps.length }}</span></div>

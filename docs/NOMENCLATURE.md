@@ -459,7 +459,7 @@ Une dérive documentaire est un écart entre ce qu’un document affirme et ce q
 <a id="termes-des-propositions"></a>
 ## Termes des propositions
 
-Les entrées suivantes regroupent le vocabulaire des [dix propositions](proposals/README.md). Les mots généraux, comme scénario, instrumentation ou migration, gardent leur sens habituel. Les fonctionnalités dédiées envisagées par ces fiches sont **non implémentées et non engagées** ; les définitions ci-dessous ne créent ni API ni syntaxe.
+Les entrées suivantes regroupent le vocabulaire des [propositions](proposals/README.md). Les mots généraux, comme scénario, instrumentation ou migration, gardent leur sens habituel. Chaque fiche indique l'état de la fonctionnalité.
 
 <a id="profil-projet"></a>
 ### Profil de projet
@@ -484,7 +484,7 @@ Le profilage mesure la consommation d’une exécution. L’instrumentation ajou
 <a id="liaison-locale"></a>
 ### Liaison locale, appariement et rechargement assisté
 
-F05 envisage une connexion volontaire entre le jeu en développement et l’Inspector. L’appariement établirait la session autorisée. La réception d’inspections serait séparée d’éventuelles commandes ultérieures de rechargement ; elle n’autoriserait pas à exécuter un événement. Voir [F05](proposals/F05_LIAISON_JEU_DIAGNOSTIC.md).
+La première livraison de F05 transmet volontairement une inspection depuis un dossier choisi dans l’Inspector de bureau. L’appariement serait nécessaire pour autoriser d’éventuelles commandes de rechargement. Voir [F05](proposals/F05_LIAISON_JEU_DIAGNOSTIC.md).
 
 <a id="contrat-fonction"></a>
 ### Signature et contrat de fonction hôte

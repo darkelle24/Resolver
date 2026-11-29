@@ -330,6 +330,12 @@ var inspection_json = preparation.ExportInspectionJson(execution)
 `res://addons/resolver/examples/on_attack_loader.gd` : validation au chargement,
 conservation de l'événement précédent après échec, exécution et export dans `user://`.
 
+En build Godot de débogage, appeler `start_inspection_exchange()` sur ce
+chargeur pour armer la prochaine attaque et obtenir le chemin du dossier.
+Le sélectionner avec **Receive from game** dans l'application de bureau, puis
+jouer l'événement. Le chargeur publie une seule capture. Il retire le fichier
+avec `stop_inspection_exchange()` ou `close()`. [Mode d'emploi et limites](../tools/trace-viewer/README.md#receive-the-next-game-inspection).
+
 L'[inspecteur Angular en anglais](../tools/trace-viewer/README.md) est aussi livré comme
 application Windows portable. Double-cliquer sur
 `artifacts/trace-viewer/Resolver-Inspector-0.1.0-Windows-x64.exe`, puis utiliser

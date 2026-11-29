@@ -11,6 +11,10 @@
 après modification recompile la source. Il n'y a pas de surveillance de fichiers
 en arrière-plan : le jeu choisit le moment du rechargement des mods.
 
+La [réception par dossier](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
+se déroule dans l'Inspector de bureau. Le chargeur Godot d'exemple publie
+l'export d'une invocation existante et conserve la maîtrise du rechargement.
+
 CompileFragment ne calcule son empreinte que sur le [fragment](NOMENCLATURE.md#fragment) sélectionné :
 changer name, price ou un autre événement de l'item ne le recompile pas.
 Le [cache](NOMENCLATURE.md#cache) distingue les chemins et identifiants de fragments. Il tient aussi

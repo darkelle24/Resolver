@@ -32,6 +32,18 @@ engine node. It includes explicit invocation and export-to-user-file methods.
 standalone execution exports, retaining the typed diagnostic without attaching a
 trace to a script that did not run.
 
+## Receive an inspection from the game
+
+The packaged loader can arm its next invocation in a Godot debug build.
+`start_inspection_exchange()` creates a session folder under `user://` and
+returns its absolute path. Choose that folder with **Receive from game** in the
+desktop Inspector and trigger the event normally. The loader publishes one
+existing export, including a standalone execution result for a conversion
+failure, up to 8 MiB. Once received, **Open received inspection** uses the same
+format and source checks as the manual importer. See the
+[exchange lifecycle](proposals/F05_LIAISON_JEU_DIAGNOSTIC.md#frontière-et-durée-de-vie)
+and the [desktop instructions](../tools/trace-viewer/README.md#receive-the-next-game-inspection).
+
 ## Core contract
 
 - VmEngine.PrepareFragment accepts JsonNode or JsonElement. PrepareFragmentJson

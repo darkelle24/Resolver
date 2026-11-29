@@ -8,10 +8,14 @@ Ce journal s'adresse aux jeux et bibliothèques qui utilisent Resolver. Il décr
 
 ## Non publié
 
+### Ajouts
+
+- **F05 — Réception locale d'une inspection dans l'Inspector de bureau.** Le chargeur Godot d'exemple peut armer une capture en build de débogage. La prochaine invocation éligible produit un export existant limité à 8 Mio pour l'échange. Pour l'utiliser, appeler `start_inspection_exchange()` et sélectionner le dossier retourné avec **Receive from game**. Les intégrations qui utilisent l'import manuel continuent à l'utiliser. [Mode d'emploi](tools/trace-viewer/README.md#receive-the-next-game-inspection).
+
 ### Documentation
 
 - Ajout de la [nomenclature des termes](docs/NOMENCLATURE.md), dans le fichier `NOMENCLATURE.md`, avec définitions françaises des noms techniques et liens directs depuis les guides, les contrats et les propositions. Les API, formats JSON et paquets restent inchangés. **Action :** utiliser les liens de définition pour lire la documentation ; aucune adaptation des projets consommateurs.
-- Dix [fiches de propositions](docs/proposals/README.md), dont une bibliothèque de [nœuds utilitaires](docs/NOMENCLATURE.md#noeuds-utilitaires), détaillent les possibilités, bénéfices, coûts et conditions d'adoption. Elles couvrent aussi l'analyse statique avancée, les [effets différés](docs/NOMENCLATURE.md#effets-differes) et la [migration](docs/NOMENCLATURE.md#migration) assistée des mods. Ce sont des pistes non implémentées, sans nouvelle [API](docs/NOMENCLATURE.md#api) ni modification de paquet. **Action :** aucune adaptation des projets consommateurs ; ces fiches servent à choisir les futurs chantiers.
+- Les [fiches de propositions](docs/proposals/README.md), dont une bibliothèque de [nœuds utilitaires](docs/NOMENCLATURE.md#noeuds-utilitaires), détaillent les possibilités, bénéfices, coûts et conditions d'adoption et indiquent leur état. Elles couvrent aussi l'analyse statique avancée, les [effets différés](docs/NOMENCLATURE.md#effets-differes) et la [migration](docs/NOMENCLATURE.md#migration) assistée des mods.
 - Documentation répartie par besoin dans [`docs/`](docs/README.md) : installation, intégration C#/GDScript, langage [JSON](docs/NOMENCLATURE.md#json), exécution, extensions, [diagnostics](docs/NOMENCLATURE.md#diagnostic), sécurité et contribution. Les nuances de références, de [callbacks](docs/NOMENCLATURE.md#callback) et de validation y sont explicites. **Action :** utiliser ces guides pour intégrer Resolver et vérifier un changement de version.
 - Mise en place de ce changelog et d'une [vérification documentaire par commit](docs/MAINTENANCE.md), imposée aux agents par `AGENTS.md`. Les revues sont archivées dans `docs/reviews/`. **Action :** consulter ce fichier avant d'adopter une évolution ; aucune modification du JSON ou de l'API n'est introduite par cette réorganisation.
 

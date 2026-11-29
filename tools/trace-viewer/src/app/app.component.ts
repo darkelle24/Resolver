@@ -8,6 +8,13 @@ import { SourcePresenter } from './source-presenter';
 import W, { type TourState } from '../../workspace.js';
 import { EditorComponent } from './editor.component';
 
+type ExchangeResult = { status: 'canceled' } | { status: 'expired' } | { status: 'received'; text: string };
+type ExchangeState = { status: 'waiting' | 'expired' } | { status: 'received'; text: string } | { status: 'error'; message: string };
+interface InspectionExchange {
+  receive(): Promise<ExchangeResult>;
+  stop(): Promise<void>;
+}
+
 @Component({
   selector: 'resolver-inspector',
   standalone: true,
@@ -39,6 +46,8 @@ export class AppComponent {
   readonly rowLimit = signal(400);
   readonly notice = signal('');
   readonly noticeError = signal(false);
+  readonly exchange = (window as Window & { resolverInspectionExchange?: InspectionExchange }).resolverInspectionExchange;
+  readonly exchangeState = signal<ExchangeState | null>(null);
   readonly before = signal<Inspection | null>(null);
   readonly beforeName = signal('');
   readonly changesOnly = signal(true);
@@ -49,6 +58,7 @@ export class AppComponent {
   readonly moreComparisonRows = (limit: number) => limit + 200;
   readonly moreDiagnosticRows = (limit: number) => limit + 50;
   private ticket = 0;
+  private exchangeTicket = 0;
   private presenter = new SourcePresenter();
 
   readonly filteredRows = computed(() => M.filterRows(this.model()?.rows ?? [], this.search(), this.errorsOnly()));
@@ -202,10 +212,49 @@ export class AppComponent {
     const ticket = ++this.ticket;
     try {
       if (file.size > M.MAX_BYTES) throw new Error('The export exceeds the 32 MiB import limit.');
-      const document = JSON.parse(await file.text());
-      if (await this.load(document, file.name, ticket)) { this.example.set(''); if (this.workspaceTab() !== 'compare') this.navigate('inspect'); }
+      await this.openInspectionText(await file.text(), file.name, ticket);
     } catch (error) { if (ticket === this.ticket) this.fail(error); }
     finally { input.value = ''; }
+  }
+
+  async receiveInspection(): Promise<void> {
+    if (!this.exchange || this.exchangeState()?.status === 'waiting') return;
+    const ticket = ++this.exchangeTicket;
+    this.exchangeState.set({ status: 'waiting' });
+    try {
+      const result = await this.exchange.receive();
+      if (ticket === this.exchangeTicket) this.exchangeState.set(result.status === 'canceled' ? null : result);
+    } catch (error) {
+      if (ticket === this.exchangeTicket) {
+        this.exchangeState.set({ status: 'error', message: error instanceof Error ? error.message : 'The exchange could not be opened.' });
+      }
+    }
+  }
+
+  async dismissExchange(): Promise<void> {
+    const waiting = this.exchangeState()?.status === 'waiting';
+    const ticket = ++this.exchangeTicket;
+    this.exchangeState.set(null);
+    if (!waiting || !this.exchange) return;
+    try { await this.exchange.stop(); }
+    catch (error) { if (ticket === this.exchangeTicket) this.fail(error); }
+  }
+
+  async openReceivedInspection(): Promise<void> {
+    const capture = this.exchangeState();
+    if (capture?.status !== 'received') return;
+    this.exchangeState.set(null);
+    const ticket = ++this.ticket;
+    try { await this.openInspectionText(capture.text, 'Game inspection', ticket); }
+    catch (error) { if (ticket === this.ticket) this.fail(error); }
+  }
+
+  private async openInspectionText(text: string, name: string, ticket: number): Promise<void> {
+    if (ticket !== this.ticket) return;
+    if (await this.load(JSON.parse(text), name, ticket)) {
+      this.example.set('');
+      if (this.workspaceTab() !== 'compare') this.navigate('inspect');
+    }
   }
 
   async attachFile(event: Event): Promise<void> {

@@ -7,3 +7,7 @@ contextBridge.exposeInMainWorld('resolverFiles', Object.freeze({
   save: request => ipcRenderer.invoke('files:save', request),
   release: id => ipcRenderer.invoke('files:release', id)
 }));
+contextBridge.exposeInMainWorld('resolverInspectionExchange', Object.freeze({
+  receive: () => ipcRenderer.invoke('inspections:receive'),
+  stop: () => ipcRenderer.invoke('inspections:stop')
+}));

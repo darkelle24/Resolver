@@ -2,7 +2,7 @@
 
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
-**Statut : propositions, pas fonctionnalités disponibles.** Préparées le 29 novembre 2026 à partir de l'état actuel du dépôt. Aucune de ces fiches ne constitue une décision de développement, une [API](../NOMENCLATURE.md#api) publiée ou une promesse de délai.
+Les fiches préparées le 29 novembre 2026 documentent des pistes et indiquent leur état. La première livraison de F05 est disponible dans les sources. Les guides courants décrivent les contrats utilisables.
 
 Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires). Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier. Les guides décrivent le comportement actuel du moteur. [Documentation de l'existant](../README.md)
 
@@ -14,7 +14,7 @@ Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque d
 | [F02 — Tests de scénarios](F02_TESTS_SCENARIOS.md) | Tester les règles et conserver leurs cas de [régression](../NOMENCLATURE.md#ci-smoke) hors du jeu complet. | Premier socle d'exécution pour les tests de mods. | Élevée |
 | [F03 — Sous-graphes réutilisables](F03_SOUS_GRAPHES_REUTILISABLES.md) | Partager des formules paramétrées entre événements. | Après confirmation d'une duplication importante et mise en place de tests. | Très élevée |
 | [F04 — Profilage VM](F04_PROFILAGE_VM.md) | Mesurer instructions, [allocations](../NOMENCLATURE.md#allocation) [VM](../NOMENCLATURE.md#vm) et répétitions pour trouver les règles coûteuses. | Quand les [budgets](../NOMENCLATURE.md#budgets) ou les performances deviennent un problème observé. | Élevée |
-| [F05 — Liaison de diagnostic](F05_LIAISON_JEU_DIAGNOSTIC.md) | Récupérer les [inspections](../NOMENCLATURE.md#inspection) et assister les rechargements pendant le développement. | Après validation d'un besoin interactif et revue de sécurité du canal. | Très élevée |
+| [F05 — Liaison de diagnostic](F05_LIAISON_JEU_DIAGNOSTIC.md) | Recevoir une [inspection](../NOMENCLATURE.md#inspection) depuis un dossier choisi. | Réception disponible dans les sources. Rechargement à concevoir. | Très élevée pour les commandes |
 | [F06 — Contrats de fonctions hôtes](F06_CONTRATS_FONCTIONS_HOTES.md) | Mieux vérifier et documenter les appels nommés vers le jeu. | Si le jeu expose beaucoup de fonctions qui ne sont pas déjà des nœuds documentés. | Élevée |
 | [F07 — Nœuds utilitaires](F07_NOEUDS_UTILITAIRES.md) | Ajouter progressivement [dictionnaires](../NOMENCLATURE.md#collections), parcours, [null](../NOMENCLATURE.md#null-any-unavailable), calculs et autres primitives génériques. | Commencer par les dictionnaires ; choisir les autres familles selon les besoins. | Moyenne par petit lot à élevée pour l'ensemble |
 | [F08 — Analyse statique avancée](F08_ANALYSE_STATIQUE_AVANCEE.md) | Détecter certains défauts de valeurs et de flux avant l'exécution. | Commencer par quelques règles qui trouvent des erreurs avérées. | Élevée |
@@ -32,7 +32,7 @@ Les priorités supposent un jeu avec plusieurs événements et extensions de mod
 - F06 peut être développé séparément si l'usage des [fonctions nommées](../NOMENCLATURE.md#register-function) le justifie ; F01 et F02 pourraient ensuite exploiter ses contrats.
 - F04 devrait d'abord mesurer des compteurs, avant de multiplier les chronométrages. Les scénarios F02 rendraient les comparaisons plus utiles.
 - F03 demande une vérification préalable des règles de portée, de [cache](../NOMENCLATURE.md#cache) et de provenance. Les tests F02 sont un préalable recommandé, sans imposer une nouvelle dépendance runtime entre paquets.
-- F05 peut débuter par la réception d'inspections. Commander un rechargement exige un adaptateur du chargeur du jeu et une revue propre à cette nouvelle frontière de sécurité.
+- La réception de F05 utilise un dossier local. Commander un rechargement exige un adaptateur du chargeur du jeu et une revue propre à cette nouvelle frontière de sécurité.
 - F07 peut avancer par petits lots avec les tests existants du cœur, sans attendre l'atelier F02. La fiche regroupe les nœuds candidats et distingue leurs coûts.
 - F08 peut compléter la validation actuelle sans changer les résultats d'exécution ; les domaines inconnus doivent rester explicites.
 - F09 demande une intégration métier du jeu et ne promet pas de [transaction](../NOMENCLATURE.md#effet-transaction) universelle. Un contrat de type F06 ne prouve pas la pureté d'un callback.
@@ -43,8 +43,8 @@ Il n'est pas nécessaire de réaliser toutes les pistes. Une extension native, l
 
 ## Lire et faire évoluer une fiche
 
-Les sections **Situation actuelle vérifiée** décrivent ce qui existe et pointent vers ses sources. Les autres sections décrivent une proposition. Les questions ouvertes sont volontairement conservées : elles doivent être tranchées avant de transformer une piste en plan d'implémentation.
+Chaque fiche indique les éléments disponibles et les choix encore ouverts. Les questions ouvertes doivent être tranchées avant de transformer une piste en plan d'implémentation.
 
 Après sélection d'une piste : confirmer son besoin avec un cas du jeu, réduire sa première version, lever ses questions bloquantes, puis établir un plan de travail et les tests appropriés. Une syntaxe ou un protocole proposé ne doit pas être présenté comme accepté tant que son contrat n'est pas décidé et implémenté.
 
-La [revue EGM initiale des fiches F01 à F06](../reviews/2026-11-29_MAJOR_FEATURE_PROPOSALS_REVIEW.md) et la [revue complémentaire des fiches F07 à F10](../reviews/2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md) rassemblent les constats, corrections et limites des relectures indépendantes. Elles ne sont pas une validation d'une implémentation : les fonctionnalités restent à concevoir et à réaliser.
+La [revue EGM initiale des fiches F01 à F06](../reviews/2026-11-29_MAJOR_FEATURE_PROPOSALS_REVIEW.md) et la [revue complémentaire des fiches F07 à F10](../reviews/2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md) rassemblent les relectures des propositions initiales. Les contrôles d'implémentation sont répertoriés dans [l'index des revues](../reviews/README.md).

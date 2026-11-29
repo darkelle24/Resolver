@@ -28,7 +28,7 @@ Le dépôt cible .NET 10 et utilise Godot 4.7.2 .NET pour l'adaptateur. `Directo
 | Examiner les composants et contribuer | [Architecture](docs/ARCHITECTURE.md) |
 | Ouvrir, éditer et comparer des fichiers | [Resolver Inspector](tools/trace-viewer/README.md) |
 | Lire les preuves de vérification | [Archives des revues](docs/reviews/README.md) |
-| Étudier les grandes fonctionnalités possibles | [Propositions non implémentées](docs/proposals/README.md) |
+| Suivre les propositions et leur avancement | [Fiches de fonctionnalités](docs/proposals/README.md) |
 
 Si ce README est affiché depuis un paquet NuGet et que ses liens relatifs ne sont pas résolus, ouvrir la [documentation dans le dépôt](https://github.com/darkelle24/Resolver/blob/main/docs/README.md). Cette documentation en ligne suit `main` ; pour un ancien paquet, consulter le tag ou le commit correspondant à sa version.
 

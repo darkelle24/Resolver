@@ -167,6 +167,10 @@ fournit le [snapshot](NOMENCLATURE.md#snapshot) exact à associer à cette [empr
 resérialiser autrement ce snapshot peut changer son empreinte.
 Une absence dans une trace tronquée ne prouve pas que l'expression n'a pas été exécutée.
 
+Le [dossier d'échange de l'Inspector](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
+peut aussi recevoir un export d'exécution autonome si Godot refuse les
+arguments avant de produire une trace. Le code d'erreur typé reste consultable.
+
 ## Export du programme et correspondance source
 
 CompiledScript.OriginalJson / GetSourceJson restituent le texte compilé :

@@ -5,6 +5,13 @@ extends RefCounted
 var engine = load("res://addons/resolver/src/godot/VmEngineNode.cs").new()
 var prepared = null
 var last_inspection_json: String = ""
+const EXCHANGE_MAX_BYTES := 8 * 1024 * 1024
+const EXCHANGE_WINDOW_MS := 120_000
+const EXCHANGE_FILE := "inspection.v1.json"
+const EXCHANGE_TEMP := "inspection.tmp"
+var _exchange_directory := ""
+var _exchange_deadline := 0
+var _exchange_armed := false
 
 func load_attack(item: Dictionary, item_id: String, source_file: String = "<merged>") -> bool:
     var schema = load("res://addons/resolver/src/godot/VmContextSchemaObject.cs").new()
@@ -31,16 +38,70 @@ func load_attack(item: Dictionary, item_id: String, source_file: String = "<merg
     return true
 
 func execute_attack(variables: Dictionary):
-    if prepared == null:
+    var invocation_preparation = prepared
+    if invocation_preparation == null:
         push_error("No valid onAttack event has been loaded.")
         return null
     var options = load("res://addons/resolver/src/godot/VmExecutionOptionsObject.cs").new()
     options.Explain = true
-    var result = engine.Execute(prepared.Script, variables, options)
+    var capture_directory := ""
+    if _exchange_armed:
+        _exchange_armed = false
+        if Time.get_ticks_msec() < _exchange_deadline:
+            capture_directory = _exchange_directory
+    var result = engine.Execute(invocation_preparation.Script, variables, options)
     # Argument/conversion failures can happen before the VM creates an explanation.
     # Keep that typed diagnostic as a standalone export instead of attaching a false trace.
-    last_inspection_json = prepared.ExportInspectionJson(result) if result.Explanation != null else result.ToJson()
+    last_inspection_json = invocation_preparation.ExportInspectionJson(result) if result.Explanation != null else result.ToJson()
+    if not capture_directory.is_empty() and capture_directory == _exchange_directory:
+        if not _publish_inspection(last_inspection_json):
+            push_warning("Could not publish the inspection in the exchange folder. Manual export is still available.")
     return result
+
+## In a development build, arm the next real attack and return the folder
+## to select in Inspector. An empty string means the exchange could not start.
+func start_inspection_exchange() -> String:
+    if not OS.is_debug_build():
+        return ""
+    var session_id := Crypto.new().generate_random_bytes(16)
+    if session_id.size() != 16:
+        return ""
+    var directory := ProjectSettings.globalize_path("user://resolver-inspection-" + session_id.hex_encode())
+    if DirAccess.make_dir_absolute(directory) != OK:
+        return ""
+    stop_inspection_exchange()
+    _exchange_directory = directory
+    _exchange_deadline = Time.get_ticks_msec() + EXCHANGE_WINDOW_MS
+    _exchange_armed = true
+    return directory
+
+func stop_inspection_exchange() -> void:
+    _exchange_armed = false
+    if _exchange_directory.is_empty():
+        return
+    for filename in [EXCHANGE_TEMP, EXCHANGE_FILE]:
+        var file_path := _exchange_directory.path_join(filename)
+        if FileAccess.file_exists(file_path):
+            DirAccess.remove_absolute(file_path)
+    DirAccess.remove_absolute(_exchange_directory)
+    _exchange_directory = ""
+
+func _publish_inspection(inspection: String) -> bool:
+    var bytes := inspection.to_utf8_buffer()
+    if bytes.is_empty() or bytes.size() > EXCHANGE_MAX_BYTES:
+        return false
+    var temporary := _exchange_directory.path_join(EXCHANGE_TEMP)
+    var file := FileAccess.open(temporary, FileAccess.WRITE)
+    if file == null:
+        return false
+    file.store_buffer(bytes)
+    file.flush()
+    var saved := file.get_error() == OK
+    file.close()
+    if saved and DirAccess.rename_absolute(temporary, _exchange_directory.path_join(EXCHANGE_FILE)) == OK:
+        return true
+    DirAccess.remove_absolute(temporary)
+    return false
 
 func save_inspection(path: String = "user://onAttack.inspection.json") -> bool:
     if last_inspection_json.is_empty():
@@ -55,5 +116,6 @@ func save_inspection(path: String = "user://onAttack.inspection.json") -> bool:
     return saved
 
 func close() -> void:
+    stop_inspection_exchange()
     if is_instance_valid(engine):
         engine.free()

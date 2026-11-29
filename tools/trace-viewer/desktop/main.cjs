@@ -3,13 +3,22 @@ const { app, BrowserWindow, Menu, session, dialog, ipcMain } = require("electron
 const path = require("node:path");
 const { isLocalResource } = require("./policy.cjs");
 const { createFileService } = require('./files.cjs');
+const { createInspectionExchange } = require('./inspection-exchange.cjs');
 const root = path.join(__dirname, "../dist/browser");
 let window;
 const files = createFileService(dialog, () => window);
-for (const action of ['open', 'project', 'projectFile', 'save', 'release']) ipcMain.handle('files:' + action, (event, request) => {
-  if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) throw new Error('File access is limited to the application window.');
-  return files[action](request);
-});
+const inspections = createInspectionExchange(dialog, () => window);
+function registerWindowAction(channel, handler) {
+  ipcMain.handle(channel, (event, request) => {
+    if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) throw new Error('File access is limited to the application window.');
+    return handler(request);
+  });
+}
+for (const action of ['open', 'project', 'projectFile', 'save', 'release']) {
+  registerWindowAction('files:' + action, files[action]);
+}
+registerWindowAction('inspections:receive', inspections.receive);
+registerWindowAction('inspections:stop', inspections.stop);
 
 function createWindow() {
   window = new BrowserWindow({
@@ -24,7 +33,7 @@ function createWindow() {
     if (choice === 1) event.preventDefault();
   });
   window.once("ready-to-show", () => window.show());
-  window.on("closed", () => { files.clear(); window = null; });
+  window.on("closed", () => { inspections.stop(); files.clear(); window = null; });
   void window.loadFile(path.join(root, "index.html"));
 }
 

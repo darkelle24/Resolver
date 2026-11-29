@@ -27,3 +27,14 @@ Choisir explicitement les objets, propriétés et fonctions accessibles. Fournir
 Une [validation statique](NOMENCLATURE.md#validation) réussie ne prouve pas qu'un script est sans effet de bord. Une erreur d'exécution ne revient pas sur les effets déjà produits par un callback, une propriété hôte ou une référence de collection partagée ; le jeu doit fournir une transaction s'il a besoin de cette garantie. L'[Inspector](NOMENCLATURE.md#inspector) affiche les exports et édite des fichiers, mais n'exécute pas les scripts importés.
 
 Sources : [interface hôte](../src/central/runtime/VmContracts.cs), [registre global des méthodes](../src/central/security/ExposedMethodRegistry.cs), [adaptateur Godot](../src/godot/GodotHostObjects.cs), [catalogue JSON intégré](node_catalog.json), [exécution de la VM](../src/central/runtime/VM.cs).
+
+## Dossier d'échange de l'Inspector
+
+Activer l'[échange local](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
+uniquement dans un environnement de développement et utiliser un dossier
+`user://` local réservé au compte de développement. Les permissions du dossier
+déterminent qui peut lire ou modifier les données d'inspection. La sélection
+explicite autorise la lecture du fichier de capture attendu. Le nom de session
+sert à distinguer les captures, sans authentifier le processus qui les écrit.
+Le contenu réutilise l'export du chargeur d'exemple, avec le fragment, ses
+métadonnées et les données d'exécution, sans filtrage supplémentaire.

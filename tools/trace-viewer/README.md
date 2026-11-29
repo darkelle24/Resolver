@@ -25,6 +25,23 @@ Node access or general filesystem API. A narrow, isolated preload bridge opens
 user-selected JSON files/project folders and saves selected documents through
 the main process. Inspection exports use a save dialog.
 
+## Receive the next game inspection
+
+In a Godot debug build, call `start_inspection_exchange()` on the bundled
+[onAttack loader](../../examples/on_attack_loader.gd). In the desktop Inspector,
+choose **Receive from game** and select the session folder returned by the loader.
+Play the event normally. When the capture arrives, choose **Open received inspection**
+to view it or use it as After in a comparison.
+
+The game arms one invocation for two minutes. The desktop starts its own
+two-minute wait when it opens the folder and can also receive an already
+published capture. **Stop waiting** cancels the desktop wait. The game can
+end its session with `stop_inspection_exchange()` or `close()`. Exports are
+limited to 8 MiB through the exchange and may contain game data. Use a private
+local folder. The desktop reads only `inspection.v1.json` from that session.
+**Open inspection** is available for other exports and for the browser build.
+[Exchange contract and data lifetime](../../docs/proposals/F05_LIAISON_JEU_DIAGNOSTIC.md#frontière-et-durée-de-vie)
+
 ## Tabbed workspace and authoring
 
 - **Overview** introduces the workflow and summarizes the current inspection.

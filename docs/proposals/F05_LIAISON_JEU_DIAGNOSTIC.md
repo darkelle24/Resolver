@@ -1,114 +1,37 @@
 # F05 — Liaison locale de diagnostic et rechargement assisté
 
-[Nomenclature des termes](<../NOMENCLATURE.md>)
+[Nomenclature des termes](../NOMENCLATURE.md) · [Sommaire des propositions](README.md)
 
-**Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
+**Statut de la première livraison — réception d'inspections disponible dans les sources.** Décision du 29 novembre 2026. Les commandes de rechargement restent à concevoir.
 
-[Sommaire des propositions](README.md) · [Documentation de l'existant](../README.md)
+## Besoin et décision
 
-## Résumé
+Pendant le développement, le jeu peut transmettre l'[inspection](../NOMENCLATURE.md#inspection) du prochain événement réellement joué. Le dossier d'échange sélectionné dans l'[Inspector](../NOMENCLATURE.md#inspector) évite l'export manuel à chaque essai et permet de garder une inspection Before et un brouillon ouverts. Le mode **Open inspection** reste accessible pour les exports manuels, y compris dans le navigateur.
 
-Relier volontairement un jeu en développement à l'[Inspector](../NOMENCLATURE.md#inspector) pour transmettre ses [inspections](../NOMENCLATURE.md#inspection) et demander un rechargement contrôlé d'événement. L'objectif serait de réduire les exports manuels tout en laissant au jeu le contrôle de ses fichiers, de son [thread](../NOMENCLATURE.md#concurrence) et de son état.
+La première livraison retient un dossier local pour automatiser une capture à la fois. Un canal interactif impliquerait un protocole, un appariement et des autorisations qui deviennent pertinents si un jeu doit recevoir des commandes. La VM, les contrats JSON et les callbacks du jeu n'ont pas de nouvelle dépendance.
 
-## Situation actuelle vérifiée
+## Réception d'une inspection
 
-L'Inspector actuel est hors ligne, bloque les requêtes sortantes et travaille sur des fichiers sélectionnés. Le [chargeur](../NOMENCLATURE.md#mod) d'exemple peut préparer un événement, conserver l'ancien en cas d'échec et exporter une exécution, mais il n'existe pas de surveillance automatique de fichiers dans le moteur. Les effets déjà produits par une exécution ne sont pas annulés automatiquement.
+1. Appeler `start_inspection_exchange() -> String` sur le [chargeur d'exemple](../../examples/on_attack_loader.gd) dans un build Godot de débogage. Il crée un dossier `resolver-inspection-<32 hexadécimaux>` sous `user://` et retourne son chemin absolu. Une chaîne vide signale un échec. Un démarrage réussi ferme la session précédente.
+2. Dans l'Inspector de bureau, sélectionner ce dossier avec **Receive from game**. L'Inspector accepte une capture pendant deux minutes à compter de la validation du dossier. Il vérifie le seul fichier attendu à environ 500 ms d'intervalle et peut recevoir un fichier déjà publié. **Stop waiting** annule l'attente dans l'Inspector. Un accès au disque déjà engagé peut se terminer ensuite et son résultat est ignoré. Le jeu garde la maîtrise de sa session.
+3. Jouer normalement. La prochaine invocation de `execute_attack` avec une préparation valide consomme l'armement si elle commence dans les deux minutes suivant le démarrage côté jeu. Une invocation déjà entamée dans cette fenêtre peut publier à sa fin. Le chargeur utilise l'export qu'il produit déjà pour cette invocation. Une erreur VM expliquée est incluse dans l'inspection. Une erreur de conversion en amont de l'explication, comme `INVALID_ARGUMENT`, consomme aussi l'armement et produit l'export d'exécution autonome.
+4. Sélectionner **Open received inspection** pour appliquer le même chargement que pour un export manuel. Une réception seule conserve l'onglet et les inspections affichées. Ouvrir une capture valide remplace After, avec conservation de Before et des brouillons. Un export invalide affiche une erreur et permet de continuer à examiner l'inspection courante.
 
-- [Fonctionnement hors ligne de l'Inspector](../../tools/trace-viewer/README.md).
-- [Chargeur livré avec l'adaptateur](../../examples/on_attack_loader.gd).
-- [Rechargement et effets existants](../RUNTIME.md).
-- [Pouvoirs hôtes](../SECURITY.md).
+## Frontière et durée de vie
 
-## Pourquoi l'envisager et ce qu'elle apporterait
+- Le jeu publie `inspection.v1.json` par renommage dans le même dossier après fermeture de `inspection.tmp`. Le fichier contient un export `resolver_inspection` v1 ou un export d'exécution autonome en cas d'échec avant explication. Les deux formats suivent le [contrat d'import de l'Inspector](../EVENT_INSPECTION.md#user-workflow). La limite de 8 Mio UTF-8 borne le fichier publié et lu. La sérialisation et l'instrumentation existantes du chargeur restent soumises à leurs propres coûts et budgets. Un échec de publication laisse le résultat de jeu et l'export manuel disponibles.
+- L'Inspector résout le dossier choisi, vérifie son nom puis son identité pendant la lecture. Il attend uniquement si le fichier final est absent. Un fichier final non ordinaire, lié, trop grand ou invalide en UTF-8 interrompt cette attente, comme un remplacement ou une modification détectés pendant la lecture. Un autre nom de version n'est pas lu. Le contenu JSON et sa version sont contrôlés lors de l'ouverture selon le format d'export.
+- L'accès repose sur le choix explicite du dossier par l'utilisateur et les permissions du système de fichiers. Utiliser un `user://` local réservé au compte de développement. Le nom aléatoire isole les sessions. Un processus qui peut écrire dans le dossier appartient au périmètre de confiance. L'export peut contenir le fragment exact, ses métadonnées et les résultats de jeu. L'exemple ajoute zéro document source facultatif et applique les mêmes règles de données que son export manuel.
+- `stop_inspection_exchange()`, un nouvel armement réussi ou `close()` côté jeu retirent le fichier publié et le dossier dans la mesure où le système de fichiers le permet. Une capture déjà reçue reste ouvrable dans l'Inspector. Après un arrêt brutal, retirer manuellement les anciens dossiers. Un ancien dossier explicitement sélectionné peut encore contenir une capture lisible.
 
-Cette piste serait utile si les développeurs répètent souvent modifier un fichier, recharger le jeu, provoquer l'événement, exporter et rouvrir une inspection. Elle pourrait réduire ces manipulations. Pour un usage occasionnel ou un jeu distribué aux joueurs, l'échange manuel de fichiers est plus simple et limite la surface exposée ; une connexion active n'est pas un prérequis souhaitable pour utiliser Resolver.
+## Critères de vérification
 
-## Possibilités et alternatives
+- Un jeu doit activer la capture explicitement. Le démarrage et l'attente ne déclenchent ni invocation, ni appel hôte. Le chargeur publie zéro ou une capture, et le mode de réception permet uniquement de lire le fichier attendu dans le dossier choisi.
+- L'Inspector garde Before, After et le brouillon à l'arrivée d'une capture. Une annulation, une expiration ou un fichier refusé permettent de revenir à **Open inspection**.
+- Les tests de l'Inspector vérifient les états de réception et l'import, les limites, les liens, les remplacements détectés, l'expiration et l'annulation. Le smoke Godot vérifie la capture unique, la conservation des résultats, l'erreur autonome, l'échec de publication et le nettoyage.
 
-| Option | Avantage | Inconvénient | Position proposée |
-| --- | --- | --- | --- |
-| Exports manuels actuels | Contrôle explicite et aucun canal de commande à maintenir. | Allers-retours de fichiers et capture parfois difficiles à synchroniser. | À conserver comme mode par défaut et solution de secours. |
-| Boîte d'échange dans un dossier choisi | Import automatisé possible sans service réseau général. | Fichiers partiels, identité du producteur et conflits à gérer ; ne fournit pas à elle seule une autorisation de commande. | Alternative pour une première automatisation limitée à l'import. |
-| Canal local avec [appariement](../NOMENCLATURE.md#liaison-locale) explicite | Réception d'inspections et commandes de [diagnostic](../NOMENCLATURE.md#diagnostic) clairement séparées. | Nouveau protocole, authentification locale et gestion des droits nécessaires. | Option envisagée pour une session interactive ; aucune ouverture réseau par défaut. |
+## Étape ultérieure — rechargement assisté
 
-Ces positions sont des recommandations de cette fiche, pas des décisions déjà prises par le mainteneur.
+Un rechargement doit faire l'objet d'une décision et d'une revue distinctes. Le jeu annoncerait sa capacité après appariement et autoriserait la commande pour cette session. L'Inspector fournirait un identifiant d'événement annoncé par le jeu et une révision attendue. L'adaptateur du jeu choisirait ses propres sources dans son ordre habituel de fusion, préparerait le candidat sur le thread autorisé et remplacerait le handle juste au point de synchronisation qu'il contrôle. Un échec ou un conflit conserverait le handle actif. Une réponse distinguerait succès, refus, conflit et déconnexion. La fermeture de session révoquerait l'autorisation et les effets déjà produits par une invocation suivraient le [contrat runtime](../RUNTIME.md).
 
-## Périmètre d'une première version
-
-- Livrer uniquement la réception d'inspections ; aucune commande de rechargement ni d'exécution d'événement ne serait disponible dans cette livraison.
-- Exiger une activation explicite côté jeu de développement et un appariement de la session, avec contrôle d'accès du système d'exploitation et preuve de session.
-- Limiter le protocole à des messages versionnés et bornés ; ne pas transformer le canal en lecture de fichier, appel de méthode ou exécution de code arbitraire.
-- Distinguer recevoir la prochaine vraie inspection d'une demande d'exécuter un événement : la première n'autorise pas la seconde.
-
-## Fonctionnement envisagé
-
-Le jeu annoncerait les [capacités](../NOMENCLATURE.md#capacite) de la session après appariement. Il pourrait transmettre une inspection lors d'une [invocation](../NOMENCLATURE.md#invocation) réelle déjà prévue ; le visualiseur ne rejouerait rien pour la recevoir. Fermer la session mettrait fin à la réception.
-
-### Étape ultérieure facultative : commandes de rechargement
-
-Cette étape demanderait une décision et une revue distinctes avant développement. Une commande autorisée utiliserait un identifiant d'événement fourni par le jeu et une révision attendue, jamais un chemin arbitraire envoyé par l'Inspector. Le chargeur relirait ses propres sources autorisées, préparerait un nouvel événement et remplacerait son [handle](../NOMENCLATURE.md#handle) seulement après réussite. Il conserverait son ordre de chargement et de fusion des mods. Les commandes seraient appliquées sur le thread et au moment décidés par le jeu, avec un résultat explicite de réussite, refus, conflit ou déconnexion. Fermer la session révoquerait aussi son droit de commande.
-
-Le comportement décrit ici est une cible à concevoir et à valider ; aucun nom d'[API](../NOMENCLATURE.md#api), format nouveau ou résultat de performance n'est garanti par cette proposition.
-
-## Avantages
-
-- Accéder plus rapidement à l'inspection correspondant à une action observée en jeu.
-- Distinguer les étapes source sauvegardée, événement préparé et invocation réellement exécutée.
-- Éviter de quitter entièrement une session de développement pour chaque modification de formule.
-
-## Inconvénients et risques
-
-| Risque ou coût | Limite ou mesure proposée |
-| --- | --- |
-| Service de commande exposé par erreur | Fonction inactive par défaut, prévue pour le développement, capacité minimale, contrôle d'accès local et révocation explicite de session. |
-| Confusion entre capture et exécution | Aucune commande implicite de lancement d'événement dans le périmètre initial ; l'utilisateur sait si l'outil attend une future invocation. |
-| Thread [Godot](../NOMENCLATURE.md#godot-gdscript) et état concurrent | Mettre les requêtes en attente côté jeu et les appliquer sur son thread autorisé, au point de synchronisation qu'il choisit. |
-| Sources périmées et pertes d'état | Comparer la révision attendue, refuser les conflits, préserver le handle précédent après échec de [préparation](../NOMENCLATURE.md#preparation) ; ne pas promettre un [rollback](../NOMENCLATURE.md#effet-transaction) du monde. |
-| Volume de captures et données du jeu | Limiter fréquence, taille, durée et nombre de captures ; filtrer les données sensibles côté hôte et ne rien envoyer à un service externe par défaut. |
-
-## Compatibilité et impact pour les projets consommateurs
-
-Le fonctionnement sur fichiers resterait disponible et aucun jeu ne devrait embarquer automatiquement un service actif. La connexion interactive modifierait une frontière de sécurité aujourd'hui fermée : elle demanderait un choix de protocole et une revue dédiée avant implémentation. Le canal devrait annoncer ses versions et capacités, refuser les commandes incompatibles et permettre une déconnexion sans perdre les fichiers en cours d'édition.
-
-## Exemples — trois au maximum
-
-### Exemple 1 — Capturer une attaque réelle
-
-Le développeur demande d'attendre la prochaine inspection de l'événement d'attaque. Le jeu produit cette inspection quand l'attaque se produit réellement, sans provoquer une attaque supplémentaire.
-
-### Exemple 2 — Recharger une règle devenue invalide, étape ultérieure
-
-Une demande autorisée arrive sur la révision attendue ; le chargeur trouve une variable inconnue. Il renvoie le diagnostic et conserve le dernier handle valide.
-
-### Exemple 3 — Éditeur devenu périmé, étape ultérieure
-
-Le jeu a déjà adopté une autre révision lorsque la requête arrive. Il refuse le remplacement et explique le conflit, plutôt que réinstaller silencieusement une ancienne règle.
-
-Les trois situations ci-dessus illustrent un comportement futur proposé ; elles ne sont pas des instructions utilisables avec les API actuelles.
-
-## Critères d'acceptation proposés
-
-### Livraison initiale : réception seule
-
-- Aucune session n'est ouverte sans activation et appariement ; la fermeture révoque ses capacités.
-- Le protocole refuse chemins arbitraires, messages trop grands et toute commande de rechargement ou d'exécution.
-- Recevoir une inspection ne déclenche aucune exécution supplémentaire ni appel hôte.
-- Le mode fichiers continue à fonctionner quand le canal est absent, incompatible ou déconnecté.
-
-### Conditions supplémentaires avant une étape de commande
-
-- Aucune commande n'est acceptée sans une autorisation propre à cette capacité et à la session.
-- Toute requête touchant Godot est appliquée sur le thread autorisé et au moment choisi par le jeu.
-- Un échec de préparation ou un conflit de révision ne remplace pas le handle actif.
-
-## Dépendances et étapes
-
-Une première réception peut réutiliser les exports existants sans F01 ni F02. Le rechargement interactif requiert un [adaptateur](../NOMENCLATURE.md#facade) du chargeur du jeu ; il ne peut pas être fourni universellement par Resolver seul. F01 faciliterait l'échange de contrats et F04 les mesures. Charge relative : très élevée pour le protocole, les autorisations et la synchronisation ; à traiter après un besoin utilisateur confirmé.
-
-Ces pistes ne constituent pas un calendrier ni une estimation de charge chiffrée. Un prototype et des usages réels sont nécessaires avant de choisir un périmètre définitif.
-
-## Questions à trancher avant implémentation
-
-- Un import automatique depuis un dossier autorisé suffit-il avant d'introduire un canal de commande ?
-- Quel mécanisme local d'appariement et de contrôle d'accès est compatible avec les plateformes réellement ciblées ?
-- À quel point du cycle du jeu un remplacement de handle est-il autorisé sans perturber ses propres invariants ?
+La réception est indépendante de F01 et F02. Un rechargement nécessite un adaptateur du chargeur du jeu. F01 apporterait un contrat de projet et F04 des mesures si ces chantiers sont retenus.

@@ -37,9 +37,9 @@ Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, a
 ## Fonctionnalités envisagées
 
 Le [dossier des grandes propositions](proposals/README.md) présente une fonctionnalité
-par fichier, ses possibilités, avantages, inconvénients et exemples. Ces fiches
-décrivent des pistes non implémentées ; elles ne changent pas les contrats des
-guides ci-dessus et ne constituent pas un engagement de développement.
+par fichier avec son état et ses choix ouverts. La première livraison de F05,
+la réception d'inspections par dossier, figure aussi dans le [guide du
+contrat d'inspection](EVENT_INSPECTION.md#receive-an-inspection-from-the-game).
 
 ## État actuel et historique
 
