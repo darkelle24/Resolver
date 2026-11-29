@@ -1,5 +1,7 @@
 # F15 — Modification et conservation des brouillons
 
+[Proposition OpenSpec](../../openspec/changes/f15-modification-brouillons/proposal.md)
+
 **Statut — Proposition à discuter.** 29 novembre 2026.
 
 [Sommaire](README.md) · [Interface de l'Atelier](F12_INTERFACE_ATELIER.md)
@@ -8,12 +10,13 @@
 
 Pouvoir lire un document, le corriger et revenir au brouillon après avoir consulté un outil. Depuis F12, **Edit** ouvre les vues **Nodes** et **JSON** en édition. L'historique, la protection des modifications et la vérification des changements sur disque s'appliquent au brouillon. Les onglets conservent les brouillons de la session, y compris les paramètres saisis avant leur application. [Guide de l'éditeur actuel](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 
-## Première version proposée
+## Parcours livré
 
-- **Modifier** ouvre l'édition du document actif. Pour un format éditable, les vues structurée et JSON manipulent le même brouillon, avec un état **Modifié** visible dans la liste et le document. Les changements de vue ou d'outil conservent la sélection et le brouillon. Si une saisie invalide bloque le changement de vue, expliquer l'erreur et garder le texte.
-- Limiter une modification structurée à la portion concernée. Les champs inconnus restent lisibles en JSON et les tokens numériques voisins sont préservés. Une inspection garde ses données capturées. L'action **Éditer une copie** crée un brouillon à partir d'une source capturée disponible.
-- Distinguer **Vérification de la syntaxe** et **Validation par le jeu**. Une vérification officielle dépend des contrats et du moteur. Un brouillon qui contient une erreur peut être récupéré en tant que brouillon avec un état explicite.
-- Afficher **Enregistrer** ou **Enregistrer sous** côté bureau et **Télécharger le JSON** côté navigateur. Conserver les modifications si la destination est annulée ou modifiée par ailleurs. Demander une confirmation à la fermeture d'un document modifié.
+L’éditeur montre déjà l’état modifié, vérifie la syntaxe et conserve le texte invalide. Ses vues structurée et JSON utilisent le même brouillon. Une modification de nœud préserve les champs et tokens voisins. L’action **Edit a copy in Project** copie le fragment fusionné d’une inspection. L’enregistrement ordinaire vérifie les modifications externes et le navigateur propose le téléchargement.
+
+## Premier prolongement proposé
+
+Permettre de récupérer le texte invalide dans une copie identifiée comme brouillon. Préciser le nom ou le format de cette copie au moment de la conception. Une validation officielle du jeu demanderait un raccordement ultérieur à ses contrats et à son moteur.
 
 ## Options et compromis
 
@@ -21,8 +24,8 @@ Le premier lot garde la conservation en mémoire et la sortie explicite. Reprend
 
 ## Exemples et vérification
 
-1. Passer d'un événement modifié à **Inspections**, puis revenir et retrouver la même valeur saisie.
-2. Après une erreur de syntaxe, retrouver l'état et le texte exact du brouillon. Corriger puis repasser en vue structurée.
-3. Modifier le fichier ouvert depuis un autre programme. L'enregistrement de bureau signale le conflit et propose une copie, avec le brouillon toujours disponible.
+1. Après une erreur de syntaxe, demander une copie de récupération et vérifier qu’elle est identifiée comme brouillon.
+2. Rouvrir la copie et vérifier que le texte est identique à la saisie.
+3. Annuler l’enregistrement de la copie et retrouver le brouillon actif et le fichier original intact.
 
 À préciser avant développement, le besoin de reprise après fermeture et la présentation des éventuels contrôles issus de [F01](F01_PROFIL_PROJET.md) ou [F02](F02_TESTS_SCENARIOS.md).

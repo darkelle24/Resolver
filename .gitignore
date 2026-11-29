@@ -2,6 +2,7 @@ bin/
 obj/
 .godot/
 artifacts/
+/tools/external/__pycache__/
 
 # Keep the shared graph, report, visualization, labels and manifest versioned.
 # Graphify caches, machine-specific state and session memories stay local.

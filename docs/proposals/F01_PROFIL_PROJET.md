@@ -1,5 +1,7 @@
 # F01 — Profil de projet et éditeur adapté au jeu
 
+[Proposition OpenSpec](../../openspec/changes/f01-profil-projet/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

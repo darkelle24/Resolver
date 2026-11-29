@@ -4,6 +4,8 @@
 
 [Sommaire](README.md) · [Architecture](ARCHITECTURE.md) · [Maintenance documentaire par commit](MAINTENANCE.md)
 
+Les [installateurs des outils externes](../tools/external/README.md) configurent ccusage, Spek, OpenSpec et Graphify pour ce dépôt sur Windows et Linux.
+
 ## Vérifier les sources
 
 Exécuter depuis la racine avec le [SDK](NOMENCLATURE.md#dotnet-clr) .NET 10 sélectionné par `global.json` :
@@ -51,6 +53,7 @@ godot --headless --path tests/godot-project --script res://addons/resolver/tests
 
 ## Terminer un lot documentaire ou de code
 
+- Pour un changement OpenSpec, valider les deltas et les spécifications avec le [CLI OpenSpec](../openspec/README.md#installation-et-commandes). Vérifier chaque scénario contre les sources ou les tests applicables avant d’archiver.
 - Appliquer les règles de [maintenance par commit](MAINTENANCE.md) : changelog consommateur, guides concernés et journal documentaire.
 - Vérifier les liens internes et les ancres des Markdown modifiés, y compris ceux déplacés et les références depuis le README empaqueté.
 - Après modification du code, exécuter `graphify update .` et conserver ses sorties partagées ; les caches restent locaux.

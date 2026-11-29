@@ -1,5 +1,7 @@
 # F09 — Plans d'actions et effets différés
 
+[Proposition OpenSpec](../../openspec/changes/f09-effets-differes/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

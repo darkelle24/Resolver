@@ -1,5 +1,7 @@
 # F03 — Bibliothèque de sous-graphes paramétrés
 
+[Proposition OpenSpec](../../openspec/changes/f03-sous-graphes-reutilisables/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

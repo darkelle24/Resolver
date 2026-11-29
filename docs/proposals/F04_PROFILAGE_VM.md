@@ -1,5 +1,7 @@
 # F04 — Profilage des événements et consommation de la VM
 
+[Proposition OpenSpec](../../openspec/changes/f04-profilage-vm/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

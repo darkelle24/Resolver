@@ -2,6 +2,8 @@
 
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
+La [feuille de route OpenSpec](../../openspec/README.md#feuille-de-route-f01-à-f16) regroupe les propositions, leurs conceptions, leurs deltas et leurs tâches. Les fiches de ce dossier restent le contexte détaillé de chaque proposition.
+
 Les fiches préparées le 29 novembre 2026 documentent des pistes et indiquent leur état. Les premières livraisons de F05 et F12 sont disponibles dans les sources. Les guides courants décrivent les contrats utilisables.
 
 Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires). Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier. Les guides décrivent le comportement actuel du moteur. [Documentation de l'existant](../README.md)
@@ -22,10 +24,10 @@ Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque d
 | [F10 — Migration assistée](F10_MIGRATION_MODS.md) | Préparer les changements de contrats et des corrections dans des copies de mods. | Quand les évolutions de version touchent régulièrement beaucoup de contenus. | Élevée pour une portée limitée |
 | [F11 — Nœud de mémoïsation](F11_NOEUD_MEMOIZE.md) | Sauter les recalculs de sous-arbres déterministes et privilégier les entrées fréquentes. | Quand une règle coûteuse reçoit régulièrement les mêmes entrées. | Élevée pour la VM, les clés et les limites de mémoire. |
 | [F12 — Interface de l'Atelier](F12_INTERFACE_ATELIER.md) | Explorer un dépôt, retrouver un fichier et conserver ses brouillons entre les outils. | Première livraison disponible dans les sources. | Moyenne pour une première réorganisation |
-| [F13 — Lecture des documents](F13_LECTURE_DOCUMENTS.md) | Ouvrir les fichiers du projet et les inspections depuis la même entrée. | Premier parcours à raccorder à l'Atelier. | Moyenne |
-| [F14 — Création guidée](F14_CREATION_DOCUMENTS.md) | Choisir un modèle et ouvrir son brouillon depuis **Créer**. | Réutiliser les modèles actuels dans l'Atelier. | Limitée avec les modèles livrés |
-| [F15 — Modification et brouillons](F15_MODIFICATION_BROUILLONS.md) | Conserver le document en cours entre l'édition et les outils. | Tester avec lecture et inspection dès le premier lot. | Moyenne |
-| [F16 — Catalogue d'outils](F16_CATALOGUE_OUTILS.md) | Retrouver les outils disponibles et les actions liées au document. | Dès que l'Atelier réunit plusieurs parcours. | Moyenne |
+| [F13 — Lecture des documents](F13_LECTURE_DOCUMENTS.md) | Retrouver le fichier courant depuis sa source capturée. | Aperçus et ouverture des inspections livrés. Rapprochement à arbitrer. | Moyenne |
+| [F14 — Création guidée](F14_CREATION_DOCUMENTS.md) | Préciser le modèle choisi et la destination du brouillon. | Trois modèles livrés. Évolution du formulaire à arbitrer. | Limitée avec les modèles livrés |
+| [F15 — Modification et brouillons](F15_MODIFICATION_BROUILLONS.md) | Identifier explicitement la copie de récupération d’un brouillon invalide. | Brouillons de session livrés. Sortie de récupération à arbitrer. | Moyenne |
+| [F16 — Catalogue d'outils](F16_CATALOGUE_OUTILS.md) | Guider le choix des entrées et expliquer les prérequis des outils. | Catalogue et accès à Compare livrés. Aides contextuelles à arbitrer. | Moyenne |
 
 Les priorités supposent un jeu avec plusieurs événements et extensions de modding. Elles doivent être réévaluées selon les problèmes réellement rencontrés ; aucun gain chiffré ou délai n'a été mesuré. Les catégories de complexité décrivent la surface touchée, pas des semaines de travail.
 
@@ -51,6 +53,6 @@ Il n'est pas nécessaire de réaliser toutes les pistes. Une extension native, l
 
 Chaque fiche indique les éléments disponibles et les choix encore ouverts. Les questions ouvertes doivent être tranchées avant de transformer une piste en plan d'implémentation.
 
-Après sélection d'une piste : confirmer son besoin avec un cas du jeu, réduire sa première version, lever ses questions bloquantes, puis établir un plan de travail et les tests appropriés. Une syntaxe ou un protocole proposé ne doit pas être présenté comme accepté tant que son contrat n'est pas décidé et implémenté.
+Après sélection d’une piste, confirmer son besoin avec un cas du jeu, décider du premier lot et préciser son delta et ses tâches dans OpenSpec. Suivre ensuite le [workflow de changement](../../openspec/README.md#faire-évoluer-une-capacité).
 
 La [revue EGM initiale des fiches F01 à F06](../reviews/2026-11-29_MAJOR_FEATURE_PROPOSALS_REVIEW.md) et la [revue complémentaire des fiches F07 à F10](../reviews/2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md) rassemblent les relectures des propositions initiales. Les contrôles d'implémentation sont répertoriés dans [l'index des revues](../reviews/README.md).

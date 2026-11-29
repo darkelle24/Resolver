@@ -1,5 +1,7 @@
 # F05 — Liaison locale de diagnostic et rechargement assisté
 
+[Proposition OpenSpec](../../openspec/changes/f05-rechargement-assiste/proposal.md)
+
 [Nomenclature des termes](../NOMENCLATURE.md) · [Sommaire des propositions](README.md)
 
 **Statut de la première livraison — réception d'inspections disponible dans les sources.** Décision du 29 novembre 2026. Les commandes de rechargement restent à concevoir.

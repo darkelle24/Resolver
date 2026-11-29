@@ -1,5 +1,7 @@
 # F02 — Atelier de scénarios et tests de régression
 
+[Proposition OpenSpec](../../openspec/changes/f02-tests-scenarios/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

@@ -441,6 +441,11 @@ La CI (*Continuous Integration*) lance les vérifications automatisées du dép�
 
 Un artefact est un fichier produit par un outil : paquet, catalogue ou exemple exporté. Le catalogue et les exemples intégrés doivent correspondre au registre réel du moteur. Les modifier ne remplace pas leur régénération et leur comparaison à un export frais. Voir [les commandes](CONTRIBUTING.md#régénérer-les-contrats-et-exemples).
 
+<a id="openspec"></a>
+### OpenSpec
+
+OpenSpec organise les exigences et scénarios des capacités dans `openspec/specs/`. Un changement dans `openspec/changes/` décrit un delta à appliquer à ces contrats après implémentation et vérification. [OpenSpec dans Resolver](../openspec/README.md)
+
 <a id="graphify"></a>
 ### graphify, AST et graphe de connaissances
 

@@ -1,5 +1,7 @@
 # F11 — Nœud de mémoïsation `memoize`
 
+[Proposition OpenSpec](../../openspec/changes/f11-noeud-memoize/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 Proposition du 29 novembre 2026, à valider sur un scénario de jeu avant implémentation.

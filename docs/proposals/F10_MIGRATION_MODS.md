@@ -1,5 +1,7 @@
 # F10 — Diagnostic de compatibilité et migration assistée des mods
 
+[Proposition OpenSpec](../../openspec/changes/f10-migration-mods/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

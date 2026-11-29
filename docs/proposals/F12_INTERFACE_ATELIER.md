@@ -1,5 +1,7 @@
 # F12 — Interface de l'Atelier Resolver
 
+[Proposition OpenSpec](../../openspec/changes/f12-interface-atelier/proposal.md)
+
 **Statut — Première livraison disponible dans les sources.** 29 novembre 2026.
 
 [Sommaire des propositions](README.md) · [Nomenclature](../NOMENCLATURE.md)
@@ -25,9 +27,9 @@ L'[Inspector](../NOMENCLATURE.md#inspector) doit devenir un point d'entrée pour
 - Conserver le brouillon lorsqu'on part consulter une inspection ou une comparaison. Sur petit écran, afficher la liste puis le document avec un retour direct. Chaque action essentielle doit rester utilisable au clavier.
 - Donner une entrée dans **Tous les outils** à chaque outil disponible. Afficher dans le contexte du document les actions pertinentes et garder la navigation principale stable.
 
-## Première livraison proposée
+## Première livraison et prolongements
 
-Brancher la navigation sur les éditeurs et lecteurs actuels. Mettre en place le parcours [ouverture et lecture](F13_LECTURE_DOCUMENTS.md), les entrées [création](F14_CREATION_DOCUMENTS.md) et [modification](F15_MODIFICATION_BROUILLONS.md), puis regrouper les outils disponibles dans le [catalogue](F16_CATALOGUE_OUTILS.md). Le navigateur conserve l'import et le téléchargement explicites. La réception d'une capture par dossier conserve son accès dans l'application de bureau. [Contrat F05](F05_LIAISON_JEU_DIAGNOSTIC.md)
+L’Atelier donne déjà accès à l’ouverture et à la lecture, à la création et à la modification de brouillons et au catalogue d’outils. Les fiches [F13](F13_LECTURE_DOCUMENTS.md), [F14](F14_CREATION_DOCUMENTS.md), [F15](F15_MODIFICATION_BROUILLONS.md) et [F16](F16_CATALOGUE_OUTILS.md) précisent les évolutions possibles de ces parcours. Le navigateur conserve l’import et le téléchargement explicites. La réception par dossier est disponible dans l’application de bureau. [Contrat F05](F05_LIAISON_JEU_DIAGNOSTIC.md)
 
 La première livraison retient **Explorateur de projet** et l'accueil par actions lorsqu'aucun dossier n'est ouvert. Elle indexe les fichiers du dossier choisi, avec aperçus texte et JSON à la demande. La recherche par nom ou chemin, les onglets des brouillons et le retour à la liste sur écran étroit permettent de passer d'un fichier à l'autre. Les parcours de création, d'édition, d'inspection et de comparaison réutilisent les outils existants. [Parcours et limites livrés](../../tools/trace-viewer/README.md#tabbed-workspace-and-authoring)
 

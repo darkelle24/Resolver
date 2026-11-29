@@ -161,6 +161,8 @@ unavailable, static parameter comparisons remain unknown. In-memory Before
 snapshots retain attached original texts, including standalone exports, and
 preserve floating negative zero. Abbreviated value previews have an ellipsis;
 View recorded value exposes a larger, explicitly bounded snapshot view.
+Standalone traces can omit the `output` field on a completed expression. If both
+sides omit it, the pair can be marked unchanged even though no output values were supplied.
 Diagnostic comparison also works for failed preparations without execution. Errors
 match by stage, code and logical path; a labeled unique original-source fallback
 is available when logical metadata is missing. Messages and line-number changes

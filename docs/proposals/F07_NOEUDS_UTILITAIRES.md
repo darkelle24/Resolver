@@ -1,5 +1,7 @@
 # F07 — Bibliothèque de nœuds utilitaires
 
+[Proposition OpenSpec](../../openspec/changes/f07-noeuds-utilitaires/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.

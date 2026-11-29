@@ -1,5 +1,7 @@
 # F14 — Création guidée de documents
 
+[Proposition OpenSpec](../../openspec/changes/f14-creation-documents/proposal.md)
+
 **Statut — Proposition à discuter.** 29 novembre 2026.
 
 [Sommaire](README.md) · [Interface de l'Atelier](F12_INTERFACE_ATELIER.md)
@@ -10,7 +12,7 @@ Créer un événement ou un objet de [mod](../NOMENCLATURE.md#mod) sans chercher
 
 ## Première version proposée
 
-Le bouton **Créer** ouvre un choix court avec une description et un exemple pour chaque type. Après le choix, le nom et la destination prévue sont visibles. Le formulaire signale un nom invalide ou un chemin déjà utilisé. La validation du formulaire ouvre le brouillon dans l'éditeur. La destination réelle est confirmée lors d'un enregistrement de bureau, ou le nom est proposé au téléchargement dans le navigateur.
+Ajouter un exemple à chaque type du formulaire existant. Lorsqu’une destination de bureau est connue et autorisée, afficher le chemin prévu et signaler un nom déjà utilisé avant l’écriture. L’enregistrement confirme la destination et applique ses propres contrôles. Dans le navigateur, le téléchargement propose un nom de fichier.
 
 - **Événement** crée un fragment à partir d'un exemple minimal.
 - **Objet de mod** initialise les champs du modèle livré.
@@ -24,7 +26,7 @@ Un menu qui crée instantanément le brouillon favorise les utilisateurs réguli
 
 ## Exemples et vérification
 
-1. Créer `onDefend.json` sans ouvrir de projet, modifier le brouillon et choisir son emplacement au moment de le récupérer.
+1. Afficher l’exemple du modèle d’événement lors de la création de `onDefend.json` sans projet ouvert. Indiquer que la destination sera choisie lors de la sortie.
 2. Saisir un nom qui correspond à un fichier existant dans le dossier choisi. Afficher le conflit et laisser corriger le nom avant toute écriture.
 3. Fermer le formulaire de création avant validation. La sélection et les brouillons de la session restent disponibles.
 

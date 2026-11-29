@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Language: French
+  All artifacts must be written in French.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Resolver compile des fragments JSON choisis par le jeu. Cœur .NET 10, adaptateur Godot .NET et Inspector Angular/Electron.
+  L'architecture et les chemins sources sont dans docs/ARCHITECTURE.md. Les contrats livrés sont dans openspec/specs/.
+  Les changements F01 à F16 importés de docs/proposals/ sont des brouillons à arbitrer avant implémentation.
+  Les guides consommateurs, le changelog Non publié et le journal suivent AGENTS.md et docs/MAINTENANCE.md.
+  Utiliser le CLI disponible sur le PATH ou le CLI local indiqué dans openspec/README.md.
+
+rules:
+  proposal:
+    - Identifier les guides, les API et les formats concernés et indiquer le statut de la proposition.
+  specs:
+    - Associer à chaque exigence au moins un scénario observable.
+  tasks:
+    - Inclure les vérifications du composant et la maintenance documentaire du lot.
+
+operations:
+  apply:
+    guidance:
+      - Les propositions importées passent par un arbitrage de périmètre avant leur implémentation.
+  archive:
+    guidance:
+      - Vérifier les scénarios contre le code et consigner les écarts avant d'appliquer le delta à la spécification courante.

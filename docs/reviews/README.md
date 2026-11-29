@@ -8,6 +8,7 @@ Les chemins de fichiers cités dans les rapports sont relatifs à la racine du d
 
 | Sujet | Rapport |
 | --- | --- |
+| Adoption d’OpenSpec, architecture et fiches F01 à F16 — 29 novembre 2026 | [Revue EGM](2026-11-29_OPENSPEC_ARCHITECTURE_REVIEW.md) |
 | F05, réception locale d'une inspection — 29 novembre 2026 | [Revue EGM](2026-11-29_F05_INSPECTION_EXCHANGE_REVIEW.md) |
 | Nomenclature et liens documentaires — 29 novembre 2026 | [Revue EGM](2026-11-29_NOMENCLATURE_REVIEW.md) |
 | [Nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires), analyse, [effets différés](../NOMENCLATURE.md#effets-differes) et [migration](../NOMENCLATURE.md#migration) — 29 novembre 2026 | [Revue EGM complémentaire](2026-11-29_NODES_LINT_EFFECTS_MIGRATION_REVIEW.md) |

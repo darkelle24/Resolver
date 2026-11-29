@@ -1,67 +1,51 @@
-# Architecture et contribution
+# Architecture de Resolver
 
-[Nomenclature des termes](<NOMENCLATURE.md>)
+[Nomenclature](NOMENCLATURE.md) · [Contrats OpenSpec](../openspec/README.md#contrats-présents-dans-les-sources) · [Intégration](INTEGRATION.md) · [Vérification](CONTRIBUTING.md)
 
-[Sommaire](README.md) · [Intégration](INTEGRATION.md) · [Vérification](CONTRIBUTING.md)
-
-Le [chargeur](NOMENCLATURE.md#mod) de mods sélectionne un [fragment](NOMENCLATURE.md#fragment) JSON. [`VmJsonCompiler`](NOMENCLATURE.md#compilation) le transforme
-en [`CompiledScript`](NOMENCLATURE.md#handle) réutilisable ; `VmEngine.Execute` crée une [VM](NOMENCLATURE.md#vm) par appel avec
-ses variables, puis retourne une valeur ou une erreur typée et une [trace](NOMENCLATURE.md#explain) optionnelle.
-La [provenance](NOMENCLATURE.md#provenance) fournie par le chargeur est conservée dans les diagnostics.
+Le jeu charge et fusionne ses mods, sélectionne les [fragments](NOMENCLATURE.md#fragment) et choisit quand les exécuter. Resolver transforme un fragment en [handle](NOMENCLATURE.md#handle) réutilisable et exécute ce handle avec le contexte de l’appel. L’Inspector consulte les données exportées et édite des documents locaux.
 
 ## Frontières
 
-- `core/Resolver.Core.csproj` : moteur [.NET](NOMENCLATURE.md#dotnet-clr) sans [Godot](NOMENCLATURE.md#godot-gdscript), compilateur, valeurs,
-  [bytecode](NOMENCLATURE.md#bytecode), diagnostics et [registre](NOMENCLATURE.md#registre) des [nœuds](NOMENCLATURE.md#noeud) sous `src/central`.
-- `generator/` : générateur [Roslyn](NOMENCLATURE.md#roslyn) du dispatch des opcodes et des méthodes de
-  l’assembleur. Il sert à construire le cœur et ne doit pas devenir une dépendance
-  des applications consommatrices.
-- `src/godot/` et les exceptions de sources listées dans `Resolver.Godot.props` :
-  [façades](NOMENCLATURE.md#facade) GDScript, [conversions](NOMENCLATURE.md#conversion) et accès aux objets Godot. Ces sources sont
-  compilées dans le projet du jeu pour respecter ses chemins `res://`.
-- `packaging/` : paquet adaptateur et [restauration](NOMENCLATURE.md#build-msbuild) des sources dans le dossier
-  généré `addons/resolver/` du consommateur.
-
-Le compilateur et le [catalogue](NOMENCLATURE.md#catalogue) utilisent le même `VmNodeRegistry`. Les handles
-gardent leurs définitions et [callbacks](NOMENCLATURE.md#callback) photographiés après remplacement d’un nœud.
-Les tables d’exécution sont séparées ; les [objets hôtes](NOMENCLATURE.md#hote) et [collections](NOMENCLATURE.md#collections) injectées
-gardent leurs références. La politique des méthodes Godot reste globale au processus.
-
-## Où intervenir
-
-Utiliser [`RegisterFunction`](NOMENCLATURE.md#register-function) pour un callback hôte, [`RegisterNode`](NOMENCLATURE.md#register-node) pour un nœud
-documenté à [entrées](NOMENCLATURE.md#entrees-parametres) évaluées immédiatement, [`RegisterCompilerNode`](NOMENCLATURE.md#register-compiler-node) pour un contrôle
-de flux personnalisé. La [compatibilité](NOMENCLATURE.md#migration) [`RuleNodeProcessor`](NOMENCLATURE.md#legacy) est un chemin historique
-distinct, couvert par des tests ; elle n’enregistre pas automatiquement ses nœuds
-dans la nouvelle API.
-
-Un nouvel opcode nécessite son attribut, son implémentation et une vérification
-de sa correspondance source. Pour une évolution de la frontière Godot, garder
-alignés les exclusions du cœur, `Resolver.Godot.props` et les inclusions du paquet.
-Cette liste reste répétée aujourd’hui ; son regroupement est une amélioration
-possible lors d’une prochaine évolution de cette frontière.
-
-## Valider une modification
-
-Suivre les commandes de [vérification](CONTRIBUTING.md) et de [packaging](DISTRIBUTION.md#construire-et-contrôler-les-paquets-locaux),
-puis tester le paquet dans un [cache](NOMENCLATURE.md#nuget) neuf et exécuter le [smoke](NOMENCLATURE.md#ci-smoke) Godot.
-Le lanceur `tests/Program.cs` renvoie un code non nul si un contrôle échoue.
-Après changement des définitions de nœuds, exporter le catalogue :
-
-```powershell
-dotnet run --project tests/Resolver.Tests.csproj -- --export-node-catalog docs/node_catalog.json
-```
-
-La CI compare ce fichier avec un export frais. La version de développement vient
-de `Directory.Build.props` ; les publications utilisent la version du tag.
-Voir aussi le [modèle de confiance](SECURITY.md).
+| Composant | Responsabilité et point d’entrée | Contrat |
+| --- | --- | --- |
+| Jeu consommateur | Choix du fragment, du schéma et des variables. Gestion de la fusion, des effets et du remplacement des handles. [Intégration](INTEGRATION.md) | [Compilation et exécution](../openspec/specs/compilation-runtime/spec.md) |
+| Cœur .NET | Préparation, validation, compilation/cache et exécution. [Projet Core](../core/Resolver.Core.csproj) · [VmEngine](../src/central/runtime/VmEngine.cs) · [VM](../src/central/runtime/VM.cs) | [Compilation et exécution](../openspec/specs/compilation-runtime/spec.md) · [Validation](../openspec/specs/validation-statique/spec.md) |
+| Registre et hôte | Définitions des nœuds, catalogue, appels hôtes et adaptateur d’objets. [VmNodeRegistry](../src/central/nodes/VmNodeRegistry.cs) · [Modèle de confiance](SECURITY.md) | [Catalogue et extensions](../openspec/specs/catalogue-extensions/spec.md) |
+| Générateur et distribution | Le [générateur Roslyn](NOMENCLATURE.md#roslyn) produit le dispatch des opcodes et les méthodes d’assemblage à la construction du cœur. Le paquet Godot dépend de Core et restaure les sources et UID sous `addons/resolver/`. [Projet générateur](../generator/Generator.csproj) · [Paquet Godot](../packaging/Resolver.Godot.csproj) | [Distribution et Godot](../openspec/specs/distribution-godot/spec.md) |
+| Façade Godot | Convertit les entrées Godot et expose les résultats C#/GDScript. Le jeu compile les façades pour leurs chemins `res://`. [VmEngineNode](../src/godot/VmEngineNode.cs) · [Import de sources](../Resolver.Godot.props) | [Distribution et Godot](../openspec/specs/distribution-godot/spec.md) |
+| Inspector | Angular affiche documents, nœuds, traces et comparaisons. Electron fournit les accès natifs, notamment la lecture de la capture de session et l’enregistrement des fichiers. [Application](../tools/trace-viewer/src/app/app.component.ts) · [Pont natif](../tools/trace-viewer/desktop/preload.cjs) | [Diagnostics et inspection](../openspec/specs/diagnostics-inspection/spec.md) · [Atelier](../openspec/specs/atelier-inspector/spec.md) · [Réception](../openspec/specs/reception-inspection/spec.md) |
 
 ## Événement et outillage
 
-Le chemin courant est : données fusionnées par le jeu → fragment et schéma → validation → compilation/cache → handle conservé par le jeu → [invocation](NOMENCLATURE.md#invocation) avec ses variables → résultat et trace optionnelle → export d'inspection. Un ancien handle reste utilisable quand une nouvelle [préparation](NOMENCLATURE.md#preparation) échoue ; son maintien et son remplacement relèvent du jeu.
+```mermaid
+flowchart LR
+    Jeu["Jeu · fusion et sélection"] -->|"fragment, schéma, provenance"| Prepare["VmEngine · préparation"]
+    Prepare --> Validation["Validation statique"]
+    Validation -->|"succès"| Compilation["Compilateur · cache"]
+    Compilation -->|"handle"| Jeu
+    Jeu -->|"handle, variables, options"| Runtime["VM · une instance par appel"]
+    Runtime -->|"résultat ou erreur, trace optionnelle"| Jeu
+    Jeu -->|"export d’inspection"| Inspector["Inspector · lecture et comparaison"]
+```
 
-`tools/trace-viewer/` porte l'[Inspector](NOMENCLATURE.md#inspector) Angular/Electron : il consomme les exports, édite les fichiers et compare les inspections sans exécuter les scripts importés. Le catalogue utilisé par l'éditeur est l'export intégré ; les nœuds spécifiques au projet inconnus y restent opaques.
+1. Le jeu fournit le fragment et ses métadonnées. Avec `PrepareFragment`, le moteur valide puis compile à partir du même instantané de registre. Les API de compilation directe restent utilisables séparément. [Validation](STATIC_VALIDATION.md) · [Préparation](INTEGRATION.md)
+2. Le compilateur et le catalogue partagent le registre de l’instance. Un handle garde les callbacks des nœuds liés à sa compilation. Les fonctions hôtes nommées sont choisies à chaque invocation. Un échec de préparation laisse le jeu libre de conserver l’ancien handle. [Exécution et cache](RUNTIME.md)
+3. Chaque invocation crée ses propres tables et applique ses [budgets](NOMENCLATURE.md#budgets). Les objets et collections injectés gardent leurs références. La politique des méthodes Godot est globale au processus. [Objets hôtes](SECURITY.md)
+4. Le jeu peut exporter la préparation, le résultat et la trace disponible. Dans le mode de réception F05, Electron lit le fichier attendu dans le dossier choisi. L’Inspector applique les contrôles d’import avant affichage. L’éditeur s’appuie sur le catalogue intégré et permet d’éditer en JSON les nœuds spécifiques au jeu qui lui sont inconnus. [Contrat d’inspection](EVENT_INSPECTION.md) · [Guide de l’Inspector](../tools/trace-viewer/README.md)
 
-Dans le [mode de réception sur dossier](EVENT_INSPECTION.md#receive-an-inspection-from-the-game), le jeu produit l'export dans un dossier de session. Le processus principal d'Electron ouvre le dossier choisi dans un dialogue natif et transmet au renderer le contenu du seul fichier attendu. Le renderer applique les mêmes contrôles que pour un export ouvert manuellement.
+## Où intervenir
 
-Les instructions de [maintenance documentaire](MAINTENANCE.md) relient chaque zone de code aux guides à revoir avant un commit. Les [archives de revue](reviews/README.md) conservent les preuves datées ; elles ne constituent pas la référence actuelle du runtime.
+| Évolution | Point d’entrée |
+| --- | --- |
+| Fonction nommée du jeu | [RegisterFunction](NOMENCLATURE.md#register-function) |
+| Nœud documenté à entrées évaluées immédiatement | [RegisterNode](NOMENCLATURE.md#register-node) |
+| Contrôle de flux et génération d’instructions | [RegisterCompilerNode](NOMENCLATURE.md#register-compiler-node), puis [opcodes](NOMENCLATURE.md#bytecode) si nécessaire |
+| Compatibilité historique | [RuleNodeProcessor](NOMENCLATURE.md#legacy), avec son registre distinct |
+| Frontière Godot et packaging | Aligner les exclusions du [cœur](../core/Resolver.Core.csproj), les inclusions de [Resolver.Godot.props](../Resolver.Godot.props) et celles du [paquet](../packaging/Resolver.Godot.csproj) |
+| Formats de traces ou expérience d’édition | [Contrat d’inspection](EVENT_INSPECTION.md) et [Inspector](../tools/trace-viewer/README.md) |
+
+Un nouvel opcode demande de vérifier son dispatch et sa correspondance source. Le [guide de contribution](CONTRIBUTING.md#régénérer-les-contrats-et-exemples) indique comment régénérer le catalogue et les exemples lors d’un changement de nœud.
+
+## Valider une modification
+
+Pour une évolution de comportement, préciser le delta de capacité dans [OpenSpec](../openspec/README.md#faire-évoluer-une-capacité). Retenir les [vérifications de contribution](CONTRIBUTING.md) adaptées au composant et vérifier l’adaptateur dans un jeu consommateur si la frontière de distribution est touchée. Mettre à jour les guides et le journal selon la [matrice de maintenance](MAINTENANCE.md). Les [revues archivées](reviews/README.md) donnent les preuves datées des contrôles.

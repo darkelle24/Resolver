@@ -26,9 +26,12 @@ Le dépôt cible .NET 10 et utilise Godot 4.7.2 .NET pour l'adaptateur. `Directo
 | Ajouter un [nœud](docs/NOMENCLATURE.md#noeud) ou un [callback](docs/NOMENCLATURE.md#callback) du jeu | [Catalogue et extensions](docs/EXTENSIONS.md) |
 | Comprendre erreurs, traces et sources | [Diagnostics et provenance](docs/DIAGNOSTICS.md) |
 | Examiner les composants et contribuer | [Architecture](docs/ARCHITECTURE.md) |
+| Lire les spécifications et proposer un changement | [OpenSpec](openspec/README.md) |
+| Consulter les spécifications dans le navigateur | [Site Spek](https://darkelle24.github.io/Resolver/) |
+| Installer les outils de développement du dépôt | [Outils externes](tools/external/README.md) |
 | Ouvrir, éditer et comparer des fichiers | [Resolver Inspector](tools/trace-viewer/README.md) |
 | Lire les preuves de vérification | [Archives des revues](docs/reviews/README.md) |
-| Suivre les propositions et leur avancement | [Fiches de fonctionnalités](docs/proposals/README.md) |
+| Suivre les propositions F01 à F16 | [Feuille de route OpenSpec](openspec/README.md#feuille-de-route-f01-à-f16) |
 
 Si ce README est affiché depuis un paquet NuGet et que ses liens relatifs ne sont pas résolus, ouvrir la [documentation dans le dépôt](https://github.com/darkelle24/Resolver/blob/main/docs/README.md). Cette documentation en ligne suit `main` ; pour un ancien paquet, consulter le tag ou le commit correspondant à sa version.
 

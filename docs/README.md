@@ -25,6 +25,8 @@
 | [Diagnostics](DIAGNOSTICS.md) | Comment lire les erreurs, [traces](NOMENCLATURE.md#explain), sources originales et exports ? |
 | [Sécurité et pouvoirs hôtes](SECURITY.md) | Quelles [capacités](NOMENCLATURE.md#capacite) le jeu accorde-t-il réellement à un script ? |
 | [Architecture](ARCHITECTURE.md) | Où se trouvent les composants et leurs frontières ? |
+| [OpenSpec](../openspec/README.md) | Quels comportements sont spécifiés et comment proposer un changement ? |
+| [Outils externes](../tools/external/README.md) | Comment installer ccusage, Spek, OpenSpec et Graphify sur Windows ou Linux ? |
 | [Contribution et vérification](CONTRIBUTING.md) | Quels contrôles exécuter et quels fichiers régénérer ? |
 | [Maintenance documentaire](MAINTENANCE.md) | Que faut-il mettre à jour à chaque commit ? |
 | [Validation statique](STATIC_VALIDATION.md) | Quel est le [contrat](NOMENCLATURE.md#api) détaillé du validateur et quelles sont ses limites ? |
@@ -36,10 +38,7 @@ Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, a
 
 ## Fonctionnalités envisagées
 
-Le [dossier des grandes propositions](proposals/README.md) présente une fonctionnalité
-par fichier avec son état et ses choix ouverts. La première livraison de F05,
-la réception d'inspections par dossier, figure aussi dans le [guide du
-contrat d'inspection](EVENT_INSPECTION.md#receive-an-inspection-from-the-game).
+La [feuille de route OpenSpec](../openspec/README.md#feuille-de-route-f01-à-f16) présente F01 à F16, leurs changements candidats et les parties déjà livrées. Les [fiches détaillées](proposals/README.md) conservent les exemples et les décisions ouvertes.
 
 La [proposition d'interface de l'Atelier](proposals/F12_INTERFACE_ATELIER.md) compare trois maquettes et relie les fiches de lecture, de création, de modification et d'accès aux outils.
 

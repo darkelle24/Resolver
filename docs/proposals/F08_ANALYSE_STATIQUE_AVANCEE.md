@@ -1,5 +1,7 @@
 # F08 — Analyse statique des valeurs et du flux
 
+[Proposition OpenSpec](../../openspec/changes/f08-analyse-statique-avancee/proposal.md)
+
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
 **Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
