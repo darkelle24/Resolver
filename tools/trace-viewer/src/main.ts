@@ -3,5 +3,5 @@ import { AppComponent } from './app/app.component';
 
 bootstrapApplication(AppComponent).catch(error => {
   console.error(error);
-  document.body.textContent = 'Resolver Inspector could not start. Please reopen the application.';
+  document.body.textContent = 'Resolver Atelier could not start. Please reopen the application.';
 });

@@ -1,0 +1,116 @@
+<div class="page-heading">
+  <div><h1>VM profiling</h1><p class="subtitle">Find the expressions that consume instructions and allocation units in a recorded execution.</p></div>
+  <div class="profile-actions">
+    <button type="button" class="button subtle" (click)="openExample()">Load engine sample</button>
+    <button type="button" class="button primary" (click)="openPicker()">Import VM profile</button>
+    <input #picker id="profile-input" type="file" accept=".json,application/json" hidden (change)="importFile($event)">
+  </div>
+</div>
+@if (notice()) { <p class="notice error" role="status">{{ notice() }}</p> }
+@let current = report();
+<section class="session-bar profile-session" aria-label="Profile identity">
+  <div class="session-title"><p>{{ current.script }}</p><span>{{ current.source_file }} · {{ reportName() }}</span></div>
+  <span class="badge" [class.warning]="current.partial">{{ current.partial ? 'Partial profile' : 'Complete profile' }}</span>
+</section>
+<section class="metrics" aria-label="Profile totals">
+  <article>
+    <span class="metric-label">Instructions</span><div class="metric-value">{{ number.format(current.instructions) }}</div>
+    <span class="metric-foot">{{ budgetPercent(current.instructions, current.max_instructions) }} of {{ number.format(current.max_instructions) }}</span>
+    <div class="profile-budget" aria-hidden="true"><span [style.width.%]="bar(current.instructions, current.max_instructions)"></span></div>
+  </article>
+  <article>
+    <span class="metric-label">Allocation</span><div class="metric-value">{{ number.format(current.allocation_units) }}</div>
+    <span class="metric-foot">{{ budgetPercent(current.allocation_units, current.max_allocation_units) }} of {{ number.format(current.max_allocation_units) }} VM units</span>
+    <div class="profile-budget" aria-hidden="true"><span [class.over-budget]="current.allocation_units > current.max_allocation_units" [style.width.%]="bar(current.allocation_units, current.max_allocation_units)"></span></div>
+  </article>
+  <article><span class="metric-label">Measured nodes</span><div class="metric-value">{{ number.format(current.nodes.length) }}</div><span class="metric-foot">{{ number.format(current.max_nodes) }} node limit</span></article>
+  <article><span class="metric-label">Invocation</span><div class="metric-value profile-outcome">{{ current.error_code === null ? 'Completed' : 'Stopped' }}</div><span class="metric-foot">{{ current.error_code ?? (current.truncated ? 'Node detail limited' : 'Profile recorded') }}</span></article>
+</section>
+@if (coverage()) { <p class="notice" role="status">{{ coverage() }}</p> }
+
+<div class="profile-layout">
+  <section class="panel profile-panel" aria-labelledby="profile-cost-title">
+    <header class="profile-heading"><h2 id="profile-cost-title">Cost by expression</h2><p class="help">Each bar shows the cost attributed to one expression.</p></header>
+    <div class="profile-controls">
+      <div class="segmented" role="group" aria-label="Profile metric">
+        @for (item of metrics; track item.key) { <button type="button" [class.active]="metric() === item.key" [attr.aria-pressed]="metric() === item.key" (click)="metric.set(item.key)">{{ item.label }}</button> }
+      </div>
+      <label class="profile-filter">Filter <input type="search" placeholder="Operation or path" [value]="filter()" (input)="setFilter($event)"></label>
+    </div>
+    <div class="profile-ranking" aria-label="Ranked expressions">
+      @if (visibleRanking().length) { <div class="profile-scale profile-rank-grid" aria-hidden="true"><span></span><span><span>0</span><span>{{ number.format(maxCost()) }} {{ metricUnit() }}</span></span></div> }
+      @for (node of visibleRanking(); track node.node_id) {
+        <button type="button" class="profile-row profile-rank-grid" [attr.aria-pressed]="selectedId() === node.node_id" [title]="node.path || '/'" (click)="selectedId.set(node.node_id)">
+          <span class="profile-operation">{{ node.operation }} <small>#{{ node.node_id }}</small></span>
+          <span class="profile-track" aria-hidden="true"><span [style.width.%]="bar(node[metric()], maxCost())"></span></span>
+          <span class="profile-count">{{ number.format(node[metric()]) }}</span>
+        </button>
+      } @empty { <p class="help profile-empty">{{ current.nodes.length ? 'No expression matches the filter.' : 'This report contains totals only.' }}</p> }
+    </div>
+    @if (canExpand()) { <button class="button subtle profile-show-more" (click)="expanded.set(!expanded())">{{ expanded() ? 'Show top 10' : 'Show all ' + ranked().length + ' matches' }}</button> }
+  </section>
+
+  <aside class="panel profile-panel" aria-labelledby="profile-selection-title">
+    <header class="profile-heading"><h2 id="profile-selection-title">Selected expression</h2></header>
+    <div class="profile-detail">
+      @if (selected(); as node) {
+        <h3>{{ node.operation }} <small>#{{ node.node_id }}</small></h3>
+        <div class="profile-detail-costs">
+          @for (item of metrics; track item.key) { <span>{{ item.label }} <strong>{{ number.format(node[item.key]) }}</strong></span> }
+        </div>
+        <dl class="profile-detail-fields">
+          <div><dt>Source file</dt><dd><code>{{ node.source.file }}</code>
+            @if (projectPath(node.source.file); as path) { <button class="button subtle" (click)="showSource.emit(path)">Open in Project</button> }
+          </dd></div>
+          <div><dt>Line · UTF-8 byte column</dt><dd>{{ node.source.line && node.source.byte_column ? node.source.line + ':' + node.source.byte_column : '—' }}</dd></div>
+          <div><dt>Source JSON pointer</dt><dd><code>{{ node.source.path || '/' }}</code></dd></div>
+          <div><dt>Compiled JSON pointer</dt><dd><code>{{ node.path || '/' }}</code></dd></div>
+          <div><dt>Parent input</dt><dd>{{ node.parent_input ?? '—' }}</dd></div>
+          <div><dt>Parent node</dt><dd>{{ node.parent_node_id === null ? '—' : (parent()?.operation ?? 'Detail unavailable') + ' #' + node.parent_node_id }}</dd></div>
+        </dl>
+      } @else { <p class="help">Select a measured expression to see its source and counters.</p> }
+    </div>
+    <details class="profile-report-details">
+      <summary>Report identity</summary>
+      <dl class="profile-detail-fields">
+        <div><dt>Invocation</dt><dd><code>{{ current.invocation_id }}</code></dd></div>
+        <div><dt>Format version</dt><dd>{{ current.format_version }}</dd></div>
+        <div><dt>Fragment pointer</dt><dd><code>{{ current.root_path || '/' }}</code></dd></div>
+        <div><dt>Source hash</dt><dd><code>{{ current.source_hash || '—' }}</code></dd></div>
+        <div><dt>Metadata hash</dt><dd><code>{{ current.metadata_hash || '—' }}</code></dd></div>
+        <div><dt>Registry hash</dt><dd><code>{{ current.registry_hash || '—' }}</code></dd></div>
+      </dl>
+    </details>
+  </aside>
+</div>
+
+<section class="panel profile-panel profile-stack" aria-labelledby="profile-tree-title">
+  <header class="profile-heading"><h2 id="profile-tree-title">Measured expression tree</h2><p class="help">Compiled hierarchy · {{ metricUnit() }} per expression</p></header>
+  <div class="profile-tree">
+    @for (entry of visibleTree(); track entry.node.node_id) {
+      @let node = entry.node;
+      <button type="button" class="profile-row profile-tree-grid" [attr.aria-pressed]="selectedId() === node.node_id" (click)="selectedId.set(node.node_id)">
+        <span class="profile-operation profile-branch" [style.--tree-depth]="entry.depth > 10 ? 10 : entry.depth">{{ node.operation }} <small>#{{ node.node_id }}@if (entry.depth > 6) { · depth {{ entry.depth }} }</small></span>
+        <code class="profile-tree-path" [title]="node.path || '/'">{{ node.path || '/' }}</code>
+        <span class="profile-count">{{ number.format(node[metric()]) }}</span>
+      </button>
+    } @empty { <p class="help profile-empty">No measured expressions to display.</p> }
+  </div>
+</section>
+
+<section class="panel profile-panel profile-stack" aria-labelledby="profile-implementation-title">
+  <header class="profile-heading"><h2 id="profile-implementation-title">From source to chart</h2><p class="help">Open the Resolver repository as a project to browse these files.</p></header>
+  <ol class="profile-flow" aria-label="Implementation stages">
+    @for (item of stages; track item.title; let index = $index) {
+      <li><button type="button" class="button" [attr.aria-pressed]="stage() === index" (click)="stage.set(index)">{{ item.title }}</button></li>
+    }
+  </ol>
+  <ul class="profile-files">
+    @for (file of stages[stage()].files; track file.path) {
+      <li>
+        @if (projectPath(file.path); as path) { <button type="button" class="button subtle" [attr.aria-label]="'Open ' + file.path + ' in Project'" (click)="showSource.emit(path)">Open in Project</button> }
+        <code>{{ file.path }}</code><p>{{ file.detail }}</p>
+      </li>
+    }
+  </ul>
+</section>

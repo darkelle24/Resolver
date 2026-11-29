@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import W, { type Draft } from '../../workspace.js';
 import catalog from '../../../../docs/node_catalog.json';
 import M from '../../model.js';
+import { profileCandidate } from './profile-model';
 
 interface NativeFile { id: string; name: string; text: string; }
 interface ProjectFile { id: string; name: string; relativePath: string; file?: File; }
@@ -17,7 +18,7 @@ interface DocumentView {
 }
 interface FileBridge {
   open(): Promise<NativeFile | null>;
-  project(): Promise<{ name: string; files: ProjectFile[]; truncated: boolean } | null>;
+  project(): Promise<{ name: string; root?: string; files: ProjectFile[]; truncated: boolean } | null>;
   previewProjectFile(id: string): Promise<string | null>;
   projectFile(id: string): Promise<NativeFile>;
   save(request: { id: string | null; name: string; text: string; saveAs: boolean }): Promise<{ id: string; name: string } | null>;
@@ -29,6 +30,7 @@ declare global { interface Window { resolverFiles?: FileBridge; } }
 export class EditorComponent {
   @Output() readonly action = new EventEmitter<string>();
   @Output() readonly inspect = new EventEmitter<{ text: string; name: string }>();
+  @Output() readonly profile = new EventEmitter<{ document: unknown; name: string }>();
   readonly catalog = catalog;
   readonly native = window.resolverFiles;
   readonly drafts = signal<Draft[]>([]);
@@ -42,6 +44,7 @@ export class EditorComponent {
   readonly template = signal('event');
   readonly newName = signal('event.json');
   readonly projectName = signal('');
+  readonly projectRoot = signal('');
   readonly projectFiles = signal<ProjectFile[]>([]);
   readonly projectSearch = signal('');
   readonly projectLimit = signal(100);
@@ -63,6 +66,7 @@ export class EditorComponent {
   readonly documentText = computed(() => this.preview() ? this.preview()!.text : this.draft()?.text ?? null);
   readonly jsonDocument = computed(() => this.preview()?.json ?? !!this.draft());
   readonly parsed = computed(() => this.jsonDocument() ? W.parse(this.documentText() ?? '') : { value: undefined, error: '' });
+  readonly profileDocument = computed(() => profileCandidate(this.parsed().value));
   readonly inspectionDocument = computed(() => {
     const doc = this.parsed().value;
     if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return false;
@@ -244,6 +248,10 @@ export class EditorComponent {
     const text = this.documentText();
     if (text !== null && this.inspectionDocument()) this.inspect.emit({ text, name: this.preview()?.file.relativePath ?? this.draft()?.relativePath ?? this.draft()!.name });
   }
+  openProfileDocument(): void {
+    const document = this.profileDocument();
+    if (document) this.profile.emit({ document, name: this.preview()?.file.relativePath ?? this.draft()?.relativePath ?? this.draft()!.name });
+  }
   chooseTarget(path: string): void { if (this.canLeaveNode()) { this.target.set(path); this.selectNode(path); } }
   nodeVisible(path: string): boolean { return this.graph().rows.some(row => row.path === path); }
   selectNode(path: string): void {
@@ -357,7 +365,7 @@ export class EditorComponent {
     if (!this.native) { input.click(); return; }
     await this.operation(async () => {
       const project = await this.native!.project();
-      if (project) this.setProject(project.name, project.files, project.truncated);
+      if (project) this.setProject(project.name, project.files, project.truncated, project.root);
     });
   }
   browserProject(event: Event): void {
@@ -372,8 +380,9 @@ export class EditorComponent {
     }
     this.setProject(files[0].webkitRelativePath.split('/')[0], found, truncated); input.value = '';
   }
-  private setProject(name: string, files: ProjectFile[], truncated: boolean): void {
+  private setProject(name: string, files: ProjectFile[], truncated: boolean, root = ''): void {
     this.projectName.set(name);
+    this.projectRoot.set(root);
     this.projectFiles.set(files.sort((first, second) => first.relativePath.localeCompare(second.relativePath, undefined, { numeric: true })));
     this.projectTruncated.set(truncated);
     if (!files.some(file => file.id === this.preview()?.file.id)) this.preview.set(null);

@@ -207,8 +207,8 @@ public sealed class VmEngine
     /// <summary>Executes a compiled handle without parsing JSON, using a fresh stack and variable map.</summary>
     /// <param name="script">Reusable compiled program returned by CompileJson or LoadAndCompile.</param>
     /// <param name="variables">Variables for this invocation; collections/host objects retain reference semantics.</param>
-    /// <param name="options">Per-call explanation and execution limits.</param>
-    /// <returns>A typed result containing a value or a detailed error, plus an optional trace.</returns>
+    /// <param name="options">Per-call explanation, profiling and execution limits.</param>
+    /// <returns>A typed result containing a value or a detailed error, with optional diagnostics.</returns>
     public VmExecutionResult Execute(CompiledScript script, IReadOnlyDictionary<string, DynValue>? variables = null,
         VmExecutionOptions? options = null)
     {

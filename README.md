@@ -29,7 +29,7 @@ Le dépôt cible .NET 10 et utilise Godot 4.7.2 .NET pour l'adaptateur. `Directo
 | Lire les spécifications et proposer un changement | [OpenSpec](openspec/README.md) |
 | Consulter les spécifications dans le navigateur | [Site Spek](https://darkelle24.github.io/Resolver/) |
 | Installer les outils de développement du dépôt | [Outils externes](tools/external/README.md) |
-| Ouvrir, éditer et comparer des fichiers | [Resolver Inspector](tools/trace-viewer/README.md) |
+| Explorer un projet, éditer ses fichiers, comparer et profiler ses événements localement | [Resolver Atelier](tools/trace-viewer/README.md) |
 | Lire les preuves de vérification | [Archives des revues](docs/reviews/README.md) |
 | Suivre les propositions F01 à F16 | [Feuille de route OpenSpec](openspec/README.md#feuille-de-route-f01-à-f16) |
 
@@ -49,7 +49,7 @@ Les objets et fonctions exposés par le jeu accordent des [capacités](docs/NOME
 
 ## Vérification
 
-Les commandes des tests du cœur, de l'[Inspector](docs/NOMENCLATURE.md#inspector) et du paquet Godot sont dans le [guide de contribution](docs/CONTRIBUTING.md). Les [artefacts](docs/NOMENCLATURE.md#artefact) générés concernés doivent être comparés à un export frais.
+Les commandes des tests du cœur, de [Resolver Atelier](docs/NOMENCLATURE.md#inspector) et du paquet Godot sont dans le [guide de contribution](docs/CONTRIBUTING.md). Les [artefacts](docs/NOMENCLATURE.md#artefact) générés concernés doivent être comparés à un export frais.
 
 ## Maintenance documentaire
 

@@ -7,18 +7,24 @@ import type { Inspection, Selection, ValueSnapshot } from './inspection.types';
 import { SourcePresenter } from './source-presenter';
 import W, { type TourState } from '../../workspace.js';
 import { EditorComponent } from './editor.component';
+import { ProfileComponent } from './profile.component';
+import { profileCandidate } from './profile-model';
 
 type ExchangeResult = { status: 'canceled' } | { status: 'expired' } | { status: 'received'; text: string };
 type ExchangeState = { status: 'waiting' | 'expired' } | { status: 'received'; text: string } | { status: 'error'; message: string };
+type LiveResult = { status: 'idle' | 'ended' } | { status: 'received'; version: string; text: string };
+const LIVE_POLL_MS = 250;
 interface InspectionExchange {
   receive(): Promise<ExchangeResult>;
+  follow(): Promise<boolean>;
+  latest(version: string): Promise<LiveResult>;
   stop(): Promise<void>;
 }
 
 @Component({
   selector: 'resolver-inspector',
   standalone: true,
-  imports: [FormsModule, EditorComponent],
+  imports: [FormsModule, EditorComponent, ProfileComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -26,15 +32,17 @@ export class AppComponent {
   @ViewChild('sourceCode') private sourceCode?: ElementRef<HTMLElement>;
   @ViewChild('detailPanel') private detailPanel?: ElementRef<HTMLElement>;
   @ViewChild(EditorComponent) private editor?: EditorComponent;
+  @ViewChild(ProfileComponent) private profileView?: ProfileComponent;
   @ViewChild('tourHeading') private tourHeading?: ElementRef<HTMLElement>;
   private focusedTourIndex: number | null = null;
-  readonly workspaceTabs = [ { id: 'files', title: 'Project' }, { id: 'inspect', title: 'Inspect' }, { id: 'compare', title: 'Compare' }, { id: 'overview', title: 'All tools' } ];
+  readonly workspaceTabs = [ { id: 'files', title: 'Project' }, { id: 'inspect', title: 'Inspect' }, { id: 'compare', title: 'Compare' }, { id: 'profile', title: 'VM profiling' }, { id: 'overview', title: 'All tools' } ];
   readonly workspaceTab = signal('files');
   readonly tour = signal<TourState | null>(null);
   readonly tourSteps = W.TOUR_STEPS;
   readonly tourStep = computed(() => this.tour() ? W.TOUR_STEPS[this.tour()!.index] : null);
   readonly examples = globalThis.ResolverExamples ?? [];
   readonly model = signal<Inspection | null>(null);
+  readonly inspectionProfile = computed(() => profileCandidate(this.model()?.input));
   readonly selected = signal<Selection | null>(null);
   readonly activeTab = signal<'trace' | 'diagnostics'>('trace');
   readonly sourceTab = signal<'fragment' | 'origin'>('fragment');
@@ -48,6 +56,11 @@ export class AppComponent {
   readonly noticeError = signal(false);
   readonly exchange = (window as Window & { resolverInspectionExchange?: InspectionExchange }).resolverInspectionExchange;
   readonly exchangeState = signal<ExchangeState | null>(null);
+  readonly liveState = signal<'connecting' | 'following' | 'paused' | 'ended' | null>(null);
+  readonly liveBusy = computed(() => this.liveState() !== null && this.liveState() !== 'ended');
+  readonly exchangeBusy = computed(() => this.liveBusy() || ['waiting', 'received'].includes(this.exchangeState()?.status ?? ''));
+  readonly liveCount = signal(0);
+  readonly liveMessage = signal('');
   readonly before = signal<Inspection | null>(null);
   readonly beforeName = signal('');
   readonly changesOnly = signal(true);
@@ -59,6 +72,7 @@ export class AppComponent {
   readonly moreDiagnosticRows = (limit: number) => limit + 50;
   private ticket = 0;
   private exchangeTicket = 0;
+  private liveTicket = 0;
   private presenter = new SourcePresenter();
 
   readonly filteredRows = computed(() => M.filterRows(this.model()?.rows ?? [], this.search(), this.errorsOnly()));
@@ -125,6 +139,7 @@ export class AppComponent {
 
   navigate(tab: string): void {
     if (!this.workspaceTabs.some(item => item.id === tab)) return;
+    if (tab !== 'inspect') this.pauseLive();
     this.workspaceTab.set(tab);
     if (tab === 'inspect' && this.detailSide() === 'before') {
       this.detailSide.set('after'); this.selected.set(this.model()?.rows[0] ?? this.model()?.diagnostics[0] ?? this.model()?.absent[0] ?? null);
@@ -147,6 +162,14 @@ export class AppComponent {
   openWorkingFile(input: HTMLInputElement): void { this.navigate('files'); void this.editor?.open(input); }
   openProject(input: HTMLInputElement): void { this.navigate('files'); void this.editor?.openProject(input); }
   createDocument(): void { this.navigate('files'); this.editor?.showCreate(); }
+  openProfile(document: unknown, name: string): void { this.navigate('profile'); this.profileView?.open(document, name); }
+  openProfileSource(relativePath: string): void {
+    const editor = this.editor;
+    const file = editor?.projectFiles().find(item => item.relativePath === relativePath);
+    if (!editor || !file || editor.busy()) return;
+    this.navigate('files');
+    void editor.selectProjectFile(file);
+  }
   tourAction(action: string): void { this.tour.update(state => W.tourAction(state, action)); }
   startTour(): void { this.tour.set({ index: 0, done: false }); this.navigate('overview'); }
   nextTour(): void {
@@ -212,6 +235,7 @@ export class AppComponent {
     if (value === '') return;
     const example = this.examples[Number(value)];
     if (!example) return;
+    this.pauseLive();
     const ticket = ++this.ticket;
     try { if (await this.load(example.document, example.label, ticket)) this.example.set(value); }
     catch (error) { if (ticket === this.ticket) this.fail(error); }
@@ -220,6 +244,7 @@ export class AppComponent {
   async importFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement, file = input.files?.[0];
     if (!file) return;
+    this.pauseLive();
     const ticket = ++this.ticket;
     try {
       if (file.size > M.MAX_BYTES) throw new Error('The export exceeds the 32 MiB import limit.');
@@ -229,7 +254,7 @@ export class AppComponent {
   }
 
   async receiveInspection(): Promise<void> {
-    if (!this.exchange || this.exchangeState()?.status === 'waiting') return;
+    if (!this.exchange || this.exchangeBusy()) return;
     const ticket = ++this.exchangeTicket;
     this.exchangeState.set({ status: 'waiting' });
     try {
@@ -240,6 +265,82 @@ export class AppComponent {
         this.exchangeState.set({ status: 'error', message: error instanceof Error ? error.message : 'The exchange could not be opened.' });
       }
     }
+  }
+
+  async followGame(): Promise<void> {
+    const exchange = this.exchange;
+    if (!exchange || this.exchangeBusy()) return;
+    const session = ++this.liveTicket;
+    this.exchangeState.set(null);
+    this.liveCount.set(0);
+    this.liveMessage.set('');
+    this.liveState.set('connecting');
+    try {
+      const connected = await exchange.follow();
+      if (session !== this.liveTicket) return;
+      if (!connected) { this.liveState.set(null); return; }
+      this.navigate('inspect');
+      this.liveState.set('following');
+      await this.followCaptures(exchange, session);
+    } catch (error) {
+      if (session !== this.liveTicket) return;
+      this.liveState.set('ended');
+      this.liveMessage.set(error instanceof Error ? error.message : 'The live inspection session could not be read.');
+    }
+  }
+
+  private async followCaptures(exchange: InspectionExchange, session: number): Promise<void> {
+    let version = '';
+    let displayed = this.model();
+    while (session === this.liveTicket) {
+      if (this.liveState() === 'following') {
+        if (displayed !== this.model()) { displayed = this.model(); version = ''; }
+        const capture = await exchange.latest(version);
+        if (session !== this.liveTicket) return;
+        if (capture.status === 'ended') { this.liveState.set('ended'); return; }
+        if (capture.status === 'received' && this.liveState() === 'following') {
+          const ticket = ++this.ticket;
+          try {
+            if (await this.load(JSON.parse(capture.text), 'Live game inspection', ticket, true)) {
+              displayed = this.model();
+              version = capture.version;
+              this.example.set('');
+              this.liveCount.update(count => count + 1);
+              this.liveMessage.set('');
+            }
+          } catch (error) {
+            if (session === this.liveTicket && ticket === this.ticket && this.liveState() === 'following') {
+              version = capture.version;
+              this.liveMessage.set(error instanceof Error ? error.message : 'This live capture could not be opened.');
+            }
+          }
+        }
+      }
+      await new Promise<void>(resolve => setTimeout(resolve, LIVE_POLL_MS));
+    }
+  }
+
+  pauseLive(): void {
+    if (this.liveState() === 'following') {
+      this.liveState.set('paused');
+      this.ticket++;
+    }
+  }
+
+  resumeLive(): void {
+    if (this.liveState() !== 'paused') return;
+    this.navigate('inspect');
+    this.liveState.set('following');
+  }
+
+  async stopLive(): Promise<void> {
+    const busy = this.liveBusy();
+    const session = ++this.liveTicket;
+    this.pauseLive();
+    this.liveState.set(null);
+    if (!this.exchange || !busy) return;
+    try { await this.exchange.stop(); }
+    catch (error) { if (session === this.liveTicket) this.fail(error); }
   }
 
   async dismissExchange(): Promise<void> {
@@ -261,6 +362,7 @@ export class AppComponent {
   }
 
   async openProjectInspection(file: { text: string; name: string }): Promise<void> {
+    this.pauseLive();
     const ticket = ++this.ticket;
     try { await this.openInspectionText(file.text, file.name, ticket); }
     catch (error) { if (ticket === this.ticket) this.fail(error); }
@@ -278,6 +380,7 @@ export class AppComponent {
     const input = event.target as HTMLInputElement, file = input.files?.[0];
     const model = this.detailModel(), target = this.sourceView().attachTarget;
     if (!file || !model || !target) return;
+    this.pauseLive();
     try {
       if (file.size > 16 * 1024 * 1024) throw new Error('The source file exceeds 16 MiB.');
       const content = await file.text();
@@ -301,7 +404,7 @@ export class AppComponent {
     } catch (error) { this.fail(error); }
   }
 
-  private async load(input: unknown, name: string, ticket: number): Promise<boolean> {
+  private async load(input: unknown, name: string, ticket: number, live = false): Promise<boolean> {
     const next = M.normalize(input);
     let hashWarning = '';
     if (next.sourceJson !== null && next.sourceHash) {
@@ -311,8 +414,13 @@ export class AppComponent {
         if (hash !== next.sourceHash.toLowerCase()) throw new Error('The source text does not match its hash. This export may have been changed or mixed with another script.');
       } else hashWarning = 'This browser cannot verify the source-text hash in the current context.';
     }
-    if (ticket !== this.ticket) return false;
-    const selected = next.rows[0] ?? next.diagnostics[0] ?? next.absent[0] ?? null;
+    if (ticket !== this.ticket || live && this.liveState() !== 'following') return false;
+    const current = this.model(), currentSelection = this.selected();
+    const keepContext = live && !!current?.sourceHash && current.sourceHash === next.sourceHash && current.script === next.script &&
+      current.sourceFile === next.sourceFile && current.rootPath === next.rootPath;
+    const sameSelection = keepContext && currentSelection ? next.rows.find(row =>
+      row.id === currentSelection.id && row.path === currentSelection.path && row.operation === currentSelection.operation) : undefined;
+    const selected = sameSelection ?? next.rows[0] ?? next.diagnostics[0] ?? next.absent[0] ?? null;
     // Prepare source presentation before replacing the usable inspection.
     this.presenter.clear(); this.presenter.present(next, selected, 'fragment', this.formatSource());
     const warnings = [hashWarning];
@@ -323,9 +431,12 @@ export class AppComponent {
     this.expandedOutput.set(false); this.detailSide.set('after'); this.comparisonLimit.set(200);
     this.diagnosticLimit.set(50);
     this.model.set(next); this.selected.set(selected); this.documentName.set(name);
-    this.search.set(''); this.errorsOnly.set(false); this.rowLimit.set(400);
-    this.activeTab.set(!next.rows.length && next.diagnostics.length ? 'diagnostics' : 'trace');
-    this.sourceTab.set('fragment'); this.noticeError.set(false); this.notice.set(warnings.filter(Boolean).join(' '));
+    if (!keepContext) {
+      this.search.set(''); this.errorsOnly.set(false); this.rowLimit.set(400);
+      this.activeTab.set(!next.rows.length && next.diagnostics.length ? 'diagnostics' : 'trace');
+      this.sourceTab.set('fragment');
+    }
+    this.noticeError.set(false); this.notice.set(warnings.filter(Boolean).join(' '));
     return true;
   }
   private fail(error: unknown): void {

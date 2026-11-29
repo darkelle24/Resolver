@@ -19,4 +19,4 @@ const server = http.createServer((req, res) => {
     res.end(req.method === "HEAD" ? undefined : data);
   });
 });
-server.listen(port, "127.0.0.1", () => process.stdout.write(`Resolver Inspector (Angular): http://127.0.0.1:${port}\n`));
+server.listen(port, "127.0.0.1", () => process.stdout.write(`Resolver Atelier (Angular): http://127.0.0.1:${port}\n`));

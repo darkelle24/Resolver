@@ -1,7 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Godot;
 using VMRuntime.Diagnostics;
 using VMRuntime.Logging;
@@ -14,6 +16,23 @@ public partial class VmEngineNode : Node
     private readonly VmEngine _engine;
     /// <summary>C#-only access for advanced node compiler registration; use the typed methods from GDScript.</summary>
     public VmEngine CoreEngine => _engine;
+
+    /// <summary>Publishes the prepared capture in an isolated Godot debug session.</summary>
+    public bool PublishInspectionCapture(string sessionName)
+    {
+        if (!OS.IsDebugBuild() || !Regex.IsMatch(sessionName, @"\Aresolver-inspection-[0-9a-f]{32}\z")) return false;
+        string directory = ProjectSettings.GlobalizePath("user://" + sessionName);
+        string temporary = Path.Combine(directory, "inspection.tmp");
+        string published = Path.Combine(directory, "inspection.v1.json");
+        try
+        {
+            // Replace allows Windows readers that share deletion to finish on the old file.
+            if (File.Exists(published)) File.Replace(temporary, published, destinationBackupFileName: null);
+            else File.Move(temporary, published);
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; }
+    }
 
     /// <summary>Validates an event and returns a runnable handle only when validation and compilation succeed.</summary>
     public VmPreparationResultObject PrepareFragment(Variant fragment, VmContextSchemaObject contextSchema, VmCompilationMetadataObject? metadata)
@@ -182,7 +201,7 @@ public partial class VmEngineNode : Node
                 var error = new VmExecutionError("RESULT_CONVERSION", conversion.Message, script.Data.GetInstructionSource(0),
                     new("return_to_godot", inputs, script.Data.RootPath), new(-1, default, inputs));
                 _logger.Log(error);
-                return VmExecutionResultObject.Wrap(VmExecutionResult.Failed(error, result.Explanation));
+                return VmExecutionResultObject.Wrap(VmExecutionResult.Failed(error, result.Explanation, result.Profile));
             }
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidCastException or OverflowException or NotSupportedException or InvalidOperationException)

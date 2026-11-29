@@ -336,9 +336,11 @@ Le sélectionner avec **Receive from game** dans l'application de bureau, puis
 jouer l'événement. Le chargeur publie une seule capture. Il retire le fichier
 avec `stop_inspection_exchange()` ou `close()`. [Mode d'emploi et limites](../tools/trace-viewer/README.md#receive-the-next-game-inspection).
 
+Pour suivre les attaques successives pendant le jeu, appeler `start_live_inspection_exchange()` et sélectionner le dossier retourné avec **Open → Follow game live** dans Resolver Atelier pour Windows. L’onglet **Inspect** se met à jour à partir de la dernière capture publiée. [Suivi en direct](../tools/trace-viewer/README.md#follow-the-game-live).
+
 L'[inspecteur Angular en anglais](../tools/trace-viewer/README.md) est aussi livré comme
 application Windows portable. Double-cliquer sur
-`artifacts/trace-viewer/Resolver-Inspector-0.1.0-Windows-x64.exe`, puis utiliser
+`artifacts/trace-viewer/Resolver-Atelier-0.1.0-Windows-x64.exe`, puis utiliser
 **Open [inspection](NOMENCLATURE.md#inspection)** pour choisir le JSON. L'application fonctionne hors ligne,
 sans Node installé ni serveur à lancer. Pour la construire depuis les sources :
 
@@ -368,6 +370,8 @@ absente d'une trace partielle n'est pas déclarée « non exécutée ».
 [Contrat d'inspection, limites et vérifications](EVENT_INSPECTION.md).
 
 ## Durée de vie et effets d'un événement
+
+Pour mesurer une invocation déjà intégrée, activer `Profile` sur les options de l’appel et utiliser l’export dédié en C# ou en GDScript. [Exemples de profilage et format](RUNTIME.md#profilage-de-la-vm).
 
 Les extraits GDScript de ce guide partagent le même moteur : ne pas appeler `engine.free()` entre compilation, validation, préparation et exécution. Le propriétaire libère le moteur quand il a terminé son usage, par exemple lors de la fermeture du chargeur ; l'exemple `on_attack_loader.gd` expose `close()` pour cela.
 

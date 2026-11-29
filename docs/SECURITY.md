@@ -38,3 +38,4 @@ explicite autorise la lecture du fichier de capture attendu. Le nom de session
 sert à distinguer les captures, sans authentifier le processus qui les écrit.
 Le contenu réutilise l'export du chargeur d'exemple, avec le fragment, ses
 métadonnées et les données d'exécution, sans filtrage supplémentaire.
+Le [suivi en direct](EVENT_INSPECTION.md#follow-a-live-inspection-session) utilise les mêmes contrôles et conserve un seul fichier de capture. Le jeu doit fermer sa session pour retirer ce fichier du dossier.

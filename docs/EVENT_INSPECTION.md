@@ -23,12 +23,14 @@ never executes [JSON](NOMENCLATURE.md#json) scripts or callbacks, reads arbitrar
 a service. It also opens standalone explanation, execution, validation and program
 exports; those cannot provide source text that was not exported.
 
-The Inspector also opens a local folder through **Open → Project folder**.
+Use **VM profiling** in Resolver Atelier to explore per-node VM counters. An execution or inspection that includes a profile also offers **View VM profile** in Inspect. [Enable and export profiling](RUNTIME.md#profilage-de-la-vm).
+
+Resolver Atelier opens a local folder through **Open → Project folder**.
 Recognized exports in the explorer offer **Open in Inspect**, which applies the
 same format and source checks as the dedicated import. The inspection continues
 to display the recorded source. Work on a local JSON file or a copy of a
 recorded fragment stays in the Project workspace when the user returns to Inspect
-or Compare. See the [Inspector walkthrough](../tools/trace-viewer/README.md#tabbed-workspace-and-authoring).
+or Compare. See the [Resolver Atelier walkthrough](../tools/trace-viewer/README.md#tabbed-workspace-and-authoring).
 
 This repository does not own the game's merger/loader. The integration points are
 the new core/Godot preparation APIs and the packaged on_attack_loader.gd example.
@@ -44,12 +46,18 @@ trace to a script that did not run.
 The packaged loader can arm its next invocation in a Godot debug build.
 `start_inspection_exchange()` creates a session folder under `user://` and
 returns its absolute path. Choose that folder with **Open → Receive from game** in the
-desktop Inspector and trigger the event normally. The loader publishes one
+desktop application and trigger the event normally. The loader publishes one
 existing export, including a standalone execution result for a conversion
 failure, up to 8 MiB. Once received, **Open received inspection** uses the same
 format and source checks as the manual importer. See the
 [exchange lifecycle](proposals/F05_LIAISON_JEU_DIAGNOSTIC.md#frontière-et-durée-de-vie)
 and the [desktop instructions](../tools/trace-viewer/README.md#receive-the-next-game-inspection).
+
+## Follow a live inspection session
+
+For a separate, continuous debug session, the packaged Godot loader exposes `start_live_inspection_exchange()`. The game chooses when to arm it. Select the returned directory with **Open → Follow game live** in Resolver Atelier for Windows. The loader samples actual invocations at least 250 ms apart and atomically replaces the same `inspection.v1.json` file, bounded to 8 MiB. It keeps the latest export available through its existing manual API if publication fails.
+
+The desktop reads only the selected session's capture file and checks its type, size, UTF-8 and session identity. It validates the inspection before updating **Inspect**. A rejected JSON document leaves the most recent usable inspection visible. Pausing returns control to the reader, and resuming displays the latest available snapshot. The exchange keeps one current capture on disk. The game closes the session with `stop_inspection_exchange()` or `close()`. [Follow game live in Resolver Atelier](../tools/trace-viewer/README.md#follow-the-game-live).
 
 ## Core contract
 
@@ -182,7 +190,7 @@ observed diagnostic is Unchanged.
 
 Bare validation exports without event identity remain readable individually; use
 ExportInspectionJson for comparison. The viewer does not show a source-text diff. Usage and
-alignment limits are documented in [the Inspector guide](../tools/trace-viewer/README.md).
+alignment limits are documented in [the Resolver Atelier guide](../tools/trace-viewer/README.md).
 
 Validation remains advisory, as documented in [static validation](STATIC_VALIDATION.md). The application also includes a JSON/node editor for mod files and selected event
 expressions. Editing checks JSON syntax, preserves unrelated source text and supports

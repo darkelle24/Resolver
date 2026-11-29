@@ -10,5 +10,7 @@ contextBridge.exposeInMainWorld('resolverFiles', Object.freeze({
 }));
 contextBridge.exposeInMainWorld('resolverInspectionExchange', Object.freeze({
   receive: () => ipcRenderer.invoke('inspections:receive'),
+  follow: () => ipcRenderer.invoke('inspections:follow'),
+  latest: version => ipcRenderer.invoke('inspections:latest', version),
   stop: () => ipcRenderer.invoke('inspections:stop')
 }));

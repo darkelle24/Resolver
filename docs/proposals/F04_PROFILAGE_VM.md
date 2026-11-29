@@ -1,10 +1,10 @@
 # F04 — Profilage des événements et consommation de la VM
 
-[Proposition OpenSpec](../../openspec/changes/f04-profilage-vm/proposal.md)
+[Proposition OpenSpec archivée](../../openspec/changes/archive/2026-11-29-f04-profilage-vm/proposal.md)
 
 [Nomenclature des termes](<../NOMENCLATURE.md>)
 
-**Statut : proposition, non implémentée et non engagée.** Date : 29 novembre 2026.
+**État au 29 novembre 2026 — Premier lot disponible dans les sources.** Le [guide de profilage](../RUNTIME.md#profilage-de-la-vm) documente l’API, le rapport et sa lecture dans l’Inspector local. La [conception archivée](../../openspec/changes/archive/2026-11-29-f04-profilage-vm/design.md) précise les choix. Les sections ci-dessous conservent le contexte de la proposition.
 
 [Sommaire des propositions](README.md) · [Documentation de l'existant](../README.md)
 
@@ -12,7 +12,7 @@
 
 Donner au développeur des mesures sur le coût d'un [événement](../NOMENCLATURE.md#fragment) : instructions exécutées, [unités d'allocation](../NOMENCLATURE.md#allocation) [VM](../NOMENCLATURE.md#vm), répétitions par expression et, dans un second temps, durée observée. Ces informations serviraient à identifier les règles coûteuses et à dimensionner les budgets.
 
-## Situation actuelle vérifiée
+## Situation au moment de la proposition
 
 La VM dispose déjà de limites d'instructions, de [collections](../NOMENCLATURE.md#collections), de chaînes et d'allocation, ainsi que d'une [trace](../NOMENCLATURE.md#explain) facultative des évaluations. Les résultats publics exposent valeur, erreur et explication, sans rapport de [profilage](../NOMENCLATURE.md#profilage) dédié. Les unités d'allocation actuelles ne sont pas une mesure de la mémoire [CLR](../NOMENCLATURE.md#dotnet-clr) totale.
 
@@ -99,8 +99,8 @@ Le rapport pourrait être exploité seul. F02 fournirait des scénarios comparab
 
 Ces pistes ne constituent pas un calendrier ni une estimation de charge chiffrée. Un prototype et des usages réels sont nécessaires avant de choisir un périmètre définitif.
 
-## Questions à trancher avant implémentation
+## Décisions du premier lot
 
-- Quels compteurs sont réellement nécessaires pour distinguer un mauvais budget d'une mauvaise règle ?
-- Faut-il d'abord agréger par nœud compilé ou conserver aussi certaines [occurrences](../NOMENCLATURE.md#occurrence) individuelles ?
-- Quel surcoût mesuré et quelle perte de détail seront acceptables pour un mode de développement ?
+- Compter les instructions distribuées, les unités imputées au budget et les entrées de nœuds. Chaque instruction et charge est attribuée à un seul nœud compilé quand le bytecode porte une source.
+- Agréger toutes les occurrences par nœud avec un plafond de 256 lignes par défaut, réglable de 0 à 1024. Les coûts omis restent visibles dans les totaux.
+- Réserver la collecte aux invocations ciblées et comparer son surcoût sur les scénarios de référence. Le chronométrage d’expressions et la mémoire native restent hors du premier lot.

@@ -8,6 +8,7 @@ Les chemins de fichiers cités dans les rapports sont relatifs à la racine du d
 
 | Sujet | Rapport |
 | --- | --- |
+| F04, Resolver Atelier et suivi des exécutions Godot — 29 novembre 2026 | [Revue EGM](2026-11-29_F04_ATELIER_LIVE_REVIEW.md) |
 | Adoption d’OpenSpec, architecture et fiches F01 à F16 — 29 novembre 2026 | [Revue EGM](2026-11-29_OPENSPEC_ARCHITECTURE_REVIEW.md) |
 | F05, réception locale d'une inspection — 29 novembre 2026 | [Revue EGM](2026-11-29_F05_INSPECTION_EXCHANGE_REVIEW.md) |
 | Nomenclature et liens documentaires — 29 novembre 2026 | [Revue EGM](2026-11-29_NOMENCLATURE_REVIEW.md) |

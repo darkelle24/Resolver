@@ -12,6 +12,7 @@
     <Compile Include="ValidationTests.cs" />
     <Compile Include="InspectionTests.cs" />
     <Compile Include="LocalVariableTests.cs" />
+    <Compile Include="ProfileTests.cs" />
     <ProjectReference Include="../core/Resolver.Core.csproj" Condition="'$(ResolverUsePackage)' != 'true'" />
     <PackageReference Include="Darkelle.Resolver.Core" Version="[$(Version)]" Condition="'$(ResolverUsePackage)' == 'true'" />
   </ItemGroup>

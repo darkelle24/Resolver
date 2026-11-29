@@ -19,6 +19,16 @@ if (args.Length == 2 && args[0] == "--export-inspection-examples")
     Console.WriteLine("Exported inspection examples: " + args[1]);
     return 0;
 }
+if (args.Length == 2 && args[0] == "--export-vm-profile-example")
+{
+    ProfileTests.ExportExample(args[1]);
+    return 0;
+}
+if (args.Length == 1 && args[0] == "--benchmark-vm-profile")
+{
+    ProfileTests.Benchmark();
+    return 0;
+}
 void Test(string name, Action run) => tests.Add((name, run));
 void Check(bool condition, string message = "Assertion failed") { if (!condition) throw new Exception(message); }
 CompiledScript Compile(VmEngine engine, string json, string file = "test.json")
@@ -785,6 +795,7 @@ Test("array construction charges slots and containers cumulatively", () =>
 ValidationTests.Register(Test);
 InspectionTests.Register(Test);
 LocalVariableTests.Register(Test);
+ProfileTests.Register(Test);
 
 int failed = 0;
 foreach (var (name, run) in tests)

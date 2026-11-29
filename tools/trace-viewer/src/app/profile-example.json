@@ -1,0 +1,484 @@
+{
+  "format": "resolver.vm-profile",
+  "format_version": 1,
+  "invocation_id": "2ae11f2e-974e-42dc-a68b-92efd3a5cf43",
+  "script": "inventaire",
+  "source_file": "scenarios/boucle-inventaire.json",
+  "source_hash": "328db029ab112eef7b8f2d58d0adcafebd27ec821dcd0aa5e2ea735f0b5f86f4",
+  "root_path": "",
+  "metadata_hash": "0146e796b624cc35733c045fc31eb95ba6f87f283eaa945b209de6a33bc73a76",
+  "registry_hash": "b523458bfae91a0dd58b39fc26ee8a1df68a9bbb7cec63c3914731a993451375",
+  "max_instructions": 1000,
+  "max_allocation_units": 80,
+  "max_nodes": 32,
+  "instructions": 654,
+  "allocation_units": 53,
+  "omitted_instructions": 0,
+  "omitted_allocation_units": 0,
+  "unattributed_instructions": 0,
+  "unattributed_allocation_units": 0,
+  "error_code": null,
+  "truncated": false,
+  "partial": false,
+  "nodes": [
+    {
+      "node_id": 0,
+      "parent_node_id": null,
+      "parent_input": null,
+      "operation": "sequence",
+      "path": "",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "",
+        "line": 1,
+        "byte_column": 1,
+        "has_position": true
+      },
+      "entries": 1,
+      "instructions": 4,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 1,
+      "parent_node_id": 0,
+      "parent_input": "steps/0",
+      "operation": "set_local",
+      "path": "/steps/0",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/0",
+        "line": 2,
+        "byte_column": 3,
+        "has_position": true
+      },
+      "entries": 1,
+      "instructions": 3,
+      "allocation_units": 1
+    },
+    {
+      "node_id": 2,
+      "parent_node_id": 1,
+      "parent_input": "value",
+      "operation": "constant",
+      "path": "/steps/0/value",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/0/value",
+        "line": 2,
+        "byte_column": 47,
+        "has_position": true
+      },
+      "entries": 1,
+      "instructions": 3,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 3,
+      "parent_node_id": 0,
+      "parent_input": "steps/1",
+      "operation": "while",
+      "path": "/steps/1",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1",
+        "line": 3,
+        "byte_column": 3,
+        "has_position": true
+      },
+      "entries": 1,
+      "instructions": 40,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 4,
+      "parent_node_id": 3,
+      "parent_input": "condition",
+      "operation": "less_than",
+      "path": "/steps/1/condition",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/condition",
+        "line": 3,
+        "byte_column": 36,
+        "has_position": true
+      },
+      "entries": 13,
+      "instructions": 39,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 5,
+      "parent_node_id": 4,
+      "parent_input": "left",
+      "operation": "get_local",
+      "path": "/steps/1/condition/left",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/condition/left",
+        "line": 3,
+        "byte_column": 68,
+        "has_position": true
+      },
+      "entries": 13,
+      "instructions": 39,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 6,
+      "parent_node_id": 4,
+      "parent_input": "right",
+      "operation": "constant",
+      "path": "/steps/1/condition/right",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/condition/right",
+        "line": 3,
+        "byte_column": 113,
+        "has_position": true
+      },
+      "entries": 13,
+      "instructions": 39,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 7,
+      "parent_node_id": 3,
+      "parent_input": "body",
+      "operation": "sequence",
+      "path": "/steps/1/body",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body",
+        "line": 4,
+        "byte_column": 11,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 8,
+      "parent_node_id": 7,
+      "parent_input": "steps/0",
+      "operation": "if",
+      "path": "/steps/1/body/steps/0",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0",
+        "line": 5,
+        "byte_column": 6,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 40,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 9,
+      "parent_node_id": 8,
+      "parent_input": "condition",
+      "operation": "less_than",
+      "path": "/steps/1/body/steps/0/condition",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/condition",
+        "line": 5,
+        "byte_column": 36,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 10,
+      "parent_node_id": 9,
+      "parent_input": "left",
+      "operation": "get_local",
+      "path": "/steps/1/body/steps/0/condition/left",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/condition/left",
+        "line": 5,
+        "byte_column": 68,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 11,
+      "parent_node_id": 9,
+      "parent_input": "right",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/condition/right",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/condition/right",
+        "line": 5,
+        "byte_column": 113,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 12,
+      "parent_node_id": 8,
+      "parent_input": "then",
+      "operation": "array",
+      "path": "/steps/1/body/steps/0/then",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then",
+        "line": 6,
+        "byte_column": 14,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 28
+    },
+    {
+      "node_id": 13,
+      "parent_node_id": 12,
+      "parent_input": "items/0",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/0",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/0",
+        "line": 6,
+        "byte_column": 44,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 14,
+      "parent_node_id": 12,
+      "parent_input": "items/1",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/1",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/1",
+        "line": 6,
+        "byte_column": 46,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 15,
+      "parent_node_id": 12,
+      "parent_input": "items/2",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/2",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/2",
+        "line": 6,
+        "byte_column": 48,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 16,
+      "parent_node_id": 12,
+      "parent_input": "items/3",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/3",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/3",
+        "line": 6,
+        "byte_column": 50,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 17,
+      "parent_node_id": 12,
+      "parent_input": "items/4",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/4",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/4",
+        "line": 6,
+        "byte_column": 52,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 18,
+      "parent_node_id": 12,
+      "parent_input": "items/5",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/then/items/5",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/then/items/5",
+        "line": 6,
+        "byte_column": 54,
+        "has_position": true
+      },
+      "entries": 4,
+      "instructions": 12,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 19,
+      "parent_node_id": 8,
+      "parent_input": "else",
+      "operation": "array",
+      "path": "/steps/1/body/steps/0/else",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/else",
+        "line": 6,
+        "byte_column": 65,
+        "has_position": true
+      },
+      "entries": 8,
+      "instructions": 24,
+      "allocation_units": 24
+    },
+    {
+      "node_id": 20,
+      "parent_node_id": 19,
+      "parent_input": "items/0",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/else/items/0",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/else/items/0",
+        "line": 6,
+        "byte_column": 95,
+        "has_position": true
+      },
+      "entries": 8,
+      "instructions": 24,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 21,
+      "parent_node_id": 19,
+      "parent_input": "items/1",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/0/else/items/1",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/0/else/items/1",
+        "line": 6,
+        "byte_column": 97,
+        "has_position": true
+      },
+      "entries": 8,
+      "instructions": 24,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 22,
+      "parent_node_id": 7,
+      "parent_input": "steps/1",
+      "operation": "set_local",
+      "path": "/steps/1/body/steps/1",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/1",
+        "line": 7,
+        "byte_column": 6,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 23,
+      "parent_node_id": 22,
+      "parent_input": "value",
+      "operation": "add",
+      "path": "/steps/1/body/steps/1/value",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/1/value",
+        "line": 7,
+        "byte_column": 50,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 24,
+      "parent_node_id": 23,
+      "parent_input": "left",
+      "operation": "get_local",
+      "path": "/steps/1/body/steps/1/value/left",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/1/value/left",
+        "line": 7,
+        "byte_column": 76,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 25,
+      "parent_node_id": 23,
+      "parent_input": "right",
+      "operation": "constant",
+      "path": "/steps/1/body/steps/1/value/right",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/1/body/steps/1/value/right",
+        "line": 7,
+        "byte_column": 121,
+        "has_position": true
+      },
+      "entries": 12,
+      "instructions": 36,
+      "allocation_units": 0
+    },
+    {
+      "node_id": 26,
+      "parent_node_id": 0,
+      "parent_input": "steps/2",
+      "operation": "get_local",
+      "path": "/steps/2",
+      "source": {
+        "file": "scenarios/boucle-inventaire.json",
+        "path": "/steps/2",
+        "line": 8,
+        "byte_column": 3,
+        "has_position": true
+      },
+      "entries": 1,
+      "instructions": 3,
+      "allocation_units": 0
+    }
+  ]
+}

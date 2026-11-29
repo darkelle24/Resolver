@@ -52,6 +52,7 @@
         <div class="editor-actions">
           <span class="badge" [class.warning]="draft() && isDirty(draft()!)">{{ draft() && isDirty(draft()!) ? 'Unsaved changes' : editing() ? 'Editing' : 'Read only' }}</span>
           @if (inspectionDocument()) { <button class="button" [disabled]="busy()" (click)="inspectDocument()">Open in Inspect</button> }
+          @if (profileDocument()) { <button class="button" [disabled]="busy()" (click)="openProfileDocument()">Open in VM profiling</button> }
           @if (!editing() && jsonDocument()) { <button class="button primary" [disabled]="busy()" (click)="editDocument()">Edit</button> }
         </div>
       </header>

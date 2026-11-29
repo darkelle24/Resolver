@@ -7,6 +7,10 @@ public sealed class VmExecutionOptions
 {
     /// <summary>Records the actual evaluation tree when true.</summary>
     public bool Explain { get; init; }
+    /// <summary>Collects per-invocation VM counters and exclusive node costs when true.</summary>
+    public bool Profile { get; init; }
+    /// <summary>Maximum detailed node rows, between 0 (totals only) and 1024.</summary>
+    public int MaxProfileNodes { get; init; } = 256;
     /// <summary>Maximum recorded operation evaluations; execution continues when reached.</summary>
     public int MaxTraceSteps { get; init; } = 10_000;
     /// <summary>Maximum executed bytecode instructions, including control and bookkeeping instructions.</summary>
@@ -18,6 +22,7 @@ public sealed class VmExecutionOptions
     internal void Validate()
     {
         if (MaxTraceSteps < 0) throw new ArgumentOutOfRangeException(nameof(MaxTraceSteps));
+        if (MaxProfileNodes is < 0 or > 1024) throw new ArgumentOutOfRangeException(nameof(MaxProfileNodes));
         if (MaxInstructions <= 0) throw new ArgumentOutOfRangeException(nameof(MaxInstructions));
         if (MaxAllocatedValues <= 0) throw new ArgumentOutOfRangeException(nameof(MaxAllocatedValues));
         if (MaxCollectionItems <= 0) throw new ArgumentOutOfRangeException(nameof(MaxCollectionItems));
@@ -48,13 +53,19 @@ public sealed class VmExecutionResult : VmJsonObject
     public VmValueSnapshot? ValueSnapshot { get; }
     public VmExecutionError? Error { get; }
     public VmExplanation? Explanation { get; }
-    internal VmExecutionResult(DynValue value, VmExecutionError? error, VmExplanation? explanation)
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public VmExecutionProfile? Profile { get; }
+    internal VmExecutionResult(DynValue value, VmExecutionError? error, VmExplanation? explanation, VmExecutionProfile? profile = null)
     {
-        (Value, Error, Explanation) = (value, error, explanation);
+        (Value, Error, Explanation, Profile) = (value, error, explanation, profile);
         ValueSnapshot = error is null ? VmValueSnapshot.Capture(value) : null;
     }
     /// <summary>Creates a failed invocation result for a boundary/conversion diagnostic.</summary>
     public static VmExecutionResult Failed(VmExecutionError error, VmExplanation? explanation = null)
+        => Failed(error, explanation, null);
+
+    /// <summary>Attaches the completed VM profile to a failure after execution, such as result conversion.</summary>
+    public static VmExecutionResult Failed(VmExecutionError error, VmExplanation? explanation, VmExecutionProfile? profile)
     {
         ArgumentNullException.ThrowIfNull(error);
         if (explanation is not null)
@@ -67,7 +78,7 @@ public sealed class VmExecutionResult : VmJsonObject
                 root.Status = "failed";
             }
         }
-        return new(DynValue.Null, error, explanation);
+        return new(DynValue.Null, error, explanation, profile);
     }
 }
 

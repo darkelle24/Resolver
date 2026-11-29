@@ -2,7 +2,7 @@
 
 [Nomenclature des termes](<NOMENCLATURE.md>)
 
-[Sommaire](README.md) · [Contrat des inspections](EVENT_INSPECTION.md) · [Application Inspector](../tools/trace-viewer/README.md)
+[Sommaire](README.md) · [Contrat des inspections](EVENT_INSPECTION.md) · [Resolver Atelier](../tools/trace-viewer/README.md)
 
 ## Métadonnées et provenance après fusion
 
@@ -160,18 +160,20 @@ truncated indique une omission. Les [objets hôtes](NOMENCLATURE.md#hote) sont d
 sans appeler leur ToString ni parcourir leurs propriétés.
 
 L'explication expose aussi root_path, is_fragment et metadata_hash.
-L’[Inspector](NOMENCLATURE.md#inspector) peut associer les nœuds à l'item fusionné via path, et afficher leur
+[Resolver Atelier](NOMENCLATURE.md#inspector) peut associer les nœuds à l'item fusionné via path, et afficher leur
 provenance originale via source. source_hash porte sur le texte du fragment
 compilé, pas sur name/price ni sur tout le document fusionné. [GetSourceJson](NOMENCLATURE.md#source-documents)
 fournit le [snapshot](NOMENCLATURE.md#snapshot) exact à associer à cette [empreinte](NOMENCLATURE.md#empreinte) ; reformatter ou
 resérialiser autrement ce snapshot peut changer son empreinte.
 Une absence dans une trace tronquée ne prouve pas que l'expression n'a pas été exécutée.
 
-Le [dossier d'échange de l'Inspector](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
+Le [dossier d'échange de Resolver Atelier](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
 peut aussi recevoir un export d'exécution autonome si Godot refuse les
 arguments avant de produire une trace. Le code d'erreur typé reste consultable.
 
 ## Export du programme et correspondance source
+
+Le rapport de [profilage de la VM](RUNTIME.md#profilage-de-la-vm) reprend la provenance des nœuds compilés et les coûts connus jusqu’à l’erreur VM. Il s’exporte indépendamment de l’explication et se consulte dans l’onglet **VM profiling** de Resolver Atelier.
 
 CompiledScript.OriginalJson / GetSourceJson restituent le texte compilé :
 le texte original pour une entrée textuelle, ou un snapshot du seul fragment

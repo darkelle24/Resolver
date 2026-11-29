@@ -1,4 +1,4 @@
-# Atelier de l'Inspector
+# Resolver Atelier
 
 ## Purpose
 
@@ -47,7 +47,7 @@ L'éditeur SHALL modifier la plage JSON ciblée pour une édition de nœud et pr
 
 ### Requirement: Rendre les outils accessibles depuis l'atelier
 
-L'Atelier SHALL proposer les outils disponibles dans **All tools**, indiquer leur usage et permettre l'accès à **Compare** depuis une inspection. Le navigateur prend en charge l'import manuel et le mode **Receive from game** appartient à l'application de bureau.
+L'Atelier SHALL proposer les outils disponibles dans **All tools** et indiquer leur usage. Une inspection permet d’ouvrir **Compare** et de consulter son profil VM quand il est présent. Un rapport reconnu dans **Project** est ouvrable dans **VM profiling**. Les modes **Receive from game** et **Follow game live** appartiennent à l’application de bureau.
 
 #### Scenario: Choisir le parcours d'inspection dans le navigateur
 

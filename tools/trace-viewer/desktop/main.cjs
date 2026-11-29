@@ -18,11 +18,13 @@ for (const action of ['open', 'project', 'previewProjectFile', 'projectFile', 's
   registerWindowAction('files:' + action, files[action]);
 }
 registerWindowAction('inspections:receive', inspections.receive);
+registerWindowAction('inspections:follow', inspections.follow);
+registerWindowAction('inspections:latest', inspections.latest);
 registerWindowAction('inspections:stop', inspections.stop);
 
 function createWindow() {
   window = new BrowserWindow({
-    title: "Resolver Inspector", width: 1440, height: 960, minWidth: 720, minHeight: 540,
+    title: "Resolver Atelier", width: 1440, height: 960, minWidth: 720, minHeight: 540,
     backgroundColor: "#101413", show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, preload: path.join(__dirname, 'preload.cjs') }
   });

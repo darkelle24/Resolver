@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Décrire le premier lot F05, fondé sur un dossier choisi explicitement. [Chargeur Godot d'exemple](../../../examples/on_attack_loader.gd) · [Réception Electron](../../../tools/trace-viewer/desktop/inspection-exchange.cjs) · [Contrat d'import](../../../docs/EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
+Décrire la réception ponctuelle et le suivi en direct dans un dossier choisi explicitement. [Chargeur Godot d'exemple](../../../examples/on_attack_loader.gd) · [Réception Electron](../../../tools/trace-viewer/desktop/inspection-exchange.cjs) · [Contrat d'import](../../../docs/EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
 
 ## Requirements
 
@@ -19,7 +19,7 @@ Le chargeur Godot d'exemple SHALL permettre en mode débogage d'armer une captur
 
 ### Requirement: Attendre et ouvrir une capture depuis le bureau
 
-L’Inspector de bureau SHALL vérifier le dossier choisi et lire uniquement le fichier final attendu. Sa fenêtre de deux minutes commence après validation du dossier et peut être annulée. Une capture déjà publiée est recevable.
+Resolver Atelier pour Windows SHALL vérifier le dossier choisi et lire uniquement le fichier final attendu. Sa fenêtre de deux minutes commence après validation du dossier et peut être annulée. Une capture déjà publiée est recevable.
 
 #### Scenario: Capture reçue pendant une comparaison
 
@@ -43,4 +43,19 @@ L’Inspector de bureau SHALL vérifier le dossier choisi et lire uniquement le 
 
 - **WHEN** le chargeur capture une erreur survenue avant de produire une explication d’exécution
 - **THEN** son export d’exécution autonome peut être ouvert et consulté
-- **AND** l’Inspector signale l’absence d’identité nécessaire à une comparaison si cet export en est dépourvu
+- **AND** Resolver Atelier signale l’absence d’identité nécessaire à une comparaison si cet export en est dépourvu
+
+### Requirement: Suivre une session d’inspection en direct
+
+Le chargeur Godot d’exemple SHALL proposer en mode débogage une session locale de suivi. Il publie au plus une capture toutes les 250 ms dans le fichier final borné à 8 Mio. Resolver Atelier SHALL afficher la dernière capture valide du dossier sélectionné par l’utilisateur et proposer de suspendre ou d’arrêter le suivi.
+
+#### Scenario: Captures successives
+
+- **WHEN** plusieurs invocations produisent des captures espacées dans la même session
+- **THEN** le fichier courant est remplacé et Resolver Atelier actualise l’inspection avec les nouveaux résultats valides
+
+#### Scenario: Pause et reprise
+
+- **WHEN** l’utilisateur met le suivi en pause puis le reprend
+- **THEN** l’inspection affichée reste lisible pendant la pause et la reprise consulte la dernière capture disponible
+- **AND** le brouillon et la référence Before sont conservés

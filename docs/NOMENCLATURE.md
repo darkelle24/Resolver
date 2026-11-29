@@ -10,7 +10,7 @@ Les guides relient la première occurrence utile d’une notion à sa définitio
 - [Compilation et exécution](#compilation-et-execution) : VM, handles, cache et budgets.
 - [Extensions et objets du jeu](#extensions-et-objets-du-jeu) : registre, callbacks et capacités hôtes.
 - [Validation et diagnostic](#validation-et-diagnostic) : schéma, inférence, traces et provenance.
-- [Inspector et interface](#inspector-et-interface) : inspections, comparaisons et application locale.
+- [Resolver Atelier et interface](#inspector-et-interface) · Inspections, comparaisons et application locale.
 - [Distribution et travail sur le dépôt](#distribution-et-travail-sur-le-depot) : paquets, outils et revues.
 - [Termes des propositions](#termes-des-propositions) : concepts envisagés, avec leur statut.
 
@@ -342,12 +342,12 @@ Une troncature indique qu’une partie de l’information a été omise à cause
 Un instantané de valeur est une représentation détachée et bornée destinée au diagnostic, portée par `VmValueSnapshot`. Il peut omettre des données profondes, longues ou nombreuses et le signale. Les objets hôtes sont décrits par leur type, sans explorer leurs propriétés. Voir [les limites d’instantané](DIAGNOSTICS.md#explication-et-visualiseur-existant).
 
 <a id="inspector-et-interface"></a>
-## Inspector et interface
+## Resolver Atelier et interface
 
 <a id="inspector"></a>
-### Resolver Inspector
+### Resolver Atelier
 
-Application d’exploration, d’édition JSON/nœuds et de comparaison des exports de Resolver, située dans `tools/trace-viewer/`. L’Inspector lit les résultats d’exécutions réelles ; son éditeur ne compile ni n’exécute les événements modifiés. Voir [son guide](../tools/trace-viewer/README.md).
+Application locale d’exploration, d’édition JSON et de visualisation des exports de Resolver. Anciennement appelée Resolver Inspector, elle rassemble l’inspection, la comparaison et le profilage des exécutions. Le moteur compile et exécute les événements modifiés. [Guide de Resolver Atelier](../tools/trace-viewer/README.md).
 
 <a id="inspection"></a>
 ### Inspection, bundle et ExportInspectionJson
@@ -484,7 +484,7 @@ Un sous-graphe paramétré serait une formule réutilisable avec des paramètres
 <a id="profilage"></a>
 ### Profilage, instrumentation et coût inclusif
 
-Le profilage mesure la consommation d’une exécution. L’instrumentation ajoute les points de mesure ; un coût propre exclut les enfants, un coût inclusif les comprend. F04 envisage des compteurs puis éventuellement des durées, sans confondre unités VM et mémoire totale. Voir [F04](proposals/F04_PROFILAGE_VM.md).
+Le profilage mesure la consommation d’une exécution. L’instrumentation ajoute les points de mesure. Le coût propre concerne uniquement le nœud auquel le bytecode attribue l’instruction ou la charge. Le coût inclusif comprend aussi ses enfants. F04 expose les coûts propres et les passages par nœud, en instructions et unités VM. [Profilage de la VM](RUNTIME.md#profilage-de-la-vm).
 
 <a id="liaison-locale"></a>
 ### Liaison locale, appariement et rechargement assisté

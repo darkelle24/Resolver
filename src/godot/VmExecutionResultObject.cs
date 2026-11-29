@@ -31,6 +31,11 @@ public partial class VmExecutionResultObject : RefCounted
     public string GetExplanationJson() => GetExplanationJson(true);
     /// <summary>Serializes with an explicit indentation option.</summary>
     public string GetExplanationJson(bool indented) => Data?.Explanation?.ToJson(indented) ?? "null";
+    /// <summary>Checks whether the VM collected a profile for this invocation.</summary>
+    public bool HasProfile() => Data?.Profile is not null;
+    /// <summary>Serializes the standalone VM profile, or JSON null.</summary>
+    public string GetProfileJson() => GetProfileJson(true);
+    public string GetProfileJson(bool indented) => Data?.Profile?.ToJson(indented) ?? "null";
     /// <summary>Prints the full invocation result.</summary>
     public string ToJson() => ToJson(true);
     /// <summary>Serializes with an explicit indentation option.</summary>

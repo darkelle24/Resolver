@@ -16,7 +16,8 @@ function editor(bridge) {
   const module={exports:{}};
   const signal=value=>Object.assign(()=>value,{set:next=>{value=next;},update:fn=>{value=fn(value);}});
   const core={signal,computed:fn=>fn,Component:()=>()=>{},Output:()=>()=>{},HostListener:()=>()=>{},ChangeDetectionStrategy:{OnPush:0},EventEmitter:class{events=[];emit(event){this.events.push(event);}}};
-  const context=vm.createContext({module,exports:module.exports,window:{resolverFiles:bridge},require:name=>name==='@angular/core'?core:name==='@angular/forms'?{FormsModule:{}}:requireSource(name),console,Error,JSON,TextEncoder,Blob,URL,setTimeout});
+  const modules={'@angular/core':core,'@angular/forms':{FormsModule:{}},'./profile-model':require('./src/app/profile-model.ts')};
+  const context=vm.createContext({module,exports:module.exports,window:{resolverFiles:bridge},require:name=>modules[name]??requireSource(name),console,Error,JSON,TextEncoder,Blob,URL,setTimeout});
   compiled.runInContext(context); return new module.exports.EditorComponent();
 }
 test('visual parameter edits and formatting preserve unrelated numeric tokens and float spelling',()=>{

@@ -27,6 +27,7 @@ test("production build loads scripts and styles under the offline desktop CSP", 
 
 test("production entry point is English and keeps external connections disabled", () => {
   assert.match(html, /<html lang="en">/u);
+  assert.match(html, /<title>Resolver Atelier<\/title>/u);
   assert.match(html, /<base href="\.\/">/u);
   assert.match(html, /connect-src 'none'/u);
   assert.doesNotMatch(html.match(/script-src ([^;]*)/u)?.[1] ?? "", /unsafe-inline|unsafe-eval/u);

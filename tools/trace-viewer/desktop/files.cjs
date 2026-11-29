@@ -95,7 +95,7 @@ function createFileService(dialog, owner, fs = systemFs) {
       }
       await scan(root, 0);
       projects.clear(); for (const file of files) projects.set(file.id, file);
-      return { name: path.basename(root), files: files.map(({ id, name, relativePath }) => ({ id, name, relativePath })), truncated };
+      return { name: path.basename(root), root, files: files.map(({ id, name, relativePath }) => ({ id, name, relativePath })), truncated };
     }),
     previewProjectFile: id => exclusive(async () => preview(await selectedPath(id))),
     projectFile: id => exclusive(async () => openPath(await selectedPath(id))),

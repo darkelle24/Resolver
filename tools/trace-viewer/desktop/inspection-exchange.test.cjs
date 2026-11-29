@@ -95,3 +95,53 @@ test('cancellation invalidates a late native picker response', async () => {
   select({ filePaths: ['unavailable-path'] });
   assert.deepEqual(await pending, { status: 'canceled' });
 });
+
+test('live mode reads only new publications and ends when the game removes its folder', async t => {
+  const { root, capture, exchange } = await fixture(t);
+  assert.equal(await exchange.follow(), true);
+  await assert.rejects(exchange.receive(), /already open/);
+  assert.deepEqual(await exchange.latest(''), { status: 'idle' });
+  await fs.writeFile(capture, content);
+  const first = await exchange.latest('');
+  assert.equal(first.text, content);
+  assert.deepEqual(await exchange.latest(first.version), { status: 'idle' });
+  const temporary = path.join(root, 'inspection.tmp');
+  await fs.writeFile(temporary, content);
+  assert.deepEqual(await exchange.latest(first.version), { status: 'idle' });
+  await fs.rename(temporary, capture);
+  const second = await exchange.latest(first.version);
+  assert.equal(second.text, content);
+  assert.notEqual(first.version, second.version);
+  await fs.unlink(capture);
+  await fs.rmdir(root);
+  assert.deepEqual(await exchange.latest(second.version), { status: 'ended' });
+});
+
+test('live mode refuses a replaced folder and drops results when stopped', async t => {
+  const { parent, root, capture, exchange } = await fixture(t);
+  assert.equal(await exchange.follow(), true);
+  const pending = exchange.latest('');
+  exchange.stop();
+  assert.deepEqual(await pending, { status: 'ended' });
+  assert.equal(await exchange.follow(), true);
+  await fs.rename(root, path.join(parent, 'old'));
+  await fs.mkdir(root);
+  await fs.writeFile(capture, content);
+  await assert.rejects(exchange.latest(''), /folder changed/);
+  assert.deepEqual(await exchange.latest(''), { status: 'ended' });
+});
+
+test('live mode retries when the capture disappears during a read', async t => {
+  const { capture, exchange } = await fixture(t);
+  assert.equal(await exchange.follow(), true);
+  await fs.writeFile(capture, content);
+  const open = fs.open;
+  t.mock.method(fs, 'open', async (filename, ...flags) => {
+    if (filename === capture) await fs.unlink(capture);
+    return open(filename, ...flags);
+  });
+  assert.deepEqual(await exchange.latest(''), { status: 'idle' });
+  t.mock.restoreAll();
+  await fs.writeFile(capture, content);
+  assert.equal((await exchange.latest('')).status, 'received');
+});

@@ -20,7 +20,7 @@
 | [Distribution](DISTRIBUTION.md) | Quels paquets, prérequis, chemins générés et étapes de mise à jour ? |
 | [Intégration](INTEGRATION.md) | Comment préparer, conserver et exécuter un [événement](NOMENCLATURE.md#fragment) depuis le jeu ? |
 | [Langage](LANGUAGE.md) | Quels JSON, types, opérations et [variables locales](NOMENCLATURE.md#variables) sont acceptés ? |
-| [Exécution](RUNTIME.md) | Comment fonctionnent le [cache](NOMENCLATURE.md#cache), les [callbacks](NOMENCLATURE.md#callback), les références et les [budgets](NOMENCLATURE.md#budgets) ? |
+| [Exécution](RUNTIME.md) | Comment fonctionnent le cache, les callbacks, les références, les budgets et le [profilage](RUNTIME.md#profilage-de-la-vm) ? |
 | [Extensions](EXTENSIONS.md) | Comment déclarer un [nœud](NOMENCLATURE.md#noeud), un callback ou un [contrôle de flux](NOMENCLATURE.md#evaluation) ? |
 | [Diagnostics](DIAGNOSTICS.md) | Comment lire les erreurs, [traces](NOMENCLATURE.md#explain), sources originales et exports ? |
 | [Sécurité et pouvoirs hôtes](SECURITY.md) | Quelles [capacités](NOMENCLATURE.md#capacite) le jeu accorde-t-il réellement à un script ? |
@@ -30,11 +30,11 @@
 | [Contribution et vérification](CONTRIBUTING.md) | Quels contrôles exécuter et quels fichiers régénérer ? |
 | [Maintenance documentaire](MAINTENANCE.md) | Que faut-il mettre à jour à chaque commit ? |
 | [Validation statique](STATIC_VALIDATION.md) | Quel est le [contrat](NOMENCLATURE.md#api) détaillé du validateur et quelles sont ses limites ? |
-| [Inspection des événements](EVENT_INSPECTION.md) | Quel est le contrat des exports, de la comparaison et des limites de l'[Inspector](NOMENCLATURE.md#inspector) ? |
-| [Resolver Inspector](../tools/trace-viewer/README.md) | Comment ouvrir, éditer et comparer les fichiers dans l'application ? |
+| [Inspection des événements](EVENT_INSPECTION.md) | Quel est le contrat des exports, de la comparaison et des limites de [Resolver Atelier](NOMENCLATURE.md#inspector) ? |
+| [Resolver Atelier](../tools/trace-viewer/README.md) | Comment ouvrir, éditer et comparer les fichiers dans l'application ? |
 | [Catalogue intégré](node_catalog.json) | Quels nœuds et contrats sont exportés par défaut ? |
 
-Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, ainsi que le guide de l'Inspector, sont en anglais. Les guides d'intégration sont en français ; les noms d'API gardent leur casse d'origine.
+Les deux contrats détaillés `STATIC_VALIDATION.md` et `EVENT_INSPECTION.md`, ainsi que le guide de Resolver Atelier, sont en anglais. Les guides d'intégration sont en français et les noms d'API gardent leur casse d'origine.
 
 ## Fonctionnalités envisagées
 

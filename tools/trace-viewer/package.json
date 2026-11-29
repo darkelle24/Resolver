@@ -11,7 +11,7 @@
     "start": "npm run build && electron .",
     "dev": "ng serve --host 127.0.0.1",
     "build": "ng build && node --test build.test.cjs",
-    "test": "node --test model.test.cjs comparison.test.cjs workspace.test.cjs editor.test.cjs inspection-exchange-ui.test.cjs desktop/main.test.cjs desktop/files.test.cjs desktop/inspection-exchange.test.cjs",
+    "test": "node --test model.test.cjs comparison.test.cjs workspace.test.cjs editor.test.cjs profile.test.cjs inspection-exchange-ui.test.cjs desktop/main.test.cjs desktop/files.test.cjs desktop/inspection-exchange.test.cjs",
     "package:win": "npm run build && electron-builder --win portable --x64"
   },
   "dependencies": {
@@ -33,12 +33,12 @@
   },
   "build": {
     "appId": "io.darkelle.resolver.inspector",
-    "productName": "Resolver Inspector",
+    "productName": "Resolver Atelier",
     "electronDist": "node_modules/electron/dist",
     "directories": { "output": "../../artifacts/trace-viewer" },
     "files": ["dist/browser/**/*", "desktop/*.cjs", "!desktop/*.test.cjs", "workspace.js", "package.json"],
     "asar": true,
     "win": { "target": ["portable"], "signAndEditExecutable": false },
-    "portable": { "artifactName": "Resolver-Inspector-${version}-Windows-x64.exe", "useZip": true }
+    "portable": { "artifactName": "Resolver-Atelier-${version}-Windows-x64.exe", "useZip": true }
   }
 }

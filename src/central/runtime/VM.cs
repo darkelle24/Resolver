@@ -20,6 +20,7 @@ public partial class VM
     private readonly Dictionary<string, DynValue> _instructionInputs = new(StringComparer.Ordinal);
     private Dictionary<string, VmValueSnapshot>? _instructionSnapshots;
     private VmExplanation? _explanation;
+    private VmProfileCollector? _profile;
     private VmExecutionOptions _options = new();
     private long _executionId;
     private int _recordedNodes;
@@ -65,6 +66,7 @@ public partial class VM
         _explanation = _options.Explain ? new(_script?.Id ?? "<assembled>",
             _script?.SourceFile ?? "<assembled>", _script?.SourceHash ?? "", _script?.RootPath ?? "",
             _script?.MetadataHash ?? "", _script?.IsFragment ?? false, _script?.RegistryVersion ?? 0, _script?.RegistryHash ?? "") : null;
+        _profile = _options.Profile ? new(Program, _script, _options) : null;
         int ip = 0, executed = 0;
         Instruction instruction = default;
         try
@@ -74,12 +76,15 @@ public partial class VM
                 if ((uint)ip >= (uint)Program.Count) throw new VmRuntimeFault("INVALID_JUMP", $"Invalid instruction address {ip}.");
                 instruction = Program[ip];
                 CaptureInstructionInputs(instruction);
-                if (executed++ >= _options.MaxInstructions)
+                if (executed >= _options.MaxInstructions)
                     throw new VmRuntimeFault("EXECUTION_LIMIT", "The execution instruction limit was reached.");
+                executed++;
+                _profile?.RecordInstruction(ip, instruction.Opcode == OpcodeId.EnterNode);
                 ip = ExecuteInstruction(instruction.Opcode, ip);
             }
             if (_explanation is not null) _explanation.Success = true;
-            return new(Stack.IsEmpty() ? DynValue.Null : Stack.Peek(), null, _explanation);
+            return new(Stack.IsEmpty() ? DynValue.Null : Stack.Peek(), null, _explanation,
+                _profile?.Finish(executed, _allocatedValues, null));
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
@@ -94,9 +99,14 @@ public partial class VM
                 active.Trace.Error = diagnostic;
                 active.Trace.Status = "failed";
             }
-            return new(DynValue.Null, diagnostic, _explanation);
+            return new(DynValue.Null, diagnostic, _explanation, _profile?.Finish(executed, _allocatedValues, diagnostic.Code));
         }
-        finally { Stack.Clear(); _frames.Clear(); _locals.Clear(); _instructionInputs.Clear(); _instructionSnapshots = null; }
+        finally
+        {
+            Stack.Clear(); _frames.Clear(); _locals.Clear(); _instructionInputs.Clear();
+            _instructionSnapshots = null;
+            _profile = null;
+        }
     }
 
     private void PreserveFailurePath()
@@ -216,7 +226,12 @@ public partial class VM
 
     internal void ChargeAllocation(int units)
     {
-        if (units < 0 || (_allocatedValues += units) > _options.MaxAllocatedValues)
+        if (units >= 0)
+        {
+            _allocatedValues += units;
+            _profile?.ChargeAllocation(units);
+        }
+        if (units < 0 || _allocatedValues > _options.MaxAllocatedValues)
             throw new VmRuntimeFault("ALLOCATION_LIMIT", "The script allocation budget was exceeded.");
     }
     internal void CheckCollection(int size)

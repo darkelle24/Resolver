@@ -27,6 +27,7 @@ function compile(name) {
 const loadApp = compile('app.component.ts');
 const loadEditor = compile('editor.component.ts');
 const loadPresenter = compile('source-presenter.ts');
+const loadProfile = compile('profile.component.ts');
 
 function component(bridge) {
   const decorate = () => () => {};
@@ -41,14 +42,16 @@ function component(bridge) {
       EventEmitter: class { emit() {} }
     },
     '@angular/forms': {},
+    './profile-model': require('./src/app/profile-model.ts'),
     '../../examples.js': {}
   };
   const globals = {
     window: { resolverInspectionExchange: bridge }, localStorage: { getItem: () => 'done' },
-    Error, TextEncoder, crypto: globalThis.crypto
+    Error, TextEncoder, crypto: globalThis.crypto, setTimeout: callback => setTimeout(callback, 2)
   };
   modules['./editor.component'] = loadEditor(modules, globals);
   modules['./source-presenter'] = loadPresenter(modules, globals);
+  modules['./profile.component'] = loadProfile(modules, globals);
   const app = new (loadApp(modules, globals).AppComponent)();
   app.editor = new modules['./editor.component'].EditorComponent();
   return app;
@@ -100,4 +103,56 @@ test('invalid captures retain the usable inspection and cancellation ignores lat
   assert.equal(app.noticeError(), true);
   assert.equal(app.model(), current);
   assert.equal(app.workspaceTab(), 'files');
+});
+
+test('live follows the latest capture, pauses outside Inspect and preserves Before and drafts', async t => {
+  const text = index => JSON.stringify(globalThis.ResolverExamples[index].document);
+  let publication = { status: 'received', version: 'first', text: text(1) };
+  let reads = 0;
+  const app = component({ follow: async () => true, stop: async () => {}, latest: async version => {
+    reads++;
+    return publication.version === version ? { status: 'idle' } : publication;
+  } });
+  t.after(() => app.stopLive());
+  await importInspection(app, 0);
+  app.pinBefore();
+  const before = app.before();
+  app.editor.openFragment('1');
+  app.editor.update('2');
+  const draft = app.editor.draft();
+  const wait = async predicate => {
+    for (let count = 0; count < 100; count++) {
+      if (predicate()) return;
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.fail('Live inspection did not reach the expected state.');
+  };
+  const running = app.followGame();
+  await wait(() => app.liveCount() === 1);
+  assert.equal(app.workspaceTab(), 'inspect');
+  app.navigate('compare');
+  assert.equal(app.liveState(), 'paused');
+  const first = app.model(), pausedReads = reads;
+  publication = { status: 'received', version: 'second', text: text(0) };
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(app.model(), first);
+  assert.equal(reads, pausedReads);
+  app.resumeLive();
+  await wait(() => app.liveCount() === 2);
+  assert.equal(app.workspaceTab(), 'inspect');
+  assert.equal(app.before(), before);
+  assert.equal(app.editor.draft(), draft);
+  await importInspection(app, 1);
+  assert.equal(app.liveState(), 'paused');
+  assert.equal(app.documentName(), 'manual.json');
+  app.resumeLive();
+  await wait(() => app.liveCount() === 3);
+  assert.equal(app.documentName(), 'Live game inspection');
+  const second = app.model();
+  publication = { status: 'received', version: 'invalid', text: '{' };
+  await wait(() => app.liveMessage().length > 0);
+  assert.equal(app.model(), second);
+  await app.stopLive();
+  await running;
+  assert.equal(app.model(), second);
 });

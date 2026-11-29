@@ -1,4 +1,4 @@
-# Resolver Inspector
+# Resolver Atelier
 
 [Nomenclature des termes](<../../docs/NOMENCLATURE.md>)
 
@@ -6,9 +6,11 @@ An English-language [Angular](../../docs/NOMENCLATURE.md#angular-electron) appli
 executions, validation [diagnostics](../../docs/NOMENCLATURE.md#diagnostic) and original [mod](../../docs/NOMENCLATURE.md#mod) sources, with a visual/JSON
 editor for mod files and event expressions.
 
+Use **All tools** to find the project explorer, inspection, comparison, VM profiling and the desktop option to receive a capture from the game.
+
 ## Run as a Windows application
 
-Double-click **Resolver-Inspector-0.1.0-Windows-x64.exe** from the release/build
+Double-click **Resolver-Atelier-0.1.0-Windows-x64.exe** from the release/build
 output in `artifacts/trace-viewer/`. This is a portable application: it opens its
 own window, works offline and requires no installation, [Node.js](../../docs/NOMENCLATURE.md#nodejs), [.NET](../../docs/NOMENCLATURE.md#dotnet-clr) [runtime](../../docs/NOMENCLATURE.md#vm),
 web browser or separately started server. Choose **Open → Project folder** to browse
@@ -29,7 +31,7 @@ the main process. Inspection exports use a save dialog.
 ## Receive the next game inspection
 
 In a Godot debug build, call `start_inspection_exchange()` on the bundled
-[onAttack loader](../../examples/on_attack_loader.gd). In the desktop Inspector,
+[onAttack loader](../../examples/on_attack_loader.gd). In Resolver Atelier for Windows,
 choose **Open → Receive from game** and select the session folder returned by the loader.
 Play the event normally. When the capture arrives, choose **Open received inspection**
 to view it or use it as After in a comparison.
@@ -42,6 +44,20 @@ limited to 8 MiB through the exchange and may contain game data. Use a private
 local folder. The desktop reads only `inspection.v1.json` from that session.
 **Open inspection** is available for other exports and for the browser build.
 [Exchange contract and data lifetime](../../docs/proposals/F05_LIAISON_JEU_DIAGNOSTIC.md#frontière-et-durée-de-vie)
+
+## Follow the game live
+
+In a Godot debug build, call `start_live_inspection_exchange()` on the bundled [onAttack loader](../../examples/on_attack_loader.gd). It returns the session directory. Pass that directory to **Open → Follow game live** in Resolver Atelier for Windows, then play the event normally.
+
+```gdscript
+var session_folder: String = attack_loader.start_live_inspection_exchange()
+if not session_folder.is_empty():
+    print(session_folder)
+```
+
+**Inspect** updates as new captures arrive. Choose **Pause** to keep the current result on screen. Switching tabs or opening another inspection also pauses the view. **Resume live** jumps to the latest published capture. Comparison baselines and editor drafts remain available during the session. **Stop live** disconnects the viewer and leaves the last inspection available to save. End publication and remove the session folder in the game with `stop_inspection_exchange()` or `close()`.
+
+The loader publishes at most once every 250 ms and replaces a single file of up to 8 MiB. The Windows app checks for updates about every 250 ms while following. The view shows the latest sampled execution. Use manual exports to retain individual captures. Use a private local folder because an export can contain game data. [Exchange contract](../../docs/EVENT_INSPECTION.md#follow-a-live-inspection-session).
 
 ## Tabbed workspace and authoring
 
@@ -188,6 +204,21 @@ Value previews end in **…** whenever entries, nesting or text are omitted. Use
 [collection](../../docs/NOMENCLATURE.md#collections), depth 8, 4,096 values and 65,536 characters. These are presentation
 limits; a trailing **…** still marks any omitted recorded data.
 
+## Profile VM execution
+
+Choose **VM profiling** in the workspace or **All tools**. The engine sample shows a loop with allocations in two different branches. Use **Import VM profile** or **Open → Open VM profile** for local JSON files up to 8 MiB. The tool accepts a version 1 standalone profile, a full execution result with a profile or an inspection with a profiled execution. The dedicated profile export contains the counters and source references. [Activation and export](../../docs/RUNTIME.md#profilage-de-la-vm).
+
+- Switch between instructions, allocation and entries to rank the measured expressions. Select a row in the chart or the hierarchy to see its own counters and source position.
+- The summary shows the execution budgets and flags incomplete runs, shortened identity fields or omitted node details. Omitted costs remain in the totals.
+- Open the game project to preview an indexed source file from the selected expression. On desktop, absolute source paths resolve within the chosen project folder. Open the Resolver repository as a project to access the implementation file map. Both actions use the current project’s file index.
+- A profile in the current inspection is available through **View VM profile**. The project preview offers **Open in VM profiling** for recognized reports within the project preview limit.
+
+The workspace runs offline in Electron or in the local browser build. To refresh the engine sample after a change to its scenario or report, run this command from the repository root.
+
+```text
+dotnet run --project tests/Resolver.Tests.csproj -c Release -- --export-vm-profile-example tools/trace-viewer/src/app/profile-example.json
+```
+
 ## Develop and build
 
 Use Node **22.22.3+** in the 22.x line, **24.15+** in the 24.x line, or **26+**.
@@ -212,9 +243,9 @@ Build a distributable Windows x64 portable executable:
 npm run package:win
 ```
 
-The output is `artifacts/trace-viewer/Resolver-Inspector-0.1.0-Windows-x64.exe`
+The output is `artifacts/trace-viewer/Resolver-Atelier-0.1.0-Windows-x64.exe`
 relative to the repository root. The unpacked application is also available in
-`artifacts/trace-viewer/win-unpacked/Resolver Inspector.exe`.
+`artifacts/trace-viewer/win-unpacked/Resolver Atelier.exe`.
 
 Angular and Electron versions are pinned in `package.json` and `package-lock.json`.
 Packaging reuses the Electron runtime installed by `npm ci`, so it does not

@@ -20,7 +20,7 @@ La [vue Spek](https://darkelle24.github.io/Resolver/) présente les spécificati
 
 | Capacité | Contrat |
 | --- | --- |
-| [Compilation et exécution](specs/compilation-runtime/spec.md) | Fragment choisi par le jeu, préparation, cache, handle et VM par appel |
+| [Compilation et exécution](specs/compilation-runtime/spec.md) | Fragment choisi par le jeu, préparation, cache, handle, VM par appel et profilage |
 | [Validation statique](specs/validation-statique/spec.md) | Schéma de contexte, types, diagnostics et incertitude |
 | [Catalogue et extensions](specs/catalogue-extensions/spec.md) | Registre, callbacks et objets hôtes |
 | [Distribution et Godot](specs/distribution-godot/spec.md) | Paquets, générateur et façade GDScript |
@@ -32,14 +32,14 @@ Les spécifications décrivent les contrats actuels par exigence et scénario. L
 
 ## Feuille de route F01 à F16
 
-Les dossiers ci-dessous sont des brouillons OpenSpec à arbitrer. `openspec list` les affiche dans la liste des changements. Leur présence indique que la piste est documentée. Chaque dossier contient la proposition, la conception, le delta et la liste de tâches. Les fiches d’origine conservent les maquettes, exemples et alternatives.
+Chaque dossier de la feuille de route contient la proposition, la conception, le delta et la liste de tâches. `openspec list` affiche les changements actifs. Les lots vérifiés figurent dans les archives et les contrats courants. Les fiches d’origine conservent les maquettes, exemples et alternatives.
 
 | Fiche | Proposition OpenSpec | État |
 | --- | --- | --- |
 | [F01](../docs/proposals/F01_PROFIL_PROJET.md) | [Profil de projet](changes/f01-profil-projet/proposal.md) | Brouillon |
 | [F02](../docs/proposals/F02_TESTS_SCENARIOS.md) | [Tests de scénarios](changes/f02-tests-scenarios/proposal.md) | Brouillon |
 | [F03](../docs/proposals/F03_SOUS_GRAPHES_REUTILISABLES.md) | [Sous-graphes paramétrés](changes/f03-sous-graphes-reutilisables/proposal.md) | Brouillon |
-| [F04](../docs/proposals/F04_PROFILAGE_VM.md) | [Profilage de la VM](changes/f04-profilage-vm/proposal.md) | Brouillon |
+| [F04](../docs/proposals/F04_PROFILAGE_VM.md) | [Profilage de la VM](changes/archive/2026-11-29-f04-profilage-vm/proposal.md) | Compteurs et outil de Resolver Atelier disponibles dans les sources |
 | [F05](../docs/proposals/F05_LIAISON_JEU_DIAGNOSTIC.md) | [Rechargement assisté](changes/f05-rechargement-assiste/proposal.md) | Réception livrée, rechargement à arbitrer |
 | [F06](../docs/proposals/F06_CONTRATS_FONCTIONS_HOTES.md) | [Contrats des fonctions hôtes](changes/f06-contrats-fonctions-hotes/proposal.md) | Brouillon |
 | [F07](../docs/proposals/F07_NOEUDS_UTILITAIRES.md) | [Nœuds utilitaires](changes/f07-noeuds-utilitaires/proposal.md) | Brouillon |

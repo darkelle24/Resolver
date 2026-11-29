@@ -4,7 +4,7 @@
 
 La [feuille de route OpenSpec](../../openspec/README.md#feuille-de-route-f01-à-f16) regroupe les propositions, leurs conceptions, leurs deltas et leurs tâches. Les fiches de ce dossier restent le contexte détaillé de chaque proposition.
 
-Les fiches préparées le 29 novembre 2026 documentent des pistes et indiquent leur état. Les premières livraisons de F05 et F12 sont disponibles dans les sources. Les guides courants décrivent les contrats utilisables.
+Les fiches préparées le 29 novembre 2026 documentent des pistes et indiquent leur état. Les premières livraisons de F04, F05 et F12 sont disponibles dans les sources. Les guides courants décrivent les contrats utilisables.
 
 Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque de [nœuds utilitaires](../NOMENCLATURE.md#noeuds-utilitaires). Chaque fiche présente le besoin, l'existant, les possibilités, les avantages et inconvénients, les conséquences pour les jeux consommateurs, trois exemples maximum et des critères de validation. Elles servent à choisir le prochain chantier. Les guides décrivent le comportement actuel du moteur. [Documentation de l'existant](../README.md)
 
@@ -15,7 +15,7 @@ Ce dossier rassemble des propositions de fonctionnalités et une bibliothèque d
 | [F01 — Profil de projet](F01_PROFIL_PROJET.md) | Adapter la palette et les formulaires aux vrais contrats du jeu. | Première piste d'ergonomie si le jeu possède des [nœuds](../NOMENCLATURE.md#noeud) personnalisés. | Moyenne à élevée |
 | [F02 — Tests de scénarios](F02_TESTS_SCENARIOS.md) | Tester les règles et conserver leurs cas de [régression](../NOMENCLATURE.md#ci-smoke) hors du jeu complet. | Premier socle d'exécution pour les tests de mods. | Élevée |
 | [F03 — Sous-graphes réutilisables](F03_SOUS_GRAPHES_REUTILISABLES.md) | Partager des formules paramétrées entre événements. | Après confirmation d'une duplication importante et mise en place de tests. | Très élevée |
-| [F04 — Profilage VM](F04_PROFILAGE_VM.md) | Mesurer instructions, [allocations](../NOMENCLATURE.md#allocation) [VM](../NOMENCLATURE.md#vm) et répétitions pour trouver les règles coûteuses. | Quand les [budgets](../NOMENCLATURE.md#budgets) ou les performances deviennent un problème observé. | Élevée |
+| [F04 — Profilage VM](F04_PROFILAGE_VM.md) | Mesurer les instructions, unités VM et passages propres à chaque expression. | Compteurs et visualisation disponibles dans les sources. | Élevée |
 | [F05 — Liaison de diagnostic](F05_LIAISON_JEU_DIAGNOSTIC.md) | Recevoir une [inspection](../NOMENCLATURE.md#inspection) depuis un dossier choisi. | Réception disponible dans les sources. Rechargement à concevoir. | Très élevée pour les commandes |
 | [F06 — Contrats de fonctions hôtes](F06_CONTRATS_FONCTIONS_HOTES.md) | Mieux vérifier et documenter les appels nommés vers le jeu. | Si le jeu expose beaucoup de fonctions qui ne sont pas déjà des nœuds documentés. | Élevée |
 | [F07 — Nœuds utilitaires](F07_NOEUDS_UTILITAIRES.md) | Ajouter progressivement [dictionnaires](../NOMENCLATURE.md#collections), parcours, [null](../NOMENCLATURE.md#null-any-unavailable), calculs et autres primitives génériques. | Commencer par les dictionnaires ; choisir les autres familles selon les besoins. | Moyenne par petit lot à élevée pour l'ensemble |
@@ -37,7 +37,7 @@ Les priorités supposent un jeu avec plusieurs événements et extensions de mod
 - F02 peut commencer par un runner console indépendant, sans interface [Inspector](../NOMENCLATURE.md#inspector) ni profil F01.
 - Une validation officielle dans l'éditeur F01 pourrait ensuite réutiliser F02 ; importer un [catalogue](../NOMENCLATURE.md#catalogue) ne suffit pas à exécuter ou valider tous les compilateurs du jeu.
 - F06 peut être développé séparément si l'usage des [fonctions nommées](../NOMENCLATURE.md#register-function) le justifie ; F01 et F02 pourraient ensuite exploiter ses contrats.
-- F04 devrait d'abord mesurer des compteurs, avant de multiplier les chronométrages. Les scénarios F02 rendraient les comparaisons plus utiles.
+- F04 fournit des compteurs déterministes. Les scénarios F02 pourraient fournir des cas de comparaison reproductibles.
 - F03 demande une vérification préalable des règles de portée, de [cache](../NOMENCLATURE.md#cache) et de provenance. Les tests F02 sont un préalable recommandé, sans imposer une nouvelle dépendance runtime entre paquets.
 - La réception de F05 utilise un dossier local. Commander un rechargement exige un adaptateur du chargeur du jeu et une revue propre à cette nouvelle frontière de sécurité.
 - F07 peut avancer par petits lots avec les tests existants du cœur, sans attendre l'atelier F02. La fiche regroupe les nœuds candidats et distingue leurs coûts.

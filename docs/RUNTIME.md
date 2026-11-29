@@ -12,7 +12,7 @@ après modification recompile la source. Il n'y a pas de surveillance de fichier
 en arrière-plan : le jeu choisit le moment du rechargement des mods.
 
 La [réception par dossier](EVENT_INSPECTION.md#receive-an-inspection-from-the-game)
-se déroule dans l'Inspector de bureau. Le chargeur Godot d'exemple publie
+se déroule dans Resolver Atelier pour Windows. Le chargeur Godot d'exemple publie
 l'export d'une invocation existante et conserve la maîtrise du rechargement.
 
 CompileFragment ne calcule son empreinte que sur le [fragment](NOMENCLATURE.md#fragment) sélectionné :
@@ -45,6 +45,8 @@ Les callbacks des nœuds enregistrés par [`RegisterNode`](NOMENCLATURE.md#regis
 | --- | --- | --- |
 | [`Explain`](NOMENCLATURE.md#explain) | `false` | Activer l'enregistrement de la trace réelle. |
 | [`MaxTraceSteps`](NOMENCLATURE.md#troncature) | 10 000 | Limiter l'historique enregistré ; le calcul continue. Zéro est autorisé. |
+| [`Profile`](NOMENCLATURE.md#profilage) | `false` | Mesurer les compteurs VM pour cet appel. |
+| `MaxProfileNodes` | 256 | Retenir les premiers nœuds rencontrés, de 0 à 1024 lignes. À zéro, seuls les totaux sont disponibles. |
 | `MaxInstructions` | 1 000 000 | Arrêter une invocation qui dépasse le nombre d'instructions VM. |
 | `MaxAllocatedValues` | 1 000 000 | Borner les unités cumulées d'[allocation](NOMENCLATURE.md#allocation) contrôlées par la VM. |
 | `MaxCollectionItems` | 16 384 | Borner les collections sur les chemins contrôlés par la VM. |
@@ -53,6 +55,40 @@ Les callbacks des nœuds enregistrés par [`RegisterNode`](NOMENCLATURE.md#regis
 Les quatre limites d'exécution doivent être strictement positives. En C#, des options invalides lèvent une erreur d'argument ; la [façade](NOMENCLATURE.md#facade) Godot renvoie un diagnostic `INVALID_ARGUMENT`.
 
 Les budgets ne contrôlent pas les allocations internes d'un callback natif, n'interrompent pas un callback bloquant et ne valident pas systématiquement la taille des valeurs injectées ou retournées par l'hôte. Ce sont des limites VM, pas un [confinement](NOMENCLATURE.md#capacite) complet. Voir [sécurité](SECURITY.md) et [diagnostics](DIAGNOSTICS.md) pour les distinctions entre limite d'exécution, limite de trace et [instantané](NOMENCLATURE.md#instantane-valeur) tronqué.
+
+## Profilage de la VM
+
+Activer `Profile` pour une [invocation](NOMENCLATURE.md#invocation) ciblée sur un script déjà compilé. Le profil et la trace sont indépendants. La VM effectue un seul passage et produit le même résultat et les mêmes effets hôtes qu’avec le profilage désactivé.
+
+```csharp
+var result = engine.Execute(script, variables, new VmExecutionOptions { Profile = true });
+if (result.Profile is { } profile)
+    File.WriteAllText("invocation.profile.json", profile.ToJson());
+```
+
+```gdscript
+var options = load("res://addons/resolver/src/godot/VmExecutionOptionsObject.cs").new()
+options.Profile = true
+var result = engine.Execute(script, variables, options)
+if result.HasProfile():
+    var export = FileAccess.open("user://invocation.profile.json", FileAccess.WRITE)
+    if export != null:
+        export.store_string(result.GetProfileJson(false))
+```
+
+| Compteur | Règle de lecture |
+| --- | --- |
+| `instructions` | Nombre d’instructions distribuées, y compris les sauts, les entrées et sorties et l’instruction distribuée qui échoue. Une instruction bloquée par `MaxInstructions` n’est pas distribuée. |
+| `allocation_units` | Unités inscrites au budget VM. Une charge positive qui provoque `ALLOCATION_LIMIT` figure dans le total, qui peut donc dépasser le budget. Le compteur s’exprime en unités VM. |
+| `nodes[].entries` | Nombre d’instructions d’entrée distribuées pour le nœud compilé. Une boucle peut répéter ces entrées. Une entrée ne garantit pas une sortie réussie. |
+| `nodes[].instructions`, `nodes[].allocation_units` | Coûts propres attribués par la table des instructions. Les coûts des enfants ont leurs propres lignes. |
+| `omitted_*`, `unattributed_*` | Coût des nœuds écartés par le plafond et coût du bytecode sans nœud source, respectivement. Leur somme avec les lignes mesurées redonne les totaux. |
+
+Le rapport `resolver.vm-profile` de `format_version` 1 contient `invocation_id`, l’identité du script et la provenance de chaque nœud mesuré. L’export dédié contient des compteurs et des références de source. Il peut donc révéler des chemins locaux. Les variables, paramètres et résultats du jeu n’y figurent pas. Pour partager uniquement ces mesures, exporter `Profile.ToJson()` ou `GetProfileJson()`.
+
+`partial` signale un échec VM (`error_code`), des nœuds omis (`truncated`) ou une identité abrégée (`identity_truncated`). La taille des métadonnées peut limiter le détail avant le nombre de nœuds prévu par `MaxProfileNodes`. Dans ce cas, `detail_limited_by_size` le signale et les coûts omis restent dans les totaux. Les lignes déjà retenues continuent d’être alimentées. Pour borner l’export dédié à 8 Mio, les champs d’identité textuels sont abrégés au-delà de 4 096 unités UTF-16 et les empreintes d’origine sont conservées. Une branche inactive ne génère pas de ligne. Un rejet des arguments avant l’entrée dans la VM ne génère pas de profil. En cas d’erreur de conversion Godot après l’appel, la façade retourne l’erreur de conversion avec le rapport VM déjà constitué.
+
+L’onglet **VM profiling** de Resolver Atelier lit l’export localement dans l’application Electron ou le navigateur, avec un plafond de 8 Mio pour l’import dédié. Il accepte également les résultats d’exécution et les inspections qui contiennent un rapport. L’exemple inclus provient d’une exécution réelle du moteur. [Parcours de profilage](../tools/trace-viewer/README.md#profile-vm-execution).
 
 ## Sources du contrat
 

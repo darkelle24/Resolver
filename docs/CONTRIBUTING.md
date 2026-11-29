@@ -17,7 +17,8 @@ dotnet build Resolver.csproj
 
 Le lanceur retourne un code non nul en cas d'échec. `Resolver.csproj` compile l'[adaptateur](NOMENCLATURE.md#facade) autonome ; cela ne remplace pas le contrôle de son paquet dans un projet [Godot](NOMENCLATURE.md#godot-gdscript) consommateur.
 
-## Vérifier l'Inspector
+<a id="vérifier-linspector"></a>
+## Vérifier Resolver Atelier
 
 ```powershell
 npm.cmd --prefix tools/trace-viewer ci
@@ -25,7 +26,7 @@ npm.cmd --prefix tools/trace-viewer test
 npm.cmd --prefix tools/trace-viewer run build
 ```
 
-Sous un shell Unix, utiliser `npm` à la place de `npm.cmd`. Les prérequis [Node](NOMENCLATURE.md#nodejs) et commandes d'ouverture/packaging sont dans le [guide de l'Inspector](../tools/trace-viewer/README.md#develop-and-build). La commande de [build](NOMENCLATURE.md#build-msbuild) exécute aussi les contrôles du [bundle](NOMENCLATURE.md#inspection) et de sa politique de contenu hors ligne.
+Sous un shell Unix, utiliser `npm` à la place de `npm.cmd`. Les prérequis [Node](NOMENCLATURE.md#nodejs) et commandes d'ouverture et de packaging figurent dans le [guide de Resolver Atelier](../tools/trace-viewer/README.md#develop-and-build). La commande de [build](NOMENCLATURE.md#build-msbuild) exécute aussi les contrôles du [bundle](NOMENCLATURE.md#inspection) et de sa politique de contenu hors ligne.
 
 ## Régénérer les contrats et exemples
 

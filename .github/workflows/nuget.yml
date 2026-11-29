@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check inspection examples and viewer model
+      - name: Check inspection examples
         shell: pwsh
         run: |
           $examples = Join-Path $env:RUNNER_TEMP 'resolver-inspection-examples.js'
@@ -44,14 +44,13 @@ jobs:
           $expected = (Get-Content tools/trace-viewer/examples.js -Raw).Replace("`r`n", "`n")
           $actual = (Get-Content -LiteralPath $examples -Raw).Replace("`r`n", "`n")
           if ($expected -cne $actual) { throw 'Regenerate tools/trace-viewer/examples.js from the engine.' }
-          node --test tools/trace-viewer/model.test.cjs tools/trace-viewer/comparison.test.cjs tools/trace-viewer/desktop/main.test.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'Viewer model checks failed.' }
-      - name: Install and build Angular inspector
+      - name: Test and build Resolver Atelier
         working-directory: tools/trace-viewer
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
           npm ci --no-audit --no-fund
+          npm test
           npm run build
       - name: Check committed node catalog
         shell: pwsh
