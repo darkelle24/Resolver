@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "docs/MAINTENANCE.md": {
-    "mtime": 1795946935.049889,
-    "seen": 1795946968.1272066,
-    "ast_hash": "78ee0872421f806f1ea058c0b2a37666",
+    "mtime": 1795947084.8100977,
+    "seen": 1795947215.9629154,
+    "ast_hash": "727ac0c0d45c68b6f885dee8bead2ada",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/spek-pages.yml": {
-    "mtime": 1795946847.5685387,
-    "seen": 1795946968.1272066,
-    "ast_hash": "fc4c00d284a70e5a2aa370d372d052b0",
+    "mtime": 1795947192.642437,
+    "seen": 1795947215.9629154,
+    "ast_hash": "b477d01ba1a28e941842c88fbebc3720",
     "semantic_hash": ""
   },
   "openspec/changes/f01-profil-projet/.openspec.yaml": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   "tools/external/install_spek.py": {
-    "mtime": 1795946862.6234155,
-    "seen": 1795946968.1272066,
-    "ast_hash": "ac853b982c47e9ba988303ce0c7ebbb1",
+    "mtime": 1795947192.4955187,
+    "seen": 1795947215.9629154,
+    "ast_hash": "1093b65227bf539b3148d4a6b8bf6790",
     "semantic_hash": ""
   },
   ".agents/skills/openspec-apply-change/SKILL.md": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "tools/external/README.md": {
-    "mtime": 1795946933.5502236,
-    "seen": 1795946968.1272066,
-    "ast_hash": "ae3860e4a442d7861c8d92afe3a4cf60",
+    "mtime": 1795947023.7054603,
+    "seen": 1795947215.9629154,
+    "ast_hash": "1354af7bb03b027d76c031e5474b7fb1",
     "semantic_hash": ""
   },
   "tools/external/ccusage.md": {
@@ -2148,9 +2148,15 @@
     "semantic_hash": ""
   },
   "tools/external/spek.md": {
-    "mtime": 1795946933.8501225,
-    "seen": 1795946968.1272066,
-    "ast_hash": "d413df547979ad90e0be75ad6f5fac14",
+    "mtime": 1795947192.7909243,
+    "seen": 1795947215.9629154,
+    "ast_hash": "7374c58b42c747139cec5fb946a51992",
+    "semantic_hash": ""
+  },
+  "tools/external/_spek_site.py": {
+    "mtime": 1795947192.346135,
+    "seen": 1795947215.9629154,
+    "ast_hash": "ce240cef9a73e7f6955c7a11dc445b8d",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {

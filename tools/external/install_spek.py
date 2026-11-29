@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from _project import ARTIFACTS, OPENSPEC_PACKAGE, OPENSPEC_VERSION, ROOT
 from _project import command, local_environment, main, node, npm_cli, run
+from _spek_site import link_to_repository
 
 
 VERSION = "v1.21.0"
@@ -66,6 +67,8 @@ def install(arguments):
             node_path, tsx, SOURCE / "scripts" / "build-demo.ts", "--repo-dir", ROOT,
             "--output", output, "--title", "Resolver — Spécifications OpenSpec",
         ], cwd=SOURCE, env=environment)
+        revision = os.environ.get("GITHUB_SHA", "main")
+        link_to_repository(output, revision)
         output.replace(SITE)
     print(f"Site Spek : {SITE}")
 

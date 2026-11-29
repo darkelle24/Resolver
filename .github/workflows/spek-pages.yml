@@ -6,6 +6,7 @@ on:
     paths:
       - 'openspec/**'
       - 'tools/external/_project.py'
+      - 'tools/external/_spek_site.py'
       - 'tools/external/install_spek.py'
       - '.github/workflows/spek-pages.yml'
   workflow_dispatch:

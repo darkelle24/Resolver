@@ -15,7 +15,7 @@ Ce journal s'adresse aux jeux et bibliothèques qui utilisent Resolver. Il décr
 
 ### Documentation
 
-- [Outils de développement du dépôt](tools/external/README.md) sur Windows et Linux, avec rapports de consommation ccusage et consultation des spécifications via [Spek](https://darkelle24.github.io/Resolver/). **Maintenance — aucune action requise pour les projets consommateurs**.
+- [Outils de développement du dépôt](tools/external/README.md) sur Windows et Linux, avec rapports de consommation ccusage et consultation des spécifications via [Spek](https://darkelle24.github.io/Resolver/). Les liens du site ouvrent les fichiers dans la révision publiée. **Maintenance — aucune action requise pour les projets consommateurs**.
 - [OpenSpec](openspec/README.md) regroupe les contrats actuels du moteur, de l’adaptateur Godot et de l’Inspector, ainsi que les changements proposés F01 à F16. L’architecture relie chaque capacité à ses sources. **Maintenance — aucune action requise pour les projets consommateurs**.
 - Les [propositions de l'Atelier Resolver](docs/proposals/F12_INTERFACE_ATELIER.md) présentent trois maquettes d'interface et détaillent les parcours pour lire, créer, modifier et utiliser les outils. Aucune action requise pour les projets consommateurs.
 - Ajout de la [nomenclature des termes](docs/NOMENCLATURE.md), dans le fichier `NOMENCLATURE.md`, avec définitions françaises des noms techniques et liens directs depuis les guides, les contrats et les propositions. Les API, formats JSON et paquets restent inchangés. **Action :** utiliser les liens de définition pour lire la documentation ; aucune adaptation des projets consommateurs.
