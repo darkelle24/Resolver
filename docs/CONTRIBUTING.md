@@ -4,7 +4,7 @@
 
 [Sommaire](README.md) · [Architecture](ARCHITECTURE.md) · [Maintenance documentaire par commit](MAINTENANCE.md)
 
-Les [installateurs des outils externes](../tools/external/README.md) configurent ccusage, Spek, OpenSpec et Graphify pour ce dépôt sur Windows et Linux.
+Les [installateurs des outils externes](../tools/external/README.md) configurent ccusage, Spek, OpenSpec, Graphify et RTK pour ce dépôt sur Windows et Linux.
 
 ## Vérifier les sources
 

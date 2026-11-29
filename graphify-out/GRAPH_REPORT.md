@@ -1,17 +1,17 @@
 # Graph Report - Resolver  (2026-11-29)
 
 ## Corpus Check
-- 354 files · ~158,303 words
+- 356 files · ~158,733 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 60 file(s) not represented in the graph (top: .uid 47, (none) 8, .props 2)
 
 ## Summary
-- 3394 nodes · 6634 edges · 244 communities (214 shown, 30 thin omitted)
+- 3406 nodes · 6656 edges · 226 communities (200 shown, 26 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 761 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3634073f`
+- Built from commit: `9689c78b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,12 +26,13 @@
 - VM.BuildError
 - Operators
 - publish
+- AdditionOperator.Evaluate
 - options
 - app.component.ts
 - Type
 - VmCompilationResult
 - VmExecutionOptions
-- VmEngineNode
+- VmNodeParameterDefinition
 - ExecuteInstructionGenerator
 - package.json
 - Resolver
@@ -40,10 +41,10 @@
 - VmTraceNodeObject
 - CompiledScript
 - model.js
-- VmNodeDefinitionObject
+- ConsoleLogSystem
 - workspace.d.ts
 - VmFragmentJson.Serialize
-- system_runtime_compilerservices
+- VMRuntime
 - editor.test.cjs
 - VmValueSnapshot
 - AppComponent
@@ -51,14 +52,14 @@
 - VmNodeCompilationContext
 - main.test.cjs
 - workspace.js
-- VmExplanation
-- RuleNode.cs
+- ScriptVector2I
+- ScriptVector3I
 - RuleNode
 - Assembler
 - Generator.csproj
 - EditorComponent
 - VmNodeKind
-- openspec/README.md
+- F01_PROFIL_PROJET.md
 - F01 — Profil de projet et éditeur adapté au jeu
 - deploy
 - Audit du dépôt Resolver
@@ -66,18 +67,19 @@
 - VmExecutionResultObject
 - VmCompilationMetadata
 - F02 — Atelier de scénarios et tests de régression
-- VmSourceLocation
+- Revue EGM — nomenclature et liens documentaires
 - Static fragment validation
 - F03 — Bibliothèque de sous-graphes paramétrés
 - F04 — Profilage des événements et consommation de la VM
 - files.test.cjs
-- IReadOnlyList
-- DynValue
+- Type
+- DynValueConverter.ToVariant
 - VmExecutionResult
 - F06 — Contrats typés pour les fonctions hôtes
 - F07 — Bibliothèque de nœuds utilitaires
 - VmNodeInputDefinition
-- VmCompiledScriptObject
+- ScriptColor
+- ScriptVector3
 - VmJsonObject
 - EGM review: static fragment validation
 - ScriptVector2
@@ -86,23 +88,23 @@
 - F08 — Analyse statique des valeurs et du flux
 - Resolver.Godot.Smoke.csproj
 - NOMENCLATURE.md
-- Frame
+- GodotScriptConversions
 - VM
 - .close
 - F09 — Plans d'actions et effets différés
-- VmCompilationError
+- Compilation.Expression
 - F10 — Diagnostic de compatibilité et migration assistée des mods
 - Catalogue et extensions du jeu
 - build
-- Resolver.csproj
-- VmNodeCatalogObject
+- Explorateur de projet
+- VmJsonObject
 - _project.py
 - Findings and resolution
 - Langage et données
 - Revue EGM — documentation organisée et changelog consommateur
-- RefCounted
+- VmEngineNode
 - system_text_json
-- VmNodeRegistrationResultObject
+- VmErrorObject.Wrap
 - VmNodeArguments
 - VmBytecodeInstructionObject
 - Contribuer et vérifier une modification
@@ -115,14 +117,14 @@
 - Findings and resolution
 - Findings and resolution
 - scripts
-- reviews/README.md
-- Compilation.Expression
+- Tâches — Profilage de la VM
+- RuleNodeProcessor.ProcessJson
 - inspection-exchange.test.cjs
 - Event preparation and local inspection
 - Revue EGM — grandes fonctionnalités proposées
 - VmNodeSyntax
 - inspection-exchange-ui.test.cjs
-- F05_LIAISON_JEU_DIAGNOSTIC.md
+- Revue EGM — F05, réception locale d'une inspection
 - Distribution et travail sur le dépôt
 - Requirement: Documenter les opérations candidates de dictionnaire
 - DefaultExposedMethods.RegisterDefaults
@@ -144,33 +146,32 @@
 - EGM local variable review
 - RuleNodeMeta
 - config.yaml
-- VmError
+- Initializer.Initialize
 - Requirements
-- ValidationContext
-- Dictionary
+- VariadicInputAttribute
+- Revue EGM — nœuds utilitaires, analyse, effets différés et migration
 - Extensions et objets du jeu
 - Diagnostics, traces et provenance
-- ClampOpcode.Execute
+- Tâches — Nœuds utilitaires
 - Requirement: Attendre et ouvrir une capture depuis le bureau
 - VmNodeInfo
 - F12 — Interface de l'Atelier Resolver
 - F13 — Ouverture et lecture des documents
-- F14 — Création guidée de documents
-- VariadicInputAttribute
+- Tâches — Suite de l’interface de l’Atelier
+- InputFieldAttribute
 - F15 — Modification et conservation des brouillons
 - FileBridge
 - dependencies
-- F16 — Catalogue et accès contextuel aux outils
-- VmPreparationResultObject
+- F10_MIGRATION_MODS.md
+- Tâches — Lecture des documents
 - Accueil par actions
 - Document au centre
-- VmError
+- VMException
 - Requirements
-- GodotHostObjects
+- GodotLogSystem
 - StaticFieldAttribute
-- VmErrorObject.Wrap
+- VmExecutionErrorObject
 - F02_TESTS_SCENARIOS.md
-- F09_EFFETS_DIFFERES.md
 - F01 — Profil de projet
 - F02 — Tests de scénarios
 - F03 — Sous-graphes paramétrés
@@ -189,7 +190,6 @@
 - F15 — Modification et brouillons
 - F16 — Catalogue et accès aux outils
 - Diagnostics, inspection et comparaison
-- VmCompilationMetadataObject
 - Requirement: Exécuter un scénario avec des capacités simulées
 - Effets différés — delta
 - Migration assistée des mods — delta
@@ -199,53 +199,36 @@
 - Event inspection: completion and EGM validation
 - Conception — Profil de projet
 - Requirement: Profil de projet explicite
-- Conception — Tests de scénarios
 - Requirement: Résoudre des sous-graphes paramétrés
 - Requirement: Collecter des compteurs de VM sur demande
 - Conception — Rechargement assisté
 - Conception — Contrats des fonctions hôtes
 - Requirement: Vérifier les signatures hôtes déclarées
 - Conception — Nœuds utilitaires
-- Conception — Analyse statique avancée
 - Requirement: Signaler les constats de lint avec leur certitude
 - Conception — Effets différés
 - Conception — Migration assistée des mods
 - Conception — Nœud de mémoïsation
 - Requirement: Réutiliser un résultat déterministe avec une clé typée
 - Conception — Suite de l’interface de l’Atelier
-- f12-interface-atelier/specs/atelier-inspector/spec.md
+- 2026-11-29_OPENSPEC_ARCHITECTURE_REVIEW.md
 - Conception — Lecture des documents
 - Requirement: Ouvrir explicitement une source courante depuis une capture
-- Conception — Création guidée
+- F14_CREATION_DOCUMENTS.md
 - Requirement: Prévisualiser le modèle et la destination d’un nouveau brouillon
 - Conception — Modification et brouillons
 - Requirement: Récupérer une copie identifiée d’un brouillon invalide
 - Conception — Catalogue et accès aux outils
 - Requirement: Expliquer les entrées et conditions d’accès des outils
-- VmExecutionOptionsObject
-- Architecture de Resolver
-- IVmJsonNodeCompiler
-- Revue EGM de l’adoption d’OpenSpec dans Resolver
-- Constats à traiter
-- Tâches — Contrats des fonctions hôtes
 - Tâches — Analyse statique avancée
-- F11_NOEUD_MEMOIZE.md
-- OpenSpec dans Resolver
-- VmValueCastException
-- InRangeOpcode.Execute
-- VmCompilationErrorObject
+- openspec/README.md
 - Corrections de l’audit et vérification EGM
 - Conception — Sous-graphes paramétrés
 - Conception — Profilage de la VM
-- VmJsonInstructionObject
-- Tâches — Migration assistée des mods
 - get
 - visit
-- Resolver.Tests.csproj
 - electron
 - visit
-- NegOpcode.Execute
-- NotOpcode.Execute
 - InspectionExchange
 - engines
 
@@ -262,53 +245,65 @@
 10. `CompiledScript` - 42 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Compilation et VmJsonCompiler` --references--> `VmJsonCompiler`  [INFERRED]
-  docs/NOMENCLATURE.md → src/central/compiler/VmJsonCompiler.cs
 - `Registre et VmNodeRegistry` --references--> `VmNodeRegistry`  [INFERRED]
   docs/NOMENCLATURE.md → src/central/nodes/VmNodeRegistry.cs
-- `Scenario: Appel depuis GDScript` --references--> `VmEngineNode`  [INFERRED]
-  openspec/specs/distribution-godot/spec.md → src/godot/VmEngineNode.cs
-- `Instantané de valeur et VmValueSnapshot` --references--> `VmValueSnapshot`  [INFERRED]
-  docs/NOMENCLATURE.md → src/central/diagnostics/VmValueSnapshot.cs
 - `NuGet, paquet, DLL et assembly` --references--> `VmEngine`  [INFERRED]
   docs/NOMENCLATURE.md → src/central/runtime/VmEngine.cs
+- `Façade, adaptateur et wrapper` --references--> `VmPreparationResultObject`  [INFERRED]
+  docs/NOMENCLATURE.md → src/godot/VmPreparationResultObject.cs
+- `Scenario: Appel depuis GDScript` --references--> `VmEngineNode`  [INFERRED]
+  openspec/specs/distribution-godot/spec.md → src/godot/VmEngineNode.cs
+- `Métadonnées / metadata` --references--> `VmCompilationMetadata`  [INFERRED]
+  docs/NOMENCLATURE.md → src/central/compiler/VmCompilationMetadata.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (244 total, 30 thin omitted)
+## Communities (226 total, 26 thin omitted)
 
 ### Community 0 - "IOpcode"
 Cohesion: 0.08
-Nodes (21): IOpcode, NeqOpcode, AssertBoolOpcode, AssertNodeInputOpcode, CallFunctionOpcode, EnterNodeOpcode, ExitNodeOpcode, InvokeNodeOpcode (+13 more)
+Nodes (22): IOpcode, OpcodeAttribute, Id, AssertBoolOpcode, AssertNodeInputOpcode, CallFunctionOpcode, EnterNodeOpcode, ExitNodeOpcode (+14 more)
+
+### Community 1 - "system_collections_generic"
+Cohesion: 0.18
+Nodes (3): VMRuntime.Diagnostics, VMRuntime.GodotApi, GodotJsonFragment
+
+### Community 2 - "VM.Execute"
+Cohesion: 0.15
+Nodes (4): Stack, VmValueCastException, ActualType, ExpectedType
 
 ### Community 3 - "OpcodeId"
 Cohesion: 0.04
 Nodes (51): OpcodeId, Add, ArrayConcat, ArrayContains, ArrayGet, ArrayLength, ArrayPush, ArrayRemoveAt (+43 more)
 
 ### Community 4 - "ValueType"
-Cohesion: 0.07
-Nodes (22): Conversion, cast et promotion numérique, ConversionTable, ValueConverterFn, AdditionOperator, ModuloOperator, NegateOperator, NotOperator, UnaryOperator (+14 more)
+Cohesion: 0.09
+Nodes (19): Conversion, cast et promotion numérique, ConversionTable, ValueConverterFn, AdditionOperator, ModuloOperator, ValueType, Array, Bool (+11 more)
 
 ### Community 5 - "VmSourceLocation"
-Cohesion: 0.11
-Nodes (12): VmErrorObject, Code, Kind, Message, Source, VmSourceLocationObject, ByteColumn, File (+4 more)
+Cohesion: 0.12
+Nodes (14): VmSourceLocation, ByteColumn, File, HasPosition, Line, Path, Source, VmSourceLocationObject (+6 more)
 
 ### Community 6 - "RuleNodeProcessor.ProcessJson"
-Cohesion: 0.24
+Cohesion: 0.23
 Nodes (4): RuleParseException, RuleNodeFactory, VmCompilationException, Error
 
 ### Community 7 - "VM.BuildError"
-Cohesion: 0.11
-Nodes (22): Diagnostic, VmError et INVALID_ARGUMENT, VmBytecodeInstructionContext, Inputs, InstructionIndex, Opcode, Operands, VmDivisionByZeroError, VmExecutionError (+14 more)
+Cohesion: 0.17
+Nodes (13): Diagnostic, VmError et INVALID_ARGUMENT, VmDivisionByZeroError, VmExecutionError, BytecodeInstruction, JsonInstruction, Kind, VmHostCallError, Method (+5 more)
 
 ### Community 8 - "Operators"
-Cohesion: 0.10
-Nodes (11): EqualOperator, NotEqualOperator, GreaterOrEqualOperator, GreaterThanOperator, LessOrEqualOperator, LessThanOperator, DivisionOperator, MultiplicationOperator (+3 more)
+Cohesion: 0.08
+Nodes (16): DynValue, IsArray, IsDict, IsNull, RefValue, Type, EqualOperator, NotEqualOperator (+8 more)
 
 ### Community 9 - "publish"
 Cohesion: 0.06
 Nodes (36): ELECTRON_SKIP_BINARY_DOWNLOAD, NUGET_API_KEY, jobs, package, publish, name, on, pull_request (+28 more)
+
+### Community 10 - "AdditionOperator.Evaluate"
+Cohesion: 0.16
+Nodes (3): DivisionOperator, MultiplicationOperator, SubtractionOperator
 
 ### Community 11 - "options"
 Cohesion: 0.06
@@ -319,23 +314,23 @@ Cohesion: 0.07
 Nodes (14): Comparison, ComparisonRow, DiagnosticComparison, DiagnosticComparisonRow, ExchangeResult, ExchangeState, DiagnosticError, Inspection (+6 more)
 
 ### Community 13 - "Type"
-Cohesion: 0.17
-Nodes (6): VmJson, ErrorConverter, ErrorConverterFactory, TraceConverterFactory, TraceInputConverter, ExposedMethodRegistry
+Cohesion: 0.19
+Nodes (5): VmJson, ErrorConverter, ErrorConverterFactory, TraceConverterFactory, TraceInputConverter
 
 ### Community 14 - "VmCompilationResult"
-Cohesion: 0.15
-Nodes (6): VmNodeRegistration, VmNodeRegistry, VmNodeRegistrySnapshot, VmEngine, Nodes, ValidationTests
+Cohesion: 0.18
+Nodes (3): VmNodeRegistration, VmNodeRegistry, VmNodeRegistrySnapshot
 
 ### Community 15 - "VmExecutionOptions"
 Cohesion: 0.13
 Nodes (15): Budget, plafond et VmExecutionOptions, Budgets par défaut, Cache et changement du JSON, Deux types de callbacks, Effets déjà produits en cas d'échec, Exécution, cache et limites, Sources du contrat, Tables par invocation, références et concurrence (+7 more)
 
-### Community 16 - "VmEngineNode"
-Cohesion: 0.16
-Nodes (5): VmCompilationResultObject, Success, VmEngineNode, CoreEngine, LogErrors
+### Community 16 - "VmNodeParameterDefinition"
+Cohesion: 0.12
+Nodes (14): VmLiteralTypeDefinition, Components, Description, Tag, VmNodeParameterDefinition, AcceptedTypes, DefaultValue, Description (+6 more)
 
 ### Community 17 - "ExecuteInstructionGenerator"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (3): ExecuteInstructionGenerator, OpcodeTypeReceiver, CandidateTypes
 
 ### Community 18 - "package.json"
@@ -347,52 +342,52 @@ Cohesion: 0.25
 Nodes (8): Catalogue JSON des nœuds disponibles, Commencer, Distribution NuGet, Documentation organisée, Maintenance documentaire, Modèle de confiance, Resolver, Vérification
 
 ### Community 20 - "VmTraceNode"
-Cohesion: 0.12
-Nodes (20): VmTraceNode et VmTraceInput, VmTraceChild, Node, VmTraceInput, VmTraceLiteral, Value, VmTraceNode, Error (+12 more)
+Cohesion: 0.14
+Nodes (19): VmTraceNode et VmTraceInput, VmTraceChild, Node, VmTraceInput, VmTraceLiteral, Value, VmTraceNode, Error (+11 more)
 
 ### Community 21 - "VmNodeDefinition"
-Cohesion: 0.09
-Nodes (18): VmNodeDefinition, Aliases, Category, Deprecated, Description, Evaluation, Examples, Inputs (+10 more)
+Cohesion: 0.07
+Nodes (24): RegisterNode, IVmJsonNode et VmNodeArguments, IVmJsonNode, Definition, VmNodeDefinition, Aliases, Category, Deprecated, Description (+16 more)
 
 ### Community 22 - "VmTraceNodeObject"
-Cohesion: 0.15
-Nodes (12): Tree, VmTraceInputObject, Kind, Node, Occurrences, VmTraceNodeObject, ExecutionId, NodeId (+4 more)
+Cohesion: 0.13
+Nodes (14): Tree, VmTraceInputObject, Kind, Node, Occurrences, VmTraceNodeObject, Error, ExecutionId (+6 more)
 
 ### Community 23 - "CompiledScript"
-Cohesion: 0.08
-Nodes (24): Ajouts, Changelog de Resolver, Documentation, Fonctionnalités présentes dans le socle actuel, Non publié, Repères de compatibilité pour l'adoption, CompiledScript, Bytecode (+16 more)
+Cohesion: 0.05
+Nodes (36): Ajouts, Changelog de Resolver, Documentation, Fonctionnalités présentes dans le socle actuel, Non publié, Repères de compatibilité pour l'adoption, CompiledScript, Bytecode (+28 more)
 
 ### Community 24 - "model.js"
 Cohesion: 0.15
 Nodes (18): attachSource(), errorShape(), formatSource(), isTrace(), logicalPath(), nearestLocation(), normalize(), addDiagnostic() (+10 more)
 
-### Community 25 - "VmNodeDefinitionObject"
-Cohesion: 0.08
-Nodes (19): Nodes, VmNodeDefinitionObject, Aliases, Category, Deprecated, Description, Evaluation, ExamplesJson (+11 more)
+### Community 25 - "ConsoleLogSystem"
+Cohesion: 0.24
+Nodes (4): ILogSystem, ConsoleLogSystem, LogManager, Current
 
 ### Community 26 - "workspace.d.ts"
 Cohesion: 0.07
 Nodes (3): Draft, NodeRow, TourState
 
-### Community 28 - "system_runtime_compilerservices"
-Cohesion: 0.06
-Nodes (13): ArrayConcatOpcode, ArrayLengthOpcode, ArrayPushOpcode, NewArrayOpcode, EqOpcode, GeOpcode, JumpOpcode, NewDictOpcode (+5 more)
+### Community 28 - "VMRuntime"
+Cohesion: 0.04
+Nodes (24): VMRuntime, ArrayConcatOpcode, ArrayLengthOpcode, ArrayPushOpcode, NewArrayOpcode, EqOpcode, GeOpcode, GtOpcode (+16 more)
 
 ### Community 29 - "editor.test.cjs"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (11): assert, compiled, {createRequire}, editor(), fs, path, requireSource, source (+3 more)
 
 ### Community 30 - "VmValueSnapshot"
-Cohesion: 0.13
-Nodes (12): VmValueSnapshot, Truncated, Type, Value, Inputs, Inputs, Literal, Output (+4 more)
+Cohesion: 0.12
+Nodes (13): Instantané de valeur et VmValueSnapshot, VmValueSnapshot, Truncated, Type, Value, Inputs, Inputs, Literal (+5 more)
 
 ### Community 32 - "EGM — dérive de la documentation et du changelog"
 Cohesion: 0.11
 Nodes (18): AGENTS.md, CHANGELOG.md, docs/ARCHITECTURE.md, docs/CONTRIBUTING.md, docs/DIAGNOSTICS.md, docs/DISTRIBUTION.md, docs/EVENT_INSPECTION.md, docs/EXTENSIONS.md (+10 more)
 
 ### Community 33 - "VmNodeCompilationContext"
-Cohesion: 0.24
-Nodes (4): VmNodeCompilationContext, Definition, Parameters, Position
+Cohesion: 0.18
+Nodes (9): RegisterCompilerNode et IVmJsonNodeCompiler, IVmJsonNodeCompiler, Definition, VmNodeCompilationContext, Definition, Parameters, Position, WhenNode (+1 more)
 
 ### Community 34 - "main.test.cjs"
 Cohesion: 0.13
@@ -402,29 +397,25 @@ Nodes (13): { app, BrowserWindow, Menu, session, dialog, ipcMain }, files, inspe
 Cohesion: 0.17
 Nodes (8): checkText(), createDraft(), edit(), fileName(), history(), parse(), redo(), undo()
 
-### Community 36 - "VmExplanation"
-Cohesion: 0.09
-Nodes (21): Invocation, Execute et VmExecutionResult, VmExplanation, FormatVersion, InspectionIdentity, IsFragment, MetadataHash, RegistryHash, RegistryVersion (+13 more)
-
 ### Community 38 - "RuleNode"
-Cohesion: 0.17
-Nodes (9): RuleNode, JsonPath, NodeId, InputFieldAttribute, AcceptedTypes, Description, Name, Required (+1 more)
+Cohesion: 0.27
+Nodes (3): RuleNode, JsonPath, NodeId
 
 ### Community 39 - "Assembler"
-Cohesion: 0.11
+Cohesion: 0.18
 Nodes (10): Assembler, ArrayContainsOpcode, ArrayGetOpcode, ArrayRemoveAtOpcode, ArraySetOpcode, MakeArrayOpcode, JumpIfFalseOpcode, JumpIfTrueOpcode (+2 more)
 
 ### Community 40 - "Generator.csproj"
-Cohesion: 0.40
-Nodes (4): netstandard2.0, Microsoft.NET.Sdk, Microsoft.CodeAnalysis.Analyzers (3.3.4), Microsoft.CodeAnalysis.CSharp (4.8.0)
+Cohesion: 0.10
+Nodes (14): Architecture de Resolver, Frontières, Où intervenir, Valider une modification, Événement et outillage, netstandard2.0, Microsoft.NET.Sdk, Darkelle.Resolver.Core ([$(Version)]) (+6 more)
 
 ### Community 42 - "VmNodeKind"
 Cohesion: 0.12
 Nodes (16): VmNodeKind, And, Array, Call, Callback, Constant, CustomCompiler, GetLocal (+8 more)
 
-### Community 43 - "openspec/README.md"
-Cohesion: 0.05
-Nodes (31): Exemple, Explorateur de projet, Parcours, À vérifier, 1. Arbitrage, 2. Livraison après sélection, Tâches — Profil de projet, Workflow follow-up (+23 more)
+### Community 43 - "F01_PROFIL_PROJET.md"
+Cohesion: 0.14
+Nodes (8): 1. Arbitrage, 2. Livraison après sélection, Tâches — Profil de projet, Workflow follow-up, 1. Arbitrage, 2. Livraison après sélection, Tâches — Modification et brouillons, Workflow follow-up
 
 ### Community 44 - "F01 — Profil de projet et éditeur adapté au jeu"
 Cohesion: 0.12
@@ -435,24 +426,28 @@ Cohesion: 0.06
 Nodes (37): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, environment, if (+29 more)
 
 ### Community 46 - "Audit du dépôt Resolver"
-Cohesion: 0.18
-Nodes (11): Legacy et RuleNodeProcessor, Architecture : ce qui fonctionne bien, Audit du dépôt Resolver, Avis général, Documentation et maintenance : améliorations proportionnées, Limites de l’audit, Livraison et CI : appréciation, Méthode et périmètre (+3 more)
+Cohesion: 0.13
+Nodes (15): A1 — P1 — Plusieurs méthodes Godot autorisées par défaut sont inutilisables, A2 — P2 — Le README étend trop la portée des limites de taille, A3 — P2 — Les capacités accordées aux objets Godot doivent être explicites, A4 — P2 avant publication publique — Licence et métadonnées à décider, A5 — P3 — La procédure de montée de version oublie le workflow, A6 — P3 — La vérification locale d’un paquet peut réutiliser une ancienne version, Audit du dépôt Resolver, Avis général (+7 more)
+
+### Community 47 - "ValidationTests.Register"
+Cohesion: 0.13
+Nodes (5): VmEngine, Nodes, InspectionTests, LocalVariableTests, ValidationTests
 
 ### Community 48 - "VmExecutionResultObject"
-Cohesion: 0.19
-Nodes (3): VmExecutionResultObject, Success, Value
+Cohesion: 0.08
+Nodes (17): Invocation, Execute et VmExecutionResult, VmExecutionResult, Error, Explanation, Success, Value, ValueSnapshot, VmExecutionOptionsObject (+9 more)
 
 ### Community 49 - "VmCompilationMetadata"
-Cohesion: 0.12
-Nodes (13): VmCompilationMetadata, EffectiveId, RootPath, ScriptId, SourceFile, SourceMap, Tags, VmJsonCompiler (+5 more)
+Cohesion: 0.13
+Nodes (12): VmCompilationMetadata, EffectiveId, RootPath, ScriptId, SourceFile, SourceMap, Tags, VmCompilationResult (+4 more)
 
 ### Community 50 - "F02 — Atelier de scénarios et tests de régression"
 Cohesion: 0.12
 Nodes (17): Avantages, Compatibilité et impact pour les projets consommateurs, Critères d'acceptation proposés, Dépendances et étapes, Exemple 1 — Formule de dégâts, Exemple 2 — Branche et fonction simulée, Exemple 3 — Erreur attendue, Exemples — trois au maximum (+9 more)
 
-### Community 51 - "VmSourceLocation"
-Cohesion: 0.11
-Nodes (15): Concordance vérifiée, Constats et corrections, Contrôles documentaires, How the existing system works, per this document, Périmètre et méthode, Reformulation du lecteur indépendant, Revue EGM — nomenclature et liens documentaires, What this proposes (+7 more)
+### Community 51 - "Revue EGM — nomenclature et liens documentaires"
+Cohesion: 0.25
+Nodes (8): Concordance vérifiée, Constats et corrections, Contrôles documentaires, How the existing system works, per this document, Périmètre et méthode, Reformulation du lecteur indépendant, Revue EGM — nomenclature et liens documentaires, What this proposes
 
 ### Community 52 - "Static fragment validation"
 Cohesion: 0.33
@@ -470,17 +465,17 @@ Nodes (17): Avantages, Compatibilité et impact pour les projets consommateurs, 
 Cohesion: 0.09
 Nodes (14): createFileService(), atomicWrite(), openPath(), read(), scan(), path, { randomUUID, createHash }, systemFs (+6 more)
 
-### Community 56 - "IReadOnlyList"
+### Community 56 - "Type"
 Cohesion: 0.17
-Nodes (7): Contrat du cœur et adaptateur choisi par le jeu, Dossier d'échange de l'Inspector, Limites et code de confiance, Règle pour le projet consommateur, Sécurité et pouvoirs des scripts, IVmHostObjects, FakeHost
+Nodes (8): Contrat du cœur et adaptateur choisi par le jeu, Dossier d'échange de l'Inspector, Limites et code de confiance, Règle pour le projet consommateur, Sécurité et pouvoirs des scripts, ExposedMethodRegistry, PackageProbe, EngineType
 
-### Community 57 - "DynValue"
-Cohesion: 0.13
-Nodes (7): DynValue et types VM, DynValue, IsArray, IsDict, IsNull, RefValue, Type
+### Community 57 - "DynValueConverter.ToVariant"
+Cohesion: 0.15
+Nodes (4): DynValue et types VM, Points recoupés avec l'existant, DynValueConverter, NotOperator
 
 ### Community 58 - "VmExecutionResult"
-Cohesion: 0.15
-Nodes (13): Allocation et unité d’allocation VM, Bytecode, instruction, opcode et dispatch, Cache et invalidation, Compilation et exécution, Compilation et VmJsonCompiler, Concurrence, thread et synchronisation, Effet de bord, transaction, rollback et idempotence, Empreinte, hash et SHA-256 (+5 more)
+Cohesion: 0.14
+Nodes (14): Allocation et unité d’allocation VM, Bytecode, instruction, opcode et dispatch, Cache et invalidation, Compilation et exécution, Compilation et VmJsonCompiler, Concurrence, thread et synchronisation, Effet de bord, transaction, rollback et idempotence, Empreinte, hash et SHA-256 (+6 more)
 
 ### Community 59 - "F06 — Contrats typés pour les fonctions hôtes"
 Cohesion: 0.12
@@ -491,32 +486,24 @@ Cohesion: 0.11
 Nodes (18): Avantages, Compatibilité et impact pour les projets consommateurs, Critères d'acceptation proposés, Dépendances et étapes, Exemple 1 — Résistance facultative, Exemple 2 — Parcours d'une liste de cibles, Exemple 3 — Choix pondéré reproductible, Exemples — trois au maximum (+10 more)
 
 ### Community 61 - "VmNodeInputDefinition"
-Cohesion: 0.07
-Nodes (27): ChildExpression, VmBuiltinNodes, LiteralTypes, VmLiteralTypeDefinition, Components, Description, Tag, VmNodeInputDefinition (+19 more)
-
-### Community 63 - "VmCompiledScriptObject"
-Cohesion: 0.14
-Nodes (10): VmCompiledScriptObject, Id, InstructionCount, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+2 more)
+Cohesion: 0.13
+Nodes (13): ChildExpression, VmBuiltinNodes, LiteralTypes, VmNodeInputDefinition, AcceptedTypes, DefaultValue, Description, HasDefault (+5 more)
 
 ### Community 64 - "VmJsonObject"
-Cohesion: 0.19
-Nodes (6): VmJsonObject, IVmLogger, NullVmLogger, Instance, TextWriterVmLogger, GodotVmLogger
+Cohesion: 0.16
+Nodes (12): VmError, Code, Kind, Message, Source, IVmLogger, NullVmLogger, Instance (+4 more)
 
 ### Community 65 - "EGM review: static fragment validation"
 Cohesion: 0.33
 Nodes (5): EGM review: static fragment validation, Executed verification, Findings and resolution, Remaining limits, Round status
-
-### Community 66 - "ScriptVector2"
-Cohesion: 0.05
-Nodes (7): ValueUnion, ScriptColor, ScriptVector2, ScriptVector2I, ScriptVector3, ScriptVector3I, GodotScriptConversions
 
 ### Community 67 - "compilerOptions"
 Cohesion: 0.12
 Nodes (16): angularCompilerOptions, strictInjectionParameters, strictTemplates, compilerOptions, esModuleInterop, experimentalDecorators, lib, module (+8 more)
 
 ### Community 68 - "VmExplanationObject"
-Cohesion: 0.13
-Nodes (13): Explanation, VmExplanationObject, FormatVersion, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+5 more)
+Cohesion: 0.07
+Nodes (27): VmExplanation, FormatVersion, InspectionIdentity, IsFragment, MetadataHash, RegistryHash, RegistryVersion, RootPath (+19 more)
 
 ### Community 69 - "F08 — Analyse statique des valeurs et du flux"
 Cohesion: 0.12
@@ -528,15 +515,11 @@ Nodes (3): Darkelle.Resolver.Godot ([$(Version)]), net10.0, Godot.NET.Sdk/4.7.2
 
 ### Community 71 - "NOMENCLATURE.md"
 Cohesion: 0.16
-Nodes (9): Documentation and consumer changelog — required for every commit, graphify, Review reports, net10.0, Microsoft.NET.Sdk, net10.0, Microsoft.NET.Sdk, Graphify (+1 more)
-
-### Community 73 - "Frame"
-Cohesion: 0.33
-Nodes (5): Frame, Info, StackBase, Trace, Values
+Nodes (10): Documentation and consumer changelog — required for every commit, graphify, Review reports, net10.0, Microsoft.NET.Sdk, net10.0, Microsoft.NET.Sdk, Graphify (+2 more)
 
 ### Community 74 - "VM"
-Cohesion: 0.13
-Nodes (6): VmRuntimeFault, Code, Detail, VmNodeTypes, VM, Host
+Cohesion: 0.11
+Nodes (5): VmRuntimeFault, Code, Detail, VM, Host
 
 ### Community 75 - ".close"
 Cohesion: 0.08
@@ -546,9 +529,9 @@ Nodes (23): Compiler seulement onAttack depuis GDScript, Durée de vie et effets
 Cohesion: 0.12
 Nodes (17): Avantages, Compatibilité et impact pour les projets consommateurs, Critères d'acceptation proposés, Dépendances et étapes, Exemple 1 — Prévisualiser une action de combat, Exemple 2 — Cible devenue invalide, Exemple 3 — Application partiellement échouée, Exemples — trois au maximum (+9 more)
 
-### Community 77 - "VmCompilationError"
-Cohesion: 0.19
-Nodes (9): VmFragmentValidator, DiagnosticLimit, VmCompilationError, Kind, VmCompileFault, Error, VmJsonSyntaxError, VmMissingFieldError (+1 more)
+### Community 77 - "Compilation.Expression"
+Cohesion: 0.11
+Nodes (12): Validation statique et ValidateFragment, LocatedJson, File, Root, VmJsonSyntax, VmCompileFault, Error, VmJsonSyntaxError (+4 more)
 
 ### Community 78 - "F10 — Diagnostic de compatibilité et migration assistée des mods"
 Cohesion: 0.12
@@ -562,13 +545,17 @@ Nodes (8): Ajouter un nœud de contrôle de flux en C#, Ajouter un nœud depuis 
 Cohesion: 0.14
 Nodes (14): build, appId, asar, directories, electronDist, files, portable, productName (+6 more)
 
-### Community 82 - "VmNodeCatalogObject"
-Cohesion: 0.20
-Nodes (6): VmNodeCatalogObject, FormatVersion, LiteralTypes, RegistryHash, RegistryVersion, ValueTypes
+### Community 81 - "Explorateur de projet"
+Cohesion: 0.40
+Nodes (4): Exemple, Explorateur de projet, Parcours, À vérifier
+
+### Community 82 - "VmJsonObject"
+Cohesion: 0.08
+Nodes (13): VmJsonObject, VmNodeRegistrationResult, Error, Success, VmLiteralTypeDefinitionObject, Description, Tag, VmNodeCatalogObject (+5 more)
 
 ### Community 83 - "_project.py"
-Cohesion: 0.13
-Nodes (13): install(), install(), install(), install(), verify_source(), command(), local_environment(), main() (+5 more)
+Cohesion: 0.10
+Nodes (15): install(), install(), install(), install(), install_binary(), install(), verify_source(), command() (+7 more)
 
 ### Community 84 - "Findings and resolution"
 Cohesion: 0.12
@@ -579,28 +566,36 @@ Cohesion: 0.11
 Nodes (18): Alias et nom canonique, C# et Lua, Collection, tableau, dictionnaire et scalaire, Constante et littéral, eager, court-circuit et contrôle de flux, Entrées, paramètres et sortie, Fragment, événement et expression, Godot, GDScript et res:// (+10 more)
 
 ### Community 87 - "Revue EGM — documentation organisée et changelog consommateur"
-Cohesion: 0.25
-Nodes (6): Constats et résolutions, Dérives corrigées pendant la préparation, Périmètre et méthode, Revue EGM — documentation organisée et changelog consommateur, Résultat, Vérifications effectuées
+Cohesion: 0.40
+Nodes (5): Dérives corrigées pendant la préparation, Périmètre et méthode, Revue EGM — documentation organisée et changelog consommateur, Résultat, Vérifications effectuées
 
-### Community 88 - "RefCounted"
-Cohesion: 0.15
-Nodes (10): GodotJsonFragment, VmContextSchemaObject, ResultTypes, Variables, Validation, VmValidationResultObject, Diagnostics, InferredTypes (+2 more)
+### Community 88 - "VmEngineNode"
+Cohesion: 0.09
+Nodes (23): VmCompilationError, Kind, VmCompilationMetadataObject, RootPath, ScriptId, SourceFile, SourceMap, Tags (+15 more)
 
-### Community 90 - "VmNodeRegistrationResultObject"
-Cohesion: 0.22
-Nodes (6): VmNodeRegistrationResult, Error, Success, VmNodeRegistrationResultObject, Error, Success
+### Community 89 - "system_text_json"
+Cohesion: 0.09
+Nodes (3): VMRuntime.Logging, VMRuntime.Errors, VM.RuleNodeSystem
+
+### Community 90 - "VmErrorObject.Wrap"
+Cohesion: 0.11
+Nodes (15): VmCompilationErrorObject, Error, VmErrorObject, Code, Kind, Message, Error, VmJsonSyntaxErrorObject (+7 more)
 
 ### Community 91 - "VmNodeArguments"
-Cohesion: 0.22
-Nodes (8): RegisterNode, IVmJsonNode et VmNodeArguments, IVmJsonNode, Definition, VmNodeArguments, Inputs, Parameters, AddPercentNode, Definition
+Cohesion: 0.36
+Nodes (3): VmNodeArguments, Inputs, Parameters
 
 ### Community 92 - "VmBytecodeInstructionObject"
-Cohesion: 0.25
-Nodes (5): VmBytecodeInstructionObject, InstructionIndex, Opcode, Operands, BytecodeInstruction
+Cohesion: 0.16
+Nodes (10): VmBytecodeInstructionContext, Inputs, InstructionIndex, Opcode, Operands, VmBytecodeInstructionObject, InstructionIndex, Opcode (+2 more)
 
 ### Community 93 - "Contribuer et vérifier une modification"
 Cohesion: 0.33
 Nodes (6): Contribuer et vérifier une modification, Régénérer les contrats et exemples, Terminer un lot documentaire ou de code, Vérifier l'adaptateur Godot, Vérifier l'Inspector, Vérifier les sources
+
+### Community 94 - "IReadOnlyList"
+Cohesion: 0.11
+Nodes (6): Constats et résolutions, VmNodeTypes, IVmHostObjects, UnavailableHostObjects, GodotHostObjects, FakeHost
 
 ### Community 95 - "model.test.cjs"
 Cohesion: 0.12
@@ -615,8 +610,8 @@ Cohesion: 1.00
 Nodes (3): locatedSource(), string(), value()
 
 ### Community 98 - "VmCompilationMetadata"
-Cohesion: 0.10
-Nodes (21): JSON accepté, Langage JSON et types, Opérations intégrées, Variables locales à une exécution, Préparation et VmPreparationResult, VmContextSchema, ResultTypes, Variables (+13 more)
+Cohesion: 0.11
+Nodes (18): VmContextSchema, ResultTypes, Variables, VmValidationResult, Diagnostics, InferredTypes, Success, Truncated (+10 more)
 
 ### Community 99 - "Maintenance de la documentation et du changelog"
 Cohesion: 0.33
@@ -634,13 +629,13 @@ Nodes (10): D1 — Blocker: malformed entries could establish false resolution, 
 Cohesion: 0.33
 Nodes (6): scripts, build, dev, package:win, start, test
 
-### Community 103 - "reviews/README.md"
-Cohesion: 0.22
-Nodes (4): docs/EVENT_INSPECTION.md, EGM implementation drift report, README.md — Préparer un événement et inspecter son calcul, Résultats des revues
+### Community 103 - "Tâches — Profilage de la VM"
+Cohesion: 0.40
+Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Profilage de la VM, Workflow follow-up
 
-### Community 104 - "Compilation.Expression"
-Cohesion: 0.18
-Nodes (8): Validation statique et ValidateFragment, LocatedJson, File, Root, Compilation, Program, VmJsonSyntax, VmBoundNodeInput
+### Community 104 - "RuleNodeProcessor.ProcessJson"
+Cohesion: 0.26
+Nodes (4): VmJsonCompiler, Compilation, Program, LegacySmokeNode
 
 ### Community 105 - "inspection-exchange.test.cjs"
 Cohesion: 0.14
@@ -659,24 +654,24 @@ Cohesion: 0.09
 Nodes (21): VmNodeCatalog, FormatVersion, LiteralTypes, Nodes, RegistryHash, RegistryVersion, Syntax, ValueTypes (+13 more)
 
 ### Community 110 - "inspection-exchange-ui.test.cjs"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (12): assert, bridge, component(), { createRequire }, fs, loadApp, loadEditor, loadPresenter (+4 more)
 
-### Community 111 - "F05_LIAISON_JEU_DIAGNOSTIC.md"
-Cohesion: 0.15
-Nodes (8): Relectures indépendantes, Revue EGM — F05, réception locale d'une inspection, Résolution des constats, Vérifications effectuées, 1. Arbitrage, 2. Livraison après sélection, Tâches — Rechargement assisté, Workflow follow-up
+### Community 111 - "Revue EGM — F05, réception locale d'une inspection"
+Cohesion: 0.50
+Nodes (4): Relectures indépendantes, Revue EGM — F05, réception locale d'une inspection, Résolution des constats, Vérifications effectuées
 
 ### Community 112 - "Distribution et travail sur le dépôt"
 Cohesion: 0.13
 Nodes (15): API et contrat, Artefact généré, export et catalogue intégré, Build, restauration, MSBuild et packaging, CI, régression, smoke et headless, Distribution et travail sur le dépôt, Drift, dérive documentaire et findings, EGM, Elephant et Goldfish, graphify, AST et graphe de connaissances (+7 more)
 
 ### Community 113 - "Requirement: Documenter les opérations candidates de dictionnaire"
-Cohesion: 0.40
+Cohesion: 0.25
 Nodes (5): ADDED Requirements, Nœuds utilitaires — delta, Requirement: Documenter les opérations candidates de dictionnaire, Scenario: Présence d’une clé associée à null, Scenario: Remplacement paresseux, si l’opération est retenue
 
 ### Community 115 - "Validation et diagnostic"
-Cohesion: 0.10
-Nodes (18): Explain, explication et trace, Inférence, union de types et analyse conservatrice, Instantané de valeur et VmValueSnapshot, JSON Pointer, RootPath et chemin logique, Métadonnées / metadata, Occurrence, node_id et execution_id, Provenance, métadonnées et VmCompilationMetadata, Schéma de contexte et VmContextSchema (+10 more)
+Cohesion: 0.11
+Nodes (17): Explain, explication et trace, Inférence, union de types et analyse conservatrice, JSON Pointer, RootPath et chemin logique, Métadonnées / metadata, Occurrence, node_id et execution_id, Provenance, métadonnées et VmCompilationMetadata, Schéma de contexte et VmContextSchema, source_hash, metadata_hash et identité d’inspection (+9 more)
 
 ### Community 116 - "editor.component.ts"
 Cohesion: 0.18
@@ -703,8 +698,8 @@ Cohesion: 0.40
 Nodes (5): Documentation de Resolver, Fonctionnalités envisagées, Guides et contrats, Parcours pour un projet consommateur, État actuel et historique
 
 ### Community 122 - "RefCounted"
-Cohesion: 0.07
-Nodes (26): VmLiteralTypeDefinitionObject, Components, Description, Tag, NodeDefinitionJson, VmNodeInputDefinitionObject, AcceptedTypes, DefaultValueJson (+18 more)
+Cohesion: 0.05
+Nodes (38): NodeDefinitionJson, VmNodeDefinitionObject, Aliases, Category, Deprecated, Description, Evaluation, ExamplesJson (+30 more)
 
 ### Community 123 - "serve.cjs"
 Cohesion: 0.20
@@ -715,11 +710,11 @@ Cohesion: 0.33
 Nodes (6): Construire et contrôler les paquets locaux, Distribution, installation et mise à jour, Installer dans un projet consommateur, Mettre à jour un jeu existant, Paquets et prérequis, Publier une version
 
 ### Community 125 - "proposals/README.md"
-Cohesion: 0.10
-Nodes (12): Fiches, Grandes fonctionnalités envisagées pour Resolver, Lire et faire évoluer une fiche, Ordre de travail proposé et dépendances, 1. Arbitrage, 2. Livraison après sélection, Tâches — Profilage de la VM, Workflow follow-up (+4 more)
+Cohesion: 0.14
+Nodes (5): Fiches, Grandes fonctionnalités envisagées pour Resolver, Lire et faire évoluer une fiche, Ordre de travail proposé et dépendances, Résultats des revues
 
 ### Community 126 - "Program"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (9): VmNodeCallBinding, Program, Constants, Count, NodeBindings, Nodes, OpcodeList, Sources (+1 more)
 
 ### Community 127 - "openspec-explore/SKILL.md"
@@ -746,41 +741,41 @@ Nodes (15): FieldMeta, AcceptedTypes, AllowedValues, DefaultValue, Description, 
 Cohesion: 0.17
 Nodes (11): guidance, guidance, context, operations, apply, archive, rules, proposal (+3 more)
 
-### Community 133 - "VmError"
-Cohesion: 0.07
-Nodes (13): VMRuntime.Logging, VMRuntime.Errors, VMException, Initializer, GodotLogSystem, GodotPrintSystem, ILogSystem, IPrintSystem (+5 more)
+### Community 133 - "Initializer.Initialize"
+Cohesion: 0.17
+Nodes (5): Initializer, GodotPrintSystem, IPrintSystem, PrintManager, Current
 
 ### Community 134 - "Requirements"
 Cohesion: 0.18
 Nodes (11): Compilation et exécution, Purpose, Requirement: Isoler l'état d'une invocation, Requirement: Préparer un fragment fourni par le jeu, Requirement: Réutiliser un handle compilé, Requirements, Scenario: Budget dépassé, Scenario: Deux invocations du même handle (+3 more)
 
-### Community 135 - "ValidationContext"
-Cohesion: 0.43
-Nodes (4): ValidationContext, Errors, HasErrors, ValidationError
+### Community 135 - "VariadicInputAttribute"
+Cohesion: 0.17
+Nodes (10): VariadicInputAttribute, AcceptedTypes, Description, Name, Required, SkipAutoValidation, ValidationContext, Errors (+2 more)
 
-### Community 136 - "Dictionary"
-Cohesion: 0.15
-Nodes (8): Constat et résolution, Contrôles effectués par l'agent principal, Méthode et lectures effectives, Points recoupés avec l'existant, Périmètre, Revue EGM — nœuds utilitaires, analyse, effets différés et migration, Résultat, DynValueConverter
+### Community 136 - "Revue EGM — nœuds utilitaires, analyse, effets différés et migration"
+Cohesion: 0.33
+Nodes (6): Constat et résolution, Contrôles effectués par l'agent principal, Méthode et lectures effectives, Périmètre, Revue EGM — nœuds utilitaires, analyse, effets différés et migration, Résultat
 
 ### Community 137 - "Extensions et objets du jeu"
-Cohesion: 0.20
-Nodes (10): Callback, Callable et délégué, Capacité, liste d’autorisation et confinement, Catalogue, VmNodeCatalog et VmNodeDefinition, ExposedMethodRegistry, Extensions et objets du jeu, Façade, adaptateur et wrapper, Hôte, objet hôte et IVmHostObjects, RegisterFunction et fonction hôte nommée (+2 more)
+Cohesion: 0.15
+Nodes (13): Callback, Callable et délégué, Capacité, liste d’autorisation et confinement, Catalogue, VmNodeCatalog et VmNodeDefinition, ExposedMethodRegistry, Extensions et objets du jeu, Façade, adaptateur et wrapper, Hôte, objet hôte et IVmHostObjects, Legacy et RuleNodeProcessor (+5 more)
 
 ### Community 138 - "Diagnostics, traces et provenance"
 Cohesion: 0.40
 Nodes (5): Diagnostics, traces et provenance, Erreurs typées, Explication et visualiseur existant, Export du programme et correspondance source, Métadonnées et provenance après fusion
 
-### Community 139 - "ClampOpcode.Execute"
-Cohesion: 0.12
-Nodes (5): GtOpcode, LtOpcode, ClampOpcode, MaxOpcode, MinOpcode
+### Community 139 - "Tâches — Nœuds utilitaires"
+Cohesion: 0.40
+Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Nœuds utilitaires, Workflow follow-up
 
 ### Community 141 - "Requirement: Attendre et ouvrir une capture depuis le bureau"
 Cohesion: 0.20
 Nodes (10): Purpose, Requirement: Attendre et ouvrir une capture depuis le bureau, Requirement: Capturer la prochaine invocation éligible, Requirements, Réception locale d'une inspection, Scenario: Capture lisible au format non pris en charge, Scenario: Capture reçue pendant une comparaison, Scenario: Export autonome après échec de conversion (+2 more)
 
 ### Community 142 - "VmNodeInfo"
-Cohesion: 0.15
-Nodes (11): VmNodeInfo, Id, InputNames, InputTypes, Operation, OutputTypes, Parameters, ParentInput (+3 more)
+Cohesion: 0.11
+Nodes (16): VmNodeInfo, Id, InputNames, InputTypes, Operation, OutputTypes, Parameters, ParentInput (+8 more)
 
 ### Community 143 - "F12 — Interface de l'Atelier Resolver"
 Cohesion: 0.33
@@ -790,13 +785,13 @@ Nodes (6): Besoin, F12 — Interface de l'Atelier Resolver, Parcours de référe
 Cohesion: 0.33
 Nodes (6): Acquisition et aperçu livrés, Besoin et situation actuelle, Exemples et vérification, F13 — Ouverture et lecture des documents, Options et compromis, Premier prolongement proposé
 
-### Community 145 - "F14 — Création guidée de documents"
+### Community 145 - "Tâches — Suite de l’interface de l’Atelier"
 Cohesion: 0.40
-Nodes (5): Besoin et situation actuelle, Exemples et vérification, F14 — Création guidée de documents, Options et compromis, Première version proposée
+Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Suite de l’interface de l’Atelier, Workflow follow-up
 
-### Community 146 - "VariadicInputAttribute"
-Cohesion: 0.11
-Nodes (13): ExposedToVM, OpcodeAttribute, Id, RuleNodeTypeAttribute, Description, Example, TypeName, VariadicInputAttribute (+5 more)
+### Community 146 - "InputFieldAttribute"
+Cohesion: 0.13
+Nodes (11): ExposedToVM, InputFieldAttribute, AcceptedTypes, Description, Name, Required, SkipAutoValidation, RuleNodeTypeAttribute (+3 more)
 
 ### Community 147 - "F15 — Modification et conservation des brouillons"
 Cohesion: 0.33
@@ -806,13 +801,13 @@ Nodes (6): Besoin et situation actuelle, Exemples et vérification, F15 — Modi
 Cohesion: 0.17
 Nodes (11): @angular/common, @angular/compiler, @angular/platform-browser, rxjs, tslib, dependencies, @angular/common@22.3.0, @angular/compiler@22.3.0 (+3 more)
 
-### Community 150 - "F16 — Catalogue et accès contextuel aux outils"
-Cohesion: 0.40
-Nodes (5): Besoin et situation actuelle, Exemples et vérification, F16 — Catalogue et accès contextuel aux outils, Options et compromis, Première version proposée
+### Community 150 - "F10_MIGRATION_MODS.md"
+Cohesion: 0.10
+Nodes (13): Besoin et situation actuelle, Exemples et vérification, F16 — Catalogue et accès contextuel aux outils, Options et compromis, Première version proposée, 1. Arbitrage, 2. Livraison après sélection, Tâches — Migration assistée des mods (+5 more)
 
-### Community 151 - "VmPreparationResultObject"
-Cohesion: 0.22
-Nodes (4): Script, VmPreparationResultObject, Script, Success
+### Community 151 - "Tâches — Lecture des documents"
+Cohesion: 0.40
+Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Lecture des documents, Workflow follow-up
 
 ### Community 152 - "Accueil par actions"
 Cohesion: 0.40
@@ -822,10 +817,6 @@ Nodes (4): Accueil par actions, Exemple, Parcours, À vérifier
 Cohesion: 0.40
 Nodes (4): Document au centre, Exemple, Parcours, À vérifier
 
-### Community 154 - "VmError"
-Cohesion: 0.22
-Nodes (7): VmError, Code, Kind, Message, Source, CollectingLogger, Errors
-
 ### Community 155 - "Requirements"
 Cohesion: 0.22
 Nodes (9): Catalogue et extensions, Purpose, Requirement: Déléguer les accès aux objets à l'hôte, Requirement: Publier les contrats du registre de l'instance, Requirement: Respecter les deux moments de liaison des callbacks, Requirements, Scenario: Enregistrement d'un nœud du jeu, Scenario: Lecture de propriété sans adaptateur d’objets (+1 more)
@@ -834,17 +825,13 @@ Nodes (9): Catalogue et extensions, Purpose, Requirement: Déléguer les accès 
 Cohesion: 0.25
 Nodes (7): StaticFieldAttribute, AllowedValues, DefaultValue, Description, Name, Required, SkipAutoValidation
 
-### Community 158 - "VmErrorObject.Wrap"
-Cohesion: 0.12
-Nodes (14): Error, VmDivisionByZeroErrorObject, VmExecutionErrorObject, JsonInstruction, Error, VmHostCallErrorObject, Method, CompilationError (+6 more)
+### Community 158 - "VmExecutionErrorObject"
+Cohesion: 0.11
+Nodes (17): VmJsonInstructionContext, Inputs, Operation, Path, VmDivisionByZeroErrorObject, VmExecutionErrorObject, JsonInstruction, VmHostCallErrorObject (+9 more)
 
 ### Community 159 - "F02_TESTS_SCENARIOS.md"
-Cohesion: 0.29
-Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Tests de scénarios, Workflow follow-up
-
-### Community 160 - "F09_EFFETS_DIFFERES.md"
-Cohesion: 0.29
-Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Effets différés, Workflow follow-up
+Cohesion: 0.11
+Nodes (14): JSON accepté, Langage JSON et types, Opérations intégrées, Variables locales à une exécution, Conception — Tests de scénarios, Context, Decisions, Goals / Non-Goals (+6 more)
 
 ### Community 161 - "F01 — Profil de projet"
 Cohesion: 0.25
@@ -918,10 +905,6 @@ Nodes (8): Capabilities, Décisions ouvertes, F16 — Catalogue et accès aux ou
 Cohesion: 0.25
 Nodes (8): Diagnostics, inspection et comparaison, Purpose, Requirement: Comparer les données enregistrées, Requirement: Localiser et exporter les résultats, Requirements, Scenario: Capture partielle, Scenario: Exports sans deux traces, Scenario: Échec de préparation
 
-### Community 179 - "VmCompilationMetadataObject"
-Cohesion: 0.29
-Nodes (6): VmCompilationMetadataObject, RootPath, ScriptId, SourceFile, SourceMap, Tags
-
 ### Community 180 - "Requirement: Exécuter un scénario avec des capacités simulées"
 Cohesion: 0.29
 Nodes (6): ADDED Requirements, Purpose, Requirement: Exécuter un scénario avec des capacités simulées, Scenario: Capacité indisponible, Scenario: Deux cas déterministes, Tests de scénarios — delta
@@ -947,8 +930,8 @@ Cohesion: 0.33
 Nodes (4): defaults, offline, $schema, ccusage
 
 ### Community 186 - "Event inspection: completion and EGM validation"
-Cohesion: 0.33
-Nodes (6): Angular and desktop completion verification, Event inspection: completion and EGM validation, Executed verification, Findings and repairs, Review execution, Verification limits
+Cohesion: 0.18
+Nodes (9): docs/EVENT_INSPECTION.md, EGM implementation drift report, README.md — Préparer un événement et inspecter son calcul, Angular and desktop completion verification, Event inspection: completion and EGM validation, Executed verification, Findings and repairs, Review execution (+1 more)
 
 ### Community 187 - "Conception — Profil de projet"
 Cohesion: 0.33
@@ -957,10 +940,6 @@ Nodes (6): Conception — Profil de projet, Context, Decisions, Goals / Non-Goal
 ### Community 188 - "Requirement: Profil de projet explicite"
 Cohesion: 0.33
 Nodes (5): ADDED Requirements, Profil de projet — delta, Requirement: Profil de projet explicite, Scenario: Application d’un catalogue de projet, Scenario: Profil incompatible
-
-### Community 189 - "Conception — Tests de scénarios"
-Cohesion: 0.33
-Nodes (6): Conception — Tests de scénarios, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
 
 ### Community 190 - "Requirement: Résoudre des sous-graphes paramétrés"
 Cohesion: 0.33
@@ -986,17 +965,13 @@ Nodes (5): ADDED Requirements, Contrats des fonctions hôtes — delta, Requirem
 Cohesion: 0.33
 Nodes (6): Conception — Nœuds utilitaires, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
 
-### Community 196 - "Conception — Analyse statique avancée"
-Cohesion: 0.33
-Nodes (6): Conception — Analyse statique avancée, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
-
 ### Community 197 - "Requirement: Signaler les constats de lint avec leur certitude"
 Cohesion: 0.33
 Nodes (5): ADDED Requirements, Analyse statique avancée — delta, Requirement: Signaler les constats de lint avec leur certitude, Scenario: Chemin opaque, Scenario: Division entière littérale par zéro
 
 ### Community 198 - "Conception — Effets différés"
-Cohesion: 0.33
-Nodes (6): Conception — Effets différés, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
+Cohesion: 0.16
+Nodes (10): Conception — Effets différés, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs, 1. Arbitrage, 2. Livraison après sélection (+2 more)
 
 ### Community 199 - "Conception — Migration assistée des mods"
 Cohesion: 0.33
@@ -1014,9 +989,9 @@ Nodes (5): ADDED Requirements, Nœud de mémoïsation — delta, Requirement: R�
 Cohesion: 0.33
 Nodes (6): Conception — Suite de l’interface de l’Atelier, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
 
-### Community 203 - "f12-interface-atelier/specs/atelier-inspector/spec.md"
-Cohesion: 0.40
-Nodes (5): ADDED Requirements, Requirement: Rendre accessibles les nouveaux parcours de l’Atelier, Scenario: Accès depuis un nouveau parcours, Scenario: Retour au document actif sur écran étroit, Suite de l’interface de l’Atelier — delta
+### Community 203 - "2026-11-29_OPENSPEC_ARCHITECTURE_REVIEW.md"
+Cohesion: 0.10
+Nodes (10): Contrats présents, Contrôles, Fiches et workflow, Relectures indépendantes, Revue EGM de l’adoption d’OpenSpec dans Resolver, ADDED Requirements, Requirement: Rendre accessibles les nouveaux parcours de l’Atelier, Scenario: Accès depuis un nouveau parcours (+2 more)
 
 ### Community 204 - "Conception — Lecture des documents"
 Cohesion: 0.33
@@ -1026,9 +1001,9 @@ Nodes (6): Conception — Lecture des documents, Context, Decisions, Goals / Non
 Cohesion: 0.33
 Nodes (5): ADDED Requirements, Lecture des documents — delta, Requirement: Ouvrir explicitement une source courante depuis une capture, Scenario: Chemin externe ou ambigu, Scenario: Source capturée ancienne
 
-### Community 206 - "Conception — Création guidée"
-Cohesion: 0.33
-Nodes (6): Conception — Création guidée, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
+### Community 206 - "F14_CREATION_DOCUMENTS.md"
+Cohesion: 0.11
+Nodes (15): Besoin et situation actuelle, Exemples et vérification, F14 — Création guidée de documents, Options et compromis, Première version proposée, Conception — Création guidée, Context, Decisions (+7 more)
 
 ### Community 207 - "Requirement: Prévisualiser le modèle et la destination d’un nouveau brouillon"
 Cohesion: 0.33
@@ -1050,49 +1025,13 @@ Nodes (6): Conception — Catalogue et accès aux outils, Context, Decisions, Go
 Cohesion: 0.33
 Nodes (5): ADDED Requirements, Catalogue et accès aux outils — delta, Requirement: Expliquer les entrées et conditions d’accès des outils, Scenario: Comparaison sans deux captures, Scenario: Outil réservé au bureau
 
-### Community 212 - "VmExecutionOptionsObject"
-Cohesion: 0.25
-Nodes (7): VmExecutionOptionsObject, Explain, MaxAllocatedValues, MaxCollectionItems, MaxInstructions, MaxStringLength, MaxTraceSteps
-
-### Community 213 - "Architecture de Resolver"
-Cohesion: 0.40
-Nodes (5): Architecture de Resolver, Frontières, Où intervenir, Valider une modification, Événement et outillage
-
-### Community 214 - "IVmJsonNodeCompiler"
-Cohesion: 0.33
-Nodes (5): RegisterCompilerNode et IVmJsonNodeCompiler, IVmJsonNodeCompiler, Definition, WhenNode, Definition
-
-### Community 215 - "Revue EGM de l’adoption d’OpenSpec dans Resolver"
-Cohesion: 0.40
-Nodes (5): Contrats présents, Contrôles, Fiches et workflow, Relectures indépendantes, Revue EGM de l’adoption d’OpenSpec dans Resolver
-
-### Community 216 - "Constats à traiter"
-Cohesion: 0.29
-Nodes (7): A1 — P1 — Plusieurs méthodes Godot autorisées par défaut sont inutilisables, A2 — P2 — Le README étend trop la portée des limites de taille, A3 — P2 — Les capacités accordées aux objets Godot doivent être explicites, A4 — P2 avant publication publique — Licence et métadonnées à décider, A5 — P3 — La procédure de montée de version oublie le workflow, A6 — P3 — La vérification locale d’un paquet peut réutiliser une ancienne version, Constats à traiter
-
-### Community 217 - "Tâches — Contrats des fonctions hôtes"
-Cohesion: 0.29
-Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Contrats des fonctions hôtes, Workflow follow-up
-
 ### Community 218 - "Tâches — Analyse statique avancée"
-Cohesion: 0.29
-Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Analyse statique avancée, Workflow follow-up
+Cohesion: 0.15
+Nodes (10): Conception — Analyse statique avancée, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs, 1. Arbitrage, 2. Livraison après sélection (+2 more)
 
-### Community 219 - "F11_NOEUD_MEMOIZE.md"
-Cohesion: 0.14
-Nodes (8): 1. Arbitrage, 2. Livraison après sélection, Tâches — Sous-graphes paramétrés, Workflow follow-up, 1. Arbitrage, 2. Livraison après sélection, Tâches — Nœud de mémoïsation, Workflow follow-up
-
-### Community 220 - "OpenSpec dans Resolver"
-Cohesion: 0.40
-Nodes (5): Contrats présents dans les sources, Faire évoluer une capacité, Feuille de route F01 à F16, Installation et commandes, OpenSpec dans Resolver
-
-### Community 221 - "VmValueCastException"
-Cohesion: 0.38
-Nodes (3): VmValueCastException, ActualType, ExpectedType
-
-### Community 223 - "VmCompilationErrorObject"
-Cohesion: 0.29
-Nodes (4): VmCompilationErrorObject, VmJsonSyntaxErrorObject, VmMissingFieldErrorObject, Field
+### Community 219 - "openspec/README.md"
+Cohesion: 0.06
+Nodes (24): 1. Arbitrage, 2. Livraison après sélection, Tâches — Sous-graphes paramétrés, Workflow follow-up, 1. Arbitrage, 2. Livraison après sélection, Tâches — Rechargement assisté, Workflow follow-up (+16 more)
 
 ### Community 230 - "Corrections de l’audit et vérification EGM"
 Cohesion: 0.33
@@ -1106,14 +1045,6 @@ Nodes (6): Conception — Sous-graphes paramétrés, Context, Decisions, Goals /
 Cohesion: 0.33
 Nodes (6): Conception — Profilage de la VM, Context, Decisions, Goals / Non-Goals, Questions avant implémentation, Risks / Trade-offs
 
-### Community 233 - "VmJsonInstructionObject"
-Cohesion: 0.40
-Nodes (3): VmJsonInstructionObject, Operation, Path
-
-### Community 234 - "Tâches — Migration assistée des mods"
-Cohesion: 0.40
-Nodes (4): 1. Arbitrage, 2. Livraison après sélection, Tâches — Migration assistée des mods, Workflow follow-up
-
 ### Community 235 - "get"
 Cohesion: 0.70
 Nodes (5): arrayEdit(), get(), keys(), patch(), put()
@@ -1121,10 +1052,6 @@ Nodes (5): arrayEdit(), get(), keys(), patch(), put()
 ### Community 236 - "visit"
 Cohesion: 0.50
 Nodes (5): child(), field(), fieldPath(), outline(), visit()
-
-### Community 237 - "Resolver.Tests.csproj"
-Cohesion: 0.50
-Nodes (3): Darkelle.Resolver.Core ([$(Version)]), net10.0, Microsoft.NET.Sdk
 
 ### Community 238 - "electron"
 Cohesion: 0.50
@@ -1135,23 +1062,23 @@ Cohesion: 0.50
 Nodes (4): definition(), discoverTargets(), visit(), targets()
 
 ## Knowledge Gaps
-- **459 isolated node(s):** `Components`, `Description`, `Tag`, `FormatVersion`, `LiteralTypes` (+454 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1635 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **459 isolated node(s):** `File`, `Root`, `Program`, `FormatVersion`, `LiteralTypes` (+454 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1640 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `VMRuntime` connect `system_text_json` to `IOpcode`, `system_collections_generic`, `VM.Execute`, `OpcodeId`, `ValueType`, `VmError`, `Operators`, `ClampOpcode.Execute`, `VariadicInputAttribute`, `system_runtime_compilerservices`, `VmNodeCompilationContext`, `Assembler`, `ValidationTests.Register`, `ScriptVector2`, `NOMENCLATURE.md`, `InRangeOpcode.Execute`, `reviews/README.md`, `NegOpcode.Execute`, `NotOpcode.Execute`, `proposals/README.md`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `VMRuntime` connect `VMRuntime` to `IOpcode`, `VmNodeCompilationContext`, `ScriptVector2`, `OpcodeId`, `ValueType`, `system_collections_generic`, `Operators`, `AdditionOperator.Evaluate`, `ValidationTests.Register`, `DefaultExposedMethods.RegisterDefaults`, `system_text_json`, `proposals/README.md`, `DynValueConverter.ToVariant`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `DynValue` (e.g. with `DynValue et types VM` and `Points recoupés avec l'existant`) actually correct?**
   _`DynValue` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Components`, `Description`, `Tag` to the rest of the system?**
+- **What connects `File`, `Root`, `Program` to the rest of the system?**
   _459 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `IOpcode` be split into smaller, more focused modules?**
-  _Cohesion score 0.08266129032258064 - nodes in this community are weakly interconnected._
-- **Why does `VM` connect `VM` to `IOpcode`, `VM.Execute`, `VM.BuildError`, `Dictionary`, `ClampOpcode.Execute`, `VmCompilationResult`, `VmExecutionOptions`, `CompiledScript`, `system_runtime_compilerservices`, `VmValueSnapshot`, `VmExplanation`, `Assembler`, `ValidationTests.Register`, `IReadOnlyList`, `DynValue`, `Frame`, `VmValueCastException`, `IReadOnlyList`, `InRangeOpcode.Execute`, `NegOpcode.Execute`, `NotOpcode.Execute`, `proposals/README.md`, `Program`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+  _Cohesion score 0.07954545454545454 - nodes in this community are weakly interconnected._
+- **Why does `VM` connect `VM` to `VM.Execute`, `VmExplanationObject`, `VM.BuildError`, `Operators`, `AdditionOperator.Evaluate`, `VmNodeInfo`, `ValidationTests.Register`, `VmExecutionResultObject`, `VmExecutionOptions`, `CompiledScript`, `VmValueSnapshot`, `DynValueConverter.ToVariant`, `Program`, `proposals/README.md`, `IReadOnlyList`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `VM` (e.g. with `Points recoupés avec l'existant` and `VmEngine.Execute()`) actually correct?**
   _`VM` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `OpcodeId` be split into smaller, more focused modules?**

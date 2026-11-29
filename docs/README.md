@@ -26,7 +26,7 @@
 | [Sécurité et pouvoirs hôtes](SECURITY.md) | Quelles [capacités](NOMENCLATURE.md#capacite) le jeu accorde-t-il réellement à un script ? |
 | [Architecture](ARCHITECTURE.md) | Où se trouvent les composants et leurs frontières ? |
 | [OpenSpec](../openspec/README.md) | Quels comportements sont spécifiés et comment proposer un changement ? |
-| [Outils externes](../tools/external/README.md) | Comment installer ccusage, Spek, OpenSpec et Graphify sur Windows ou Linux ? |
+| [Outils externes](../tools/external/README.md) | Comment installer ccusage, Spek, OpenSpec, Graphify et RTK sur Windows ou Linux ? |
 | [Contribution et vérification](CONTRIBUTING.md) | Quels contrôles exécuter et quels fichiers régénérer ? |
 | [Maintenance documentaire](MAINTENANCE.md) | Que faut-il mettre à jour à chaque commit ? |
 | [Validation statique](STATIC_VALIDATION.md) | Quel est le [contrat](NOMENCLATURE.md#api) détaillé du validateur et quelles sont ses limites ? |

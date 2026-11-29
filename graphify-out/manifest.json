@@ -1218,15 +1218,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795946934.890296,
-    "seen": 1795946968.1272066,
-    "ast_hash": "058df9a6067aaeb53f52608dbfb5f837",
+    "mtime": 1795947731.10296,
+    "seen": 1795947742.0067687,
+    "ast_hash": "4595ff78c9ccc32c467ff82f30de4193",
     "semantic_hash": ""
   },
   "docs/CONTRIBUTING.md": {
-    "mtime": 1795946934.5851808,
-    "seen": 1795946968.1272066,
-    "ast_hash": "9bc5a32c658f07254eb0fbab73375715",
+    "mtime": 1795947730.9438012,
+    "seen": 1795947742.0067687,
+    "ast_hash": "500c8183e50b84c9918fe8d40bbd944f",
     "semantic_hash": ""
   },
   "docs/DIAGNOSTICS.md": {
@@ -1260,15 +1260,15 @@
     "semantic_hash": ""
   },
   "docs/MAINTENANCE.md": {
-    "mtime": 1795947084.8100977,
-    "seen": 1795947215.9629154,
-    "ast_hash": "727ac0c0d45c68b6f885dee8bead2ada",
+    "mtime": 1795947824.8673537,
+    "seen": 1795947835.4743395,
+    "ast_hash": "23fdba3c61ffc0e873a63bc5ea900a0a",
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1795946934.4399326,
-    "seen": 1795946968.1272066,
-    "ast_hash": "705a9811dd952bd5dba7670756ff0052",
+    "mtime": 1795947730.7927883,
+    "seen": 1795947742.0067687,
+    "ast_hash": "e0fceededa5952a3fc370892973a62af",
     "semantic_hash": ""
   },
   "docs/RUNTIME.md": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "tools/external/README.md": {
-    "mtime": 1795947023.7054603,
-    "seen": 1795947215.9629154,
-    "ast_hash": "1354af7bb03b027d76c031e5474b7fb1",
+    "mtime": 1795947730.645906,
+    "seen": 1795947742.0067687,
+    "ast_hash": "1dad2ff6d8b0c7c4f63cc2ca1c8c0584",
     "semantic_hash": ""
   },
   "tools/external/ccusage.md": {
@@ -2157,6 +2157,18 @@
     "mtime": 1795947192.346135,
     "seen": 1795947215.9629154,
     "ast_hash": "ce240cef9a73e7f6955c7a11dc445b8d",
+    "semantic_hash": ""
+  },
+  "tools/external/install_rtk.py": {
+    "mtime": 1795947730.3468127,
+    "seen": 1795947742.0067687,
+    "ast_hash": "2becbd709969659378fdaa62c68b9a8d",
+    "semantic_hash": ""
+  },
+  "tools/external/rtk.md": {
+    "mtime": 1795947824.7180676,
+    "seen": 1795947835.4743395,
+    "ast_hash": "e52e938b74dae80be4c92a36eed0dd5b",
     "semantic_hash": ""
   },
   "tools/trace-viewer/package-lock.json": {

@@ -10,5 +10,6 @@ Si Python est géré par uv, lancer par exemple `uv run --no-project --python 3.
 | [Spek](spek.md) | Site statique des spécifications et propositions OpenSpec | [install_spek.py](install_spek.py) |
 | [OpenSpec](openspec.md) | Validation des contrats et workflow des changements | [install_openspec.py](install_openspec.py) |
 | [Graphify](graphify.md) | Navigation dans le graphe de connaissances du dépôt | [install_graphify.py](install_graphify.py) |
+| [RTK](rtk.md) | Réduction de la taille des sorties de commandes pour les assistants | [install_rtk.py](install_rtk.py) |
 
 Git, Node.js et npm servent aux outils JavaScript. Graphify utilise uv pour installer son paquet Python dans un environnement isolé. Chaque fiche indique la version vérifiée et la commande de démarrage.
